@@ -1,0 +1,155 @@
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { UI_COPY, t } from '../data/translations';
+import type { Lang } from '../types/bharat';
+import { buildPath, switchLanguagePath } from '../utils/routing';
+import { BrandMark } from './BrandMark';
+
+interface HeaderProps {
+  lang: Lang;
+  currentPath: string;
+  onNavigate: (path: string) => void;
+}
+
+export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems = [
+    { label: t(UI_COPY.nav.quizzes, lang), path: buildPath('/quiz', lang) },
+    { label: t(UI_COPY.nav.knowledge, lang), path: buildPath('/knowledge', lang) },
+    { label: t(UI_COPY.nav.categories, lang), path: buildPath('/categories', lang) },
+    { label: t(UI_COPY.nav.about, lang), path: buildPath('/about', lang) },
+  ];
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    onNavigate(path);
+  };
+
+  const enPath = switchLanguagePath(currentPath, 'en');
+  const hiPath = switchLanguagePath(currentPath, 'hi');
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
+        {/* Zone 1: Single-line brand mark */}
+        <a
+          href={buildPath('/', lang)}
+          onClick={(e) => handleLinkClick(e, buildPath('/', lang))}
+          className="flex shrink-0 items-center gap-2.5 text-[#0F2347] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12]"
+        >
+          <BrandMark className="h-7 w-7 shrink-0" />
+          <span
+            className="text-lg font-bold tracking-tight"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {t(UI_COPY.brandName, lang)}
+          </span>
+        </a>
+
+        {/* Zone 2: 4 single-line navigation links */}
+        <nav
+          aria-label={lang === 'hi' ? 'मुख्य नेविगेशन' : 'Primary navigation'}
+          className="hidden items-center gap-6 md:flex"
+        >
+          {navItems.map((item) => {
+            const isActive =
+              currentPath === item.path ||
+              (item.path !== buildPath('/', lang) && currentPath.startsWith(`${item.path}/`));
+            return (
+              <a
+                key={item.path}
+                href={item.path}
+                onClick={(e) => handleLinkClick(e, item.path)}
+                className={`shrink-0 whitespace-nowrap text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12] ${
+                  isActive
+                    ? 'text-[#D96B12] underline decoration-[#D96B12] decoration-2 underline-offset-8'
+                    : 'text-slate-700 hover:text-[#0F2347] hover:underline hover:decoration-slate-300 hover:underline-offset-8'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Language Switch + mobile menu button */}
+        <div className="flex shrink-0 items-center gap-2">
+          <div
+            role="group"
+            aria-label={lang === 'hi' ? 'भाषा चुनें' : 'Select language'}
+            className="inline-flex items-center rounded-lg border border-slate-200 bg-[#FAFAF8] p-0.5"
+          >
+            <a
+              href={enPath}
+              onClick={(e) => handleLinkClick(e, enPath)}
+              lang="en"
+              aria-current={lang === 'en' ? 'true' : undefined}
+              className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
+                lang === 'en'
+                  ? 'bg-[#0F2347] text-white'
+                  : 'text-slate-700 hover:text-[#0F2347]'
+              }`}
+            >
+              EN
+            </a>
+            <a
+              href={hiPath}
+              onClick={(e) => handleLinkClick(e, hiPath)}
+              lang="hi"
+              aria-current={lang === 'hi' ? 'true' : undefined}
+              className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
+                lang === 'hi'
+                  ? 'bg-[#D96B12] text-white'
+                  : 'text-slate-700 hover:text-[#0F2347]'
+              }`}
+            >
+              हिंदी
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={
+              mobileOpen
+                ? lang === 'hi'
+                  ? 'मेनू बंद करें'
+                  : 'Close navigation menu'
+                : lang === 'hi'
+                  ? 'मेनू खोलें'
+                  : 'Open navigation menu'
+            }
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-[#0F2347] hover:bg-slate-50 md:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile navigation drawer */}
+      {mobileOpen ? (
+        <nav
+          aria-label={lang === 'hi' ? 'मोबाइल नेविगेशन' : 'Mobile navigation'}
+          className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
+        >
+          <ul className="flex flex-col gap-1">
+            {navItems.map((item) => (
+              <li key={item.path}>
+                <a
+                  href={item.path}
+                  onClick={(e) => handleLinkClick(e, item.path)}
+                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#0F2347] hover:bg-slate-50"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+    </header>
+  );
+}

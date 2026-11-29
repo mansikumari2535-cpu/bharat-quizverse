@@ -1,0 +1,98 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { CategoriesPage } from './pages/CategoriesPage';
+import { HomePage } from './pages/HomePage';
+import { ArticleDetailPage, KnowledgeHubPage } from './pages/KnowledgePages';
+import { QuizHubPage, QuizPlayPage } from './pages/QuizPages';
+import {
+  AboutPage,
+  ContactPage,
+  DisclaimerPage,
+  NotFoundPage,
+  PrivacyPolicyPage,
+  TermsPage,
+} from './pages/TrustPages';
+import { parseRoute } from './utils/routing';
+
+export default function App() {
+  const [pathname, setPathname] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return window.location.pathname || '/';
+    }
+    return '/';
+  });
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPathname(window.location.pathname || '/');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigate = useCallback((nextPath: string) => {
+    const cleaned = nextPath || '/';
+    if (window.location.pathname !== cleaned) {
+      window.history.pushState({}, '', cleaned);
+    }
+    setPathname(cleaned);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const route = parseRoute(pathname);
+
+  const renderPage = () => {
+    switch (route.page) {
+      case 'home':
+        return <HomePage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'quiz-hub':
+        return <QuizHubPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'quiz-play':
+        return (
+          <QuizPlayPage
+            lang={route.lang}
+            modeSlug={route.mode}
+            currentPath={pathname}
+            onNavigate={navigate}
+          />
+        );
+      case 'knowledge-hub':
+        return <KnowledgeHubPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'article':
+        return (
+          <ArticleDetailPage
+            lang={route.lang}
+            slug={route.slug}
+            currentPath={pathname}
+            onNavigate={navigate}
+          />
+        );
+      case 'categories':
+        return <CategoriesPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'about':
+        return <AboutPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'contact':
+        return <ContactPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'privacy-policy':
+        return <PrivacyPolicyPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'disclaimer':
+        return <DisclaimerPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'terms':
+        return <TermsPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'not-found':
+      default:
+        return <NotFoundPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-[#0F2347]">
+      <Header lang={route.lang} currentPath={pathname} onNavigate={navigate} />
+      <main id="main-content" className="flex-1">
+        {renderPage()}
+      </main>
+      <Footer lang={route.lang} currentPath={pathname} onNavigate={navigate} />
+    </div>
+  );
+}
