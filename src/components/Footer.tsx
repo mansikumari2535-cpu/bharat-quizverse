@@ -18,6 +18,7 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
   };
 
   const infoLinks = [
+    { label: t(UI_COPY.footer.links.progress, lang), path: buildPath('/profile', lang) },
     { label: t(UI_COPY.footer.links.about, lang), path: buildPath('/about', lang) },
     { label: t(UI_COPY.footer.links.contact, lang), path: buildPath('/contact', lang) },
     { label: t(UI_COPY.footer.links.privacy, lang), path: buildPath('/privacy-policy', lang) },
@@ -29,7 +30,11 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
   const altPath = switchLanguagePath(currentPath, altLang);
 
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-[#FAFAF8]">
+    <footer className="mt-16 border-t border-slate-200 bg-gradient-to-b from-[#FAFAF8] to-[#FFF7ED]/50">
+      <div
+        aria-hidden="true"
+        className="h-[3px] w-full bg-gradient-to-r from-[#0D9488] via-[#2563EB] to-[#F97316]"
+      />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Brand Column */}
@@ -74,7 +79,7 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
                     <a
                       href={path}
                       onClick={(e) => handleNav(e, path)}
-                      className="hover:text-[#0F2347] hover:underline"
+                      className="hover:text-[#D96B12] hover:underline"
                     >
                       {t(mode.title, lang)}
                     </a>
@@ -97,13 +102,22 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
                     <a
                       href={path}
                       onClick={(e) => handleNav(e, path)}
-                      className="line-clamp-1 hover:text-[#0F2347] hover:underline"
+                      className="line-clamp-1 hover:text-[#D96B12] hover:underline"
                     >
                       {t(article.categoryLabel, lang)}
                     </a>
                   </li>
                 );
               })}
+              <li>
+                <a
+                  href={buildPath('/culture-study', lang)}
+                  onClick={(e) => handleNav(e, buildPath('/culture-study', lang))}
+                  className="font-medium text-[#0F2347] hover:text-[#D96B12] hover:underline"
+                >
+                  {t(UI_COPY.footer.links.cultureStudy, lang)}
+                </a>
+              </li>
               <li>
                 <a
                   href={buildPath('/knowledge', lang)}
@@ -127,7 +141,7 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
                   <a
                     href={item.path}
                     onClick={(e) => handleNav(e, item.path)}
-                    className="hover:text-[#0F2347] hover:underline"
+                    className="hover:text-[#D96B12] hover:underline"
                   >
                     {item.label}
                   </a>

@@ -45,6 +45,10 @@ export function parseRoute(pathname: string): RouteMatch {
     switch (first) {
       case 'categories':
         return { page: 'categories', lang };
+      case 'culture-study':
+        return { page: 'culture-study', lang };
+      case 'profile':
+        return { page: 'profile', lang };
       case 'about':
         return { page: 'about', lang };
       case 'contact':

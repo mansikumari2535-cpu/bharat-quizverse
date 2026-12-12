@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Compass, Landmark, MapPin, Utensils } from 'lucide-react';
 import type { VisualMotif } from '../types/bharat';
 
@@ -101,6 +101,11 @@ export function HeritageVisual({
   aspectClass = 'aspect-[4/3]',
 }: HeritageVisualProps) {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [image]);
+
   const style = MOTIF_STYLES[motif] ?? MOTIF_STYLES['india-heritage'];
 
   const KindIcon =

@@ -1,12 +1,15 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen, Sparkles } from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SeoHead } from '../components/SeoHead';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLES } from '../data/articles';
+import { CULTURE_STUDY_MODULES } from '../data/cultureStudy';
 import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
 import type { Lang } from '../types/bharat';
 import { buildPath } from '../utils/routing';
+import { CATEGORY_ACCENTS, LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
 
 interface CategoriesPageProps {
   lang: Lang;
@@ -35,17 +38,32 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
         onNavigate={onNavigate}
       />
 
-      <div className="max-w-2xl">
-        <h1
-          className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          {t(UI_COPY.home.popularCategoriesTitle, lang)}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-slate-600">{desc}</p>
+      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-[#FFF7ED] via-white to-[#ECFEFF] p-6 sm:p-8">
+        <div className="max-w-3xl">
+          <h1
+            className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {t(UI_COPY.home.popularCategoriesTitle, lang)}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-slate-600">{desc}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600 tabular-nums">
+            <span>
+              {KNOWLEDGE_ARTICLES.length} {t(UI_COPY.nav.knowledge, lang)}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {CULTURE_STUDY_MODULES.length} {t(UI_COPY.nav.cultureStudy, lang)}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {QUIZ_MODES.length} {t(UI_COPY.nav.quizzes, lang)}
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Topic Categories */}
+      {/* Topic Categories with Matching Articles & Quizzes */}
       <section aria-labelledby="study-topics-heading" className="mt-10">
         <h2
           id="study-topics-heading"
@@ -56,43 +74,95 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
         </h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {ARTICLE_CATEGORIES.map((cat) => {
-            const article = KNOWLEDGE_ARTICLES.find((a) => a.category === cat.id);
-            const articlePath = article
-              ? buildPath(`/knowledge/${article.slug}`, lang)
+            const matchingArticles = KNOWLEDGE_ARTICLES.filter((a) => a.category === cat.id);
+            const primaryArticle = matchingArticles[0];
+            const articlePath = primaryArticle
+              ? buildPath(`/knowledge/${primaryArticle.slug}`, lang)
               : buildPath('/knowledge', lang);
-            const quizPath = article
-              ? buildPath(`/quiz/${article.relatedQuizMode}`, lang)
+            const quizPath = primaryArticle
+              ? buildPath(`/quiz/${primaryArticle.relatedQuizMode}`, lang)
               : buildPath('/quiz', lang);
+            const accent = CATEGORY_ACCENTS[cat.id];
 
             return (
-              <div
-                key={cat.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6"
-              >
-                <div>
-                  <h3 className="text-lg font-bold text-[#0F2347]">{t(cat.label, lang)}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {t(cat.description, lang)}
-                  </p>
+              <Tilt3DCard key={cat.id} className="h-full rounded-2xl">
+                <div
+                  className={`card-3d-elevated flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-6 ${accent.surface}`}
+                >
+                  <div>
+                    <div className={`mb-3 h-1.5 w-12 rounded-full bg-gradient-to-r ${accent.bar}`} />
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      {primaryArticle ? (
+                        <span className={`font-semibold ${LEVEL_ACCENTS[primaryArticle.level].text}`}>
+                          {t(UI_COPY.levels.short[primaryArticle.level], lang)}
+                        </span>
+                      ) : null}
+                      {primaryArticle ? <span aria-hidden="true">·</span> : null}
+                      <span className="tabular-nums">
+                        {matchingArticles.length}{' '}
+                        {lang === 'hi'
+                          ? 'अध्ययन लेख'
+                          : matchingArticles.length === 1
+                            ? 'study guide'
+                            : 'study guides'}
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 text-lg font-bold text-[#0F2347]">
+                      {t(cat.label, lang)}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {t(cat.description, lang)}
+                    </p>
+
+                    {matchingArticles.length > 0 ? (
+                      <ul className="mt-4 space-y-1.5 border-t border-slate-200/70 pt-3 text-xs">
+                        {matchingArticles.map((art) => {
+                          const p = buildPath(`/knowledge/${art.slug}`, lang);
+                          return (
+                            <li key={art.slug}>
+                              <a
+                                href={p}
+                                onClick={(e) => handleNav(e, p)}
+                                className="inline-flex items-start gap-1.5 font-medium text-[#0F2347] hover:text-[#D96B12]"
+                              >
+                                <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D96B12]" aria-hidden="true" />
+                                <span>{t(art.title, lang)}</span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </div>
+                  <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-200/70 pt-4 text-xs font-bold">
+                    <a
+                      href={articlePath}
+                      onClick={(e) => handleNav(e, articlePath)}
+                      className="inline-flex items-center gap-1 text-[#0F2347] hover:text-[#D96B12]"
+                    >
+                      <span>{t(UI_COPY.home.readArticle, lang)}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={quizPath}
+                      onClick={(e) => handleNav(e, quizPath)}
+                      className={`inline-flex items-center gap-1 ${accent.text} hover:underline`}
+                    >
+                      <span>{t(UI_COPY.home.playQuiz, lang)}</span>
+                    </a>
+                    {cat.id === 'culture' || cat.id === 'festivals' ? (
+                      <a
+                        href={buildPath('/culture-study', lang)}
+                        onClick={(e) => handleNav(e, buildPath('/culture-study', lang))}
+                        className="inline-flex items-center gap-1 text-[#6D28D9] hover:underline"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t(UI_COPY.nav.cultureStudy, lang)}</span>
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-4 text-xs font-semibold">
-                  <a
-                    href={articlePath}
-                    onClick={(e) => handleNav(e, articlePath)}
-                    className="inline-flex items-center gap-1 text-[#0F2347] hover:text-[#D96B12]"
-                  >
-                    <span>{t(UI_COPY.home.readArticle, lang)}</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={quizPath}
-                    onClick={(e) => handleNav(e, quizPath)}
-                    className="inline-flex items-center gap-1 text-[#D96B12] hover:underline"
-                  >
-                    <span>{t(UI_COPY.home.playQuiz, lang)}</span>
-                  </a>
-                </div>
-              </div>
+              </Tilt3DCard>
             );
           })}
         </div>
@@ -110,18 +180,29 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {QUIZ_MODES.map((mode) => {
             const path = buildPath(`/quiz/${mode.id}`, lang);
+            const palette = MODE_PALETTES[mode.id];
             return (
-              <a
-                key={mode.id}
-                href={path}
-                onClick={(e) => handleNav(e, path)}
-                className="group rounded-xl border border-slate-200 bg-[#FAFAF8] p-5 transition-colors hover:border-[#0F2347] hover:bg-white"
-              >
-                <h3 className="text-base font-bold text-[#0F2347] group-hover:text-[#D96B12]">
-                  {t(mode.title, lang)}
-                </h3>
-                <p className="mt-1.5 text-sm text-slate-600">{t(mode.description, lang)}</p>
-              </a>
+              <Tilt3DCard key={mode.id} className="h-full rounded-2xl">
+                <a
+                  href={path}
+                  onClick={(e) => handleNav(e, path)}
+                  className={`card-3d-elevated group flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors ${palette.border} ${palette.softBg} ${palette.hoverBorder}`}
+                >
+                  <div>
+                    <div className={`mb-2.5 h-1.5 w-12 rounded-full bg-gradient-to-r ${palette.barGradient}`} />
+                    <h3 className="text-base font-bold text-[#0F2347] group-hover:text-[#D96B12]">
+                      {t(mode.title, lang)}
+                    </h3>
+                    <p className="mt-1.5 text-sm text-slate-600">{t(mode.description, lang)}</p>
+                  </div>
+                  <span
+                    className={`mt-4 inline-flex items-center gap-1 text-xs font-bold ${palette.accentText}`}
+                  >
+                    <span>{t(UI_COPY.home.playQuiz, lang)}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </a>
+              </Tilt3DCard>
             );
           })}
         </div>

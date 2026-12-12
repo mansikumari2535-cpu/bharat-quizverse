@@ -1,50 +1,96 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
   BookOpen,
   Check,
   CheckCircle2,
+  Flame,
   RotateCcw,
+  RotateCw,
   Share2,
+  Trophy,
   XCircle,
 } from 'lucide-react';
 import { KNOWLEDGE_ARTICLES } from '../data/articles';
-import { QUIZ_MODES, QUIZ_QUESTIONS } from '../data/quizzes';
+import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
-import type { Lang, QuizMode } from '../types/bharat';
+import type {
+  Lang,
+  LocalizedQuizQuestion,
+  QuizMode,
+  UserProgressState,
+} from '../types/bharat';
 import {
   buildShareSummary,
   evaluateQuizAnswers,
-  getLocalDateKey,
-  getQuestionsForMode,
+  getQuizSessionProgress,
+  type QuizSessionProgress,
 } from '../utils/quizEngine';
 import { buildPath } from '../utils/routing';
+import { LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
+import {
+  getDisplayStreak,
+  loadUserProgress,
+  recordAndSaveQuizCompletion,
+} from '../utils/userProgress';
 import { HeritageVisual } from './HeritageVisual';
 
 interface QuizRunnerProps {
   mode: QuizMode;
   lang: Lang;
+  questions: LocalizedQuizQuestion[];
+  dateKey: string;
   onNavigate: (path: string) => void;
   onDailyCompleted?: (scoreText: string) => void;
+  onProgressChange?: (progress: QuizSessionProgress) => void;
 }
 
 const OPTION_LETTERS_EN = ['A', 'B', 'C', 'D'];
 const OPTION_LETTERS_HI = ['अ', 'ब', 'स', 'द'];
 
-export function QuizRunner({ mode, lang, onNavigate, onDailyCompleted }: QuizRunnerProps) {
-  const dateKey = useMemo(() => getLocalDateKey(), []);
+const OPTION_BADGE_COLORS = [
+  'bg-blue-50 text-blue-700 border-blue-200',
+  'bg-amber-50 text-amber-800 border-amber-200',
+  'bg-teal-50 text-teal-800 border-teal-200',
+  'bg-pink-50 text-pink-800 border-pink-200',
+];
+
+export function QuizRunner({
+  mode,
+  lang,
+  questions,
+  dateKey,
+  onNavigate,
+  onDailyCompleted,
+  onProgressChange,
+}: QuizRunnerProps) {
   const modeMeta = useMemo(() => QUIZ_MODES.find((m) => m.id === mode)!, [mode]);
-  const questions = useMemo(() => getQuestionsForMode(QUIZ_QUESTIONS, mode, dateKey), [mode, dateKey]);
+  const palette = MODE_PALETTES[mode];
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [showResults, setShowResults] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [isTrophyFlipped, setIsTrophyFlipped] = useState(false);
+  const [userProgress, setUserProgress] = useState<UserProgressState>(() => loadUserProgress());
+
+  const recordedRunRef = useRef(false);
+  const onProgressChangeRef = useRef(onProgressChange);
+  onProgressChangeRef.current = onProgressChange;
 
   const currentQuestion = questions[currentIndex];
   const selectedOption = currentQuestion ? selectedAnswers[currentQuestion.id] : undefined;
   const hasAnswered = selectedOption !== undefined;
+
+  const sessionProgress = useMemo(
+    () => getQuizSessionProgress(questions, currentIndex, selectedAnswers, showResults),
+    [questions, currentIndex, selectedAnswers, showResults],
+  );
+
+  useEffect(() => {
+    onProgressChangeRef.current?.(sessionProgress);
+  }, [sessionProgress]);
 
   const summary = useMemo(
     () => evaluateQuizAnswers(questions, selectedAnswers),
@@ -76,30 +122,31 @@ export function QuizRunner({ mode, lang, onNavigate, onDailyCompleted }: QuizRun
       setCurrentIndex((prev) => prev + 1);
     } else {
       setShowResults(true);
-      if (mode === 'daily') {
+      if (!recordedRunRef.current) {
+        recordedRunRef.current = true;
         const finalSummary = evaluateQuizAnswers(questions, selectedAnswers);
-        try {
-          localStorage.setItem(
-            `bharat_daily_${dateKey}`,
-            JSON.stringify({
-              correct: finalSummary.correctCount,
-              total: finalSummary.totalQuestions,
-              percentage: finalSummary.percentage,
-            }),
-          );
-        } catch {
-          // Ignore storage unavailability
+        const updatedProgress = recordAndSaveQuizCompletion({
+          mode,
+          correctCount: finalSummary.correctCount,
+          totalQuestions: finalSummary.totalQuestions,
+          dateKey,
+        });
+        setUserProgress(updatedProgress);
+        if (mode === 'daily') {
+          onDailyCompleted?.(`${finalSummary.correctCount}/${finalSummary.totalQuestions}`);
         }
-        onDailyCompleted?.(`${finalSummary.correctCount}/${finalSummary.totalQuestions}`);
       }
     }
   };
 
   const handleReset = () => {
+    recordedRunRef.current = false;
     setCurrentIndex(0);
     setSelectedAnswers({});
     setShowResults(false);
     setShareCopied(false);
+    setIsTrophyFlipped(false);
+    setUserProgress(loadUserProgress());
   };
 
   const handleShare = async () => {
@@ -128,7 +175,7 @@ export function QuizRunner({ mode, lang, onNavigate, onDailyCompleted }: QuizRun
 
   if (questions.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-[#FAFAF8] p-8 text-center">
+      <div className="rounded-2xl border border-slate-200 bg-[#FAFAF8] p-8 text-center">
         <p className="text-base font-medium text-[#0F2347]">
           {t(UI_COPY.quiz.notFoundTitle, lang)}
         </p>
@@ -138,6 +185,9 @@ export function QuizRunner({ mode, lang, onNavigate, onDailyCompleted }: QuizRun
 
   if (showResults) {
     const bandMessage = UI_COPY.quiz.bandMessages[summary.band];
+    const streakInfo = getDisplayStreak(userProgress, dateKey);
+    const modeStat = userProgress.modeStats[mode];
+
     const relatedArticles = Array.from(
       new Set(questions.map((q) => q.relatedArticleSlug).filter(Boolean) as string[]),
     )
@@ -145,303 +195,442 @@ export function QuizRunner({ mode, lang, onNavigate, onDailyCompleted }: QuizRun
       .filter((a): a is NonNullable<typeof a> => Boolean(a))
       .slice(0, 2);
 
+    const streakUnit =
+      streakInfo.activeStreak === 1
+        ? t(UI_COPY.progress.oneDayUnit, lang)
+        : t(UI_COPY.progress.dayUnit, lang);
+
     return (
       <section
         aria-label={t(UI_COPY.quiz.resultsTitle, lang)}
-        className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10"
+        className={`card-3d-elevated overflow-hidden rounded-2xl border ${palette.border} bg-white`}
       >
-        <div className="flex flex-col items-start justify-between gap-6 border-b border-slate-200 pb-6 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-xs font-semibold tracking-wide text-[#D96B12]">
-              {t(modeMeta.title, lang)}
-            </p>
-            <h2
-              className="mt-1 text-2xl font-bold text-[#0F2347] sm:text-3xl"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {t(UI_COPY.quiz.resultsTitle, lang)}
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">{t(bandMessage, lang)}</p>
-          </div>
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#D96B12]">
-            <Award className="h-7 w-7" aria-hidden="true" />
-          </div>
-        </div>
-
-        {/* Score Metrics Row */}
-        <div className="mt-6 grid grid-cols-2 divide-y divide-slate-200 overflow-hidden rounded-xl bg-[#FAFAF8] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="p-4 sm:p-5">
-            <div className="text-xs text-slate-500">{t(UI_COPY.quiz.scoreLabel, lang)}</div>
-            <div className="mt-1 text-2xl font-bold text-[#0F2347] tabular-nums">
-              {summary.correctCount} / {summary.totalQuestions}
+        {/* Colorful Results Banner */}
+        <div className={`bg-gradient-to-r ${palette.gradientBg} px-6 py-6 text-white sm:px-10`}>
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-amber-200">
+                {t(modeMeta.title, lang)}
+              </p>
+              <h2
+                className="mt-1 text-2xl font-bold sm:text-3xl"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {t(UI_COPY.quiz.resultsTitle, lang)}
+              </h2>
+              <p className="mt-1.5 text-sm text-white/90">{t(bandMessage, lang)}</p>
+            </div>
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/15 text-amber-300 shadow-inner">
+              <Award className="h-8 w-8" aria-hidden="true" />
             </div>
           </div>
-          <div className="p-4 sm:p-5">
-            <div className="text-xs text-slate-500">{t(UI_COPY.quiz.accuracyLabel, lang)}</div>
-            <div className="mt-1 text-2xl font-bold text-[#D96B12] tabular-nums">
-              {summary.percentage}%
-            </div>
-          </div>
-          <div className="col-span-2 p-4 sm:col-span-1 sm:p-5">
-            <div className="text-xs text-slate-500">{lang === 'hi' ? 'तिथि' : 'Challenge Date'}</div>
-            <div className="mt-1 text-lg font-semibold text-[#0F2347] tabular-nums">{dateKey}</div>
-          </div>
         </div>
 
-        {/* Actions */}
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0F2347] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173363]"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>{t(UI_COPY.quiz.playAgain, lang)}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#D96B12] bg-[#FFF7ED] px-5 py-2.5 text-sm font-semibold text-[#B85408] transition-colors hover:bg-[#D96B12] hover:text-white"
-          >
-            {shareCopied ? (
-              <Check className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Share2 className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span>
-              {shareCopied ? t(UI_COPY.quiz.copiedMessage, lang) : t(UI_COPY.quiz.shareResult, lang)}
-            </span>
-          </button>
-          <a
-            href={buildPath('/quiz', lang)}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate(buildPath('/quiz', lang));
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <span>{t(UI_COPY.quiz.allQuizzes, lang)}</span>
-          </a>
-        </div>
-
-        {/* Related Knowledge Guides */}
-        {relatedArticles.length > 0 ? (
-          <div className="mt-8 border-t border-slate-200 pt-6">
-            <h3 className="text-sm font-semibold text-[#0F2347]">
-              {t(UI_COPY.quiz.relatedGuide, lang)}
-            </h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {relatedArticles.map((article) => {
-                const path = buildPath(`/knowledge/${article.slug}`, lang);
-                return (
-                  <a
-                    key={article.slug}
-                    href={path}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(path);
-                    }}
-                    className="group flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-[#D96B12]"
+        <div className="p-6 sm:p-10">
+          {/* Interactive 3D Flip Trophy Medallion + Score Metrics */}
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
+            <div className="lg:col-span-5">
+              <div className="perspective-1200 h-full min-h-[210px]">
+                <button
+                  type="button"
+                  onClick={() => setIsTrophyFlipped((prev) => !prev)}
+                  aria-pressed={isTrophyFlipped}
+                  className="preserve-3d relative h-full min-h-[210px] w-full cursor-pointer text-left transition-transform duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12]"
+                  style={{
+                    transform: isTrophyFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                  }}
+                >
+                  {/* Front Face */}
+                  <div
+                    className={`backface-hidden absolute inset-0 flex flex-col justify-between rounded-2xl bg-gradient-to-br ${palette.gradientBg} p-5 text-white shadow-lg`}
                   >
-                    <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#D96B12]" aria-hidden="true" />
-                    <div>
-                      <div className="text-xs text-slate-500">{t(article.categoryLabel, lang)}</div>
-                      <div className="mt-0.5 text-sm font-semibold text-[#0F2347] group-hover:text-[#D96B12]">
-                        {t(article.title, lang)}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-amber-200">
+                        {t(modeMeta.shortTitle, lang)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/85">
+                        <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t(UI_COPY.quiz.flipTrophyHint, lang)}</span>
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-4 py-2">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/20 text-amber-300">
+                        <Trophy className="h-7 w-7" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <div className="text-3xl font-bold tabular-nums">
+                          {summary.correctCount} / {summary.totalQuestions}
+                        </div>
+                        <div className="mt-0.5 text-xs text-amber-100 tabular-nums">
+                          {summary.percentage}% {t(UI_COPY.quiz.accuracyLabel, lang)}
+                        </div>
                       </div>
                     </div>
-                  </a>
-                );
-              })}
+                    <div className="text-xs text-white/80 tabular-nums">
+                      {lang === 'hi' ? 'तिथि' : 'Date'}: {dateKey}
+                    </div>
+                  </div>
+
+                  {/* Back Face */}
+                  <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-[#FFF7ED] via-white to-[#EEF2FF] p-5 text-[#0F2347] shadow-lg">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#D96B12]">
+                        {t(UI_COPY.progress.summaryHeading, lang)}
+                      </span>
+                      <RotateCw className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 py-2">
+                      <div>
+                        <div className="text-[11px] text-slate-500">
+                          {t(UI_COPY.progress.bestScoreLabel, lang)}
+                        </div>
+                        <div className="mt-0.5 text-xl font-bold text-[#0F2347] tabular-nums">
+                          {modeStat ? `${modeStat.bestScore}/${modeStat.bestTotal}` : `${summary.correctCount}/${summary.totalQuestions}`}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[11px] text-slate-500">
+                          {t(UI_COPY.progress.currentStreak, lang)}
+                        </div>
+                        <div className="mt-0.5 text-xl font-bold text-[#D96B12] tabular-nums">
+                          {streakInfo.activeStreak} {streakUnit}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-xs font-medium text-slate-600 tabular-nums">
+                      {t(UI_COPY.progress.completedQuizzes, lang)}: {userProgress.totalQuizzesCompleted}
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* Score Metrics & Local Progress Card */}
+            <div className="flex flex-col justify-between gap-4 lg:col-span-7">
+              <div className="grid grid-cols-2 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-[#FAFAF8] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                <div className="p-4 sm:p-5">
+                  <div className="text-xs text-slate-500">{t(UI_COPY.quiz.scoreLabel, lang)}</div>
+                  <div className="mt-1 text-2xl font-bold text-[#0F2347] tabular-nums">
+                    {summary.correctCount} / {summary.totalQuestions}
+                  </div>
+                </div>
+                <div className="p-4 sm:p-5">
+                  <div className="text-xs text-slate-500">{t(UI_COPY.quiz.accuracyLabel, lang)}</div>
+                  <div className={`mt-1 text-2xl font-bold tabular-nums ${palette.accentText}`}>
+                    {summary.percentage}%
+                  </div>
+                </div>
+                <div className="col-span-2 p-4 sm:col-span-1 sm:p-5">
+                  <div className="text-xs text-slate-500">
+                    {t(UI_COPY.progress.currentStreak, lang)}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1.5 text-xl font-bold text-[#D96B12] tabular-nums">
+                    <Flame className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {streakInfo.activeStreak} {streakUnit}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Local Browser Progress Summary Strip */}
+              <div className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border ${palette.border} ${palette.softBg} p-4`}>
+                <div>
+                  <h3 className="text-sm font-bold text-[#0F2347]">
+                    {t(UI_COPY.progress.summaryHeading, lang)}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600 tabular-nums">
+                    {t(UI_COPY.progress.completedQuizzes, lang)}: {userProgress.totalQuizzesCompleted}
+                    <span aria-hidden="true"> · </span>
+                    {t(UI_COPY.progress.bestScoreLabel, lang)}:{' '}
+                    {modeStat ? `${modeStat.bestScore}/${modeStat.bestTotal} (${modeStat.bestPercentage}%)` : `${summary.correctCount}/${summary.totalQuestions}`}
+                    <span aria-hidden="true"> · </span>
+                    {t(UI_COPY.progress.longestStreak, lang)}: {streakInfo.longestStreak}{' '}
+                    {t(UI_COPY.progress.dayUnit, lang)}
+                  </p>
+                </div>
+                <a
+                  href={buildPath('/profile', lang)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(buildPath('/profile', lang));
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F2347] hover:text-[#D96B12] hover:underline whitespace-nowrap"
+                >
+                  <span>{t(UI_COPY.progress.viewProfile, lang)}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
-        ) : null}
+
+          {/* Actions */}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="btn-3d-navy inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>{t(UI_COPY.quiz.playAgain, lang)}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="btn-3d-saffron inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              {shareCopied ? (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>
+                {shareCopied ? t(UI_COPY.quiz.copiedMessage, lang) : t(UI_COPY.quiz.shareResult, lang)}
+              </span>
+            </button>
+            <a
+              href={buildPath('/quiz', lang)}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(buildPath('/quiz', lang));
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0F2347] hover:border-[#0F2347] hover:bg-slate-50"
+            >
+              <span>{t(UI_COPY.quiz.allQuizzes, lang)}</span>
+            </a>
+          </div>
+
+          {/* Related Knowledge Guides */}
+          {relatedArticles.length > 0 ? (
+            <div className="mt-8 border-t border-slate-200 pt-6">
+              <h3 className="text-sm font-semibold text-[#0F2347]">
+                {t(UI_COPY.quiz.relatedGuide, lang)}
+              </h3>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {relatedArticles.map((article) => {
+                  const path = buildPath(`/knowledge/${article.slug}`, lang);
+                  return (
+                    <a
+                      key={article.slug}
+                      href={path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(path);
+                      }}
+                      className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-[#FAFAF8] p-4 transition-colors hover:border-[#D96B12] hover:bg-white"
+                    >
+                      <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#D96B12]" aria-hidden="true" />
+                      <div>
+                        <div className="text-xs font-medium text-slate-500">
+                          {t(article.categoryLabel, lang)}
+                        </div>
+                        <div className="mt-0.5 text-sm font-semibold text-[#0F2347] group-hover:text-[#D96B12]">
+                          {t(article.title, lang)}
+                        </div>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+        </div>
       </section>
     );
   }
 
-  const options = currentQuestion.options[lang];
+  const options = currentQuestion.options;
   const letters = lang === 'hi' ? OPTION_LETTERS_HI : OPTION_LETTERS_EN;
-  const progressPercent = Math.round(((currentIndex + 1) / questions.length) * 100);
   const isCorrect = hasAnswered && selectedOption === currentQuestion.correctIndex;
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
-      {/* Progress & Score Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div className="text-sm font-semibold text-[#0F2347] tabular-nums">
+    <section
+      className={`card-3d-elevated overflow-hidden rounded-2xl border ${palette.border} bg-white`}
+    >
+      {/* Question Counter & Score Bar */}
+      <div
+        className={`flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 ${palette.softBg} px-5 py-4 sm:px-8`}
+      >
+        <div className="text-sm font-bold text-[#0F2347] tabular-nums">
           {t(UI_COPY.quiz.questionLabel, lang)} {currentIndex + 1} {t(UI_COPY.quiz.ofLabel, lang)}{' '}
           {questions.length}
         </div>
-        <div className="flex items-center gap-4 text-sm font-medium text-slate-600 tabular-nums">
-          {currentQuestion.metaLabel ? <span>{t(currentQuestion.metaLabel, lang)}</span> : null}
-          <span aria-hidden="true" className="text-slate-300">
-            ·
-          </span>
-          <span className="font-semibold text-[#0F2347]">
+        <div className="flex flex-wrap items-center gap-2.5 text-sm font-medium text-slate-600 tabular-nums">
+          {currentQuestion.level ? (
+            <>
+              <span className={`font-bold ${LEVEL_ACCENTS[currentQuestion.level].text}`}>
+                {t(UI_COPY.levels.short[currentQuestion.level], lang)}
+              </span>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+            </>
+          ) : null}
+          {currentQuestion.metaLabel ? (
+            <>
+              <span className={`font-semibold ${palette.accentText}`}>
+                {currentQuestion.metaLabel}
+              </span>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+            </>
+          ) : null}
+          <span className="font-bold text-[#0F2347]">
             {t(UI_COPY.quiz.scoreLabel, lang)}: {runningCorrectCount}/{questions.length}
           </span>
         </div>
       </div>
 
-      <div
-        role="progressbar"
-        aria-valuenow={progressPercent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
-      >
-        <div
-          className="h-full bg-[#D96B12] transition-all duration-200"
-          style={{ width: `${progressPercent}%` }}
-        />
-      </div>
-
       {/* Question Stage */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-5">
-          <HeritageVisual
-            image={currentQuestion.image}
-            alt={
-              currentQuestion.imageAlt
-                ? t(currentQuestion.imageAlt, lang)
-                : t(currentQuestion.prompt, lang)
-            }
-            motif={currentQuestion.motif}
-            caption={
-              currentQuestion.metaLabel ? t(currentQuestion.metaLabel, lang) : undefined
-            }
-            className="rounded-xl border border-slate-200"
-          />
-        </div>
-
-        <div className="lg:col-span-7">
-          {currentQuestion.clue ? (
-            <div className="mb-4 rounded-xl border border-amber-200/80 bg-[#FFF7ED] p-4 text-sm leading-relaxed text-[#7C2D12]">
-              <span className="font-semibold text-[#B85408]">
-                {t(UI_COPY.quiz.clueLabel, lang)}:{' '}
-              </span>
-              {t(currentQuestion.clue, lang)}
-            </div>
-          ) : null}
-
-          <h2
-            className="text-xl font-bold leading-snug text-[#0F2347] sm:text-2xl"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            {t(currentQuestion.prompt, lang)}
-          </h2>
-
-          {/* Four Options */}
-          <div className="mt-5 grid gap-3">
-            {options.map((optionText, idx) => {
-              const isSelected = selectedOption === idx;
-              const isOptionCorrect = idx === currentQuestion.correctIndex;
-
-              let buttonStyle =
-                'border-slate-200 bg-white text-[#0F2347] hover:border-[#0F2347] hover:bg-slate-50';
-
-              if (hasAnswered) {
-                if (isOptionCorrect) {
-                  buttonStyle = 'border-emerald-600 bg-emerald-50 text-emerald-950';
-                } else if (isSelected && !isOptionCorrect) {
-                  buttonStyle = 'border-red-600 bg-red-50 text-red-950';
-                } else {
-                  buttonStyle = 'border-slate-200 bg-slate-50/70 text-slate-500';
-                }
-              }
-
-              return (
-                <button
-                  key={`${currentQuestion.id}-opt-${idx}`}
-                  type="button"
-                  disabled={hasAnswered}
-                  onClick={() => handleSelectOption(idx)}
-                  className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B12] ${buttonStyle}`}
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-current/20 text-xs font-bold">
-                      {letters[idx]}
-                    </span>
-                    <span>{optionText}</span>
-                  </span>
-                  {hasAnswered && isOptionCorrect ? (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
-                  ) : null}
-                  {hasAnswered && isSelected && !isOptionCorrect ? (
-                    <XCircle className="h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
-                  ) : null}
-                </button>
-              );
-            })}
+      <div className="p-5 sm:p-8">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5">
+            <HeritageVisual
+              image={currentQuestion.image}
+              alt={currentQuestion.imageAlt || currentQuestion.prompt}
+              motif={currentQuestion.motif}
+              caption={currentQuestion.metaLabel}
+              className={`rounded-xl border ${palette.border} shadow-md`}
+            />
           </div>
 
-          {/* Instant Feedback & Explanation */}
-          {hasAnswered ? (
-            <div
-              role="status"
-              aria-live="polite"
-              className={`mt-5 rounded-xl border p-4 sm:p-5 ${
-                isCorrect
-                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
-                  : 'border-red-200 bg-red-50/70 text-red-950'
-              }`}
+          <div className="lg:col-span-7">
+            {currentQuestion.clue ? (
+              <div className="mb-4 rounded-xl border border-amber-200 bg-gradient-to-r from-[#FFF7ED] to-[#FEF3C7]/60 p-4 text-sm leading-relaxed text-[#7C2D12]">
+                <span className="font-bold text-[#B85408]">
+                  {t(UI_COPY.quiz.clueLabel, lang)}:{' '}
+                </span>
+                {currentQuestion.clue}
+              </div>
+            ) : null}
+
+            <h2
+              className="text-xl font-bold leading-snug text-[#0F2347] sm:text-2xl"
+              style={{ fontFamily: 'var(--font-display)' }}
             >
-              <div className="flex items-center gap-2 text-sm font-bold">
-                {isCorrect ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                    <span>{t(UI_COPY.quiz.correctLabel, lang)}</span>
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="h-4 w-4 text-red-700" aria-hidden="true" />
-                    <span>{t(UI_COPY.quiz.incorrectLabel, lang)}</span>
-                  </>
-                )}
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-slate-800">
-                {t(currentQuestion.explanation, lang)}
-              </p>
-              {currentQuestion.factHighlight ? (
-                <p className="mt-2 text-xs font-semibold text-[#0F2347]">
-                  {t(currentQuestion.factHighlight, lang)}
-                </p>
-              ) : null}
+              {currentQuestion.prompt}
+            </h2>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                {currentQuestion.relatedArticleSlug ? (
-                  <a
-                    href={buildPath(`/knowledge/${currentQuestion.relatedArticleSlug}`, lang)}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(
-                        buildPath(`/knowledge/${currentQuestion.relatedArticleSlug}`, lang),
-                      );
-                    }}
-                    className="text-xs font-semibold text-[#0F2347] underline hover:text-[#D96B12]"
+            {/* Four Colorful Tactile 3D Options */}
+            <div className="mt-5 grid gap-3">
+              {options.map((optionText, idx) => {
+                const isSelected = selectedOption === idx;
+                const isOptionCorrect = idx === currentQuestion.correctIndex;
+
+                let buttonStyle =
+                  'border-slate-200 bg-white text-[#0F2347] shadow-[0_3px_0_0_#E2E8F0] hover:-translate-y-0.5 hover:border-[#1E3A8A] hover:bg-indigo-50/40 hover:shadow-[0_4px_0_0_#CBD5E1] active:translate-y-0.5';
+                let letterBadgeStyle = OPTION_BADGE_COLORS[idx % OPTION_BADGE_COLORS.length];
+
+                if (hasAnswered) {
+                  if (isOptionCorrect) {
+                    buttonStyle =
+                      'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-[0_3px_0_0_#059669]';
+                    letterBadgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                  } else if (isSelected && !isOptionCorrect) {
+                    buttonStyle =
+                      'border-red-600 bg-red-50 text-red-950 shadow-[0_3px_0_0_#DC2626]';
+                    letterBadgeStyle = 'bg-red-600 text-white border-red-600';
+                  } else {
+                    buttonStyle = 'border-slate-200 bg-slate-50/70 text-slate-500 shadow-none';
+                    letterBadgeStyle = 'bg-slate-100 text-slate-500 border-slate-200';
+                  }
+                }
+
+                return (
+                  <button
+                    key={`${currentQuestion.id}-opt-${idx}`}
+                    type="button"
+                    disabled={hasAnswered}
+                    onClick={() => handleSelectOption(idx)}
+                    className={`flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B12] ${buttonStyle}`}
                   >
-                    {t(UI_COPY.quiz.relatedGuide, lang)}
-                  </a>
-                ) : (
-                  <span />
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0F2347] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173363]"
-                >
-                  <span>
-                    {currentIndex + 1 < questions.length
-                      ? t(UI_COPY.quiz.nextQuestion, lang)
-                      : t(UI_COPY.quiz.seeResults, lang)}
-                  </span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+                    <span className="flex items-center gap-3">
+                      <span
+                        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${letterBadgeStyle}`}
+                      >
+                        {letters[idx]}
+                      </span>
+                      <span>{optionText}</span>
+                    </span>
+                    {hasAnswered && isOptionCorrect ? (
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+                    ) : null}
+                    {hasAnswered && isSelected && !isOptionCorrect ? (
+                      <XCircle className="h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
-          ) : null}
+
+            {/* Instant Feedback & Explanation */}
+            {hasAnswered ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className={`mt-5 rounded-xl border p-4 sm:p-5 ${
+                  isCorrect
+                    ? 'border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50/60 text-emerald-950'
+                    : 'border-red-300 bg-gradient-to-br from-red-50 to-orange-50/50 text-red-950'
+                }`}
+              >
+                <div className="flex items-center gap-2 text-sm font-bold">
+                  {isCorrect ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                      <span>{t(UI_COPY.quiz.correctLabel, lang)}</span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-4 w-4 text-red-700" aria-hidden="true" />
+                      <span>{t(UI_COPY.quiz.incorrectLabel, lang)}</span>
+                    </>
+                  )}
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-800">
+                  {currentQuestion.explanation}
+                </p>
+                {currentQuestion.factHighlight ? (
+                  <p className="mt-2 text-xs font-semibold text-[#0F2347]">
+                    {currentQuestion.factHighlight}
+                  </p>
+                ) : null}
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  {currentQuestion.relatedArticleSlug ? (
+                    <a
+                      href={buildPath(`/knowledge/${currentQuestion.relatedArticleSlug}`, lang)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(
+                          buildPath(`/knowledge/${currentQuestion.relatedArticleSlug}`, lang),
+                        );
+                      }}
+                      className="text-xs font-semibold text-[#0F2347] underline hover:text-[#D96B12]"
+                    >
+                      {t(UI_COPY.quiz.relatedGuide, lang)}
+                    </a>
+                  ) : (
+                    <span />
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className={`${palette.buttonClass} inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold`}
+                  >
+                    <span>
+                      {currentIndex + 1 < questions.length
+                        ? t(UI_COPY.quiz.nextQuestion, lang)
+                        : t(UI_COPY.quiz.seeResults, lang)}
+                    </span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>

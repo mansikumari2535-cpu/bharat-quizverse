@@ -1,13 +1,23 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ListChecks,
+  Search,
+  Sparkles,
+  XCircle,
+} from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { SeoHead } from '../components/SeoHead';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLES } from '../data/articles';
 import { UI_COPY, t } from '../data/translations';
-import type { ArticleCategory, Lang } from '../types/bharat';
+import type { ArticleCategory, DifficultyLevel, Lang, QuizLevelFilter } from '../types/bharat';
 import { buildPath } from '../utils/routing';
+import { CATEGORY_ACCENTS, LEVEL_ACCENTS } from '../utils/themeColors';
 
 interface KnowledgeHubPageProps {
   lang: Lang;
@@ -17,6 +27,7 @@ interface KnowledgeHubPageProps {
 
 export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHubPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<ArticleCategory | 'all'>('all');
+  const [selectedLevel, setSelectedLevel] = useState<QuizLevelFilter>('all');
   const [query, setQuery] = useState('');
 
   const filteredArticles = useMemo(() => {
@@ -27,21 +38,40 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
       if (!categoryMatch) {
         return false;
       }
+      const levelMatch = selectedLevel === 'all' || article.level === selectedLevel;
+      if (!levelMatch) {
+        return false;
+      }
       if (!q) {
         return true;
       }
       const titleText = t(article.title, lang).toLowerCase();
       const subText = t(article.subtitle, lang).toLowerCase();
       const catText = t(article.categoryLabel, lang).toLowerCase();
-      return titleText.includes(q) || subText.includes(q) || catText.includes(q);
+      const introText = t(article.intro, lang).toLowerCase();
+      return (
+        titleText.includes(q) ||
+        subText.includes(q) ||
+        catText.includes(q) ||
+        introText.includes(q)
+      );
     });
-  }, [selectedCategory, query, lang]);
+  }, [selectedCategory, selectedLevel, query, lang]);
 
   const seoTitle =
     lang === 'hi'
-      ? 'भारत ज्ञान केंद्र – राज्य, स्मारक, इतिहास और संस्कृति पर लेख | भारत क्विज़वर्स'
-      : 'Bharat Knowledge Hub – States, Monuments, History & Culture Guides | Bharat QuizVerse';
+      ? 'ज्ञान केंद्र (Knowledge Hub) – राज्य, स्मारक, इतिहास और संस्कृति अध्ययन | भारत क्विज़वर्स'
+      : 'Knowledge Hub – Leveled Study Guides on States, Monuments & Culture | Bharat QuizVerse';
   const seoDesc = t(UI_COPY.knowledge.hubSubtitle, lang);
+
+  const levelOptions: Array<{ id: QuizLevelFilter; label: string }> = [
+    { id: 'all', label: t(UI_COPY.levels.all, lang) },
+    { id: 'beginner', label: t(UI_COPY.levels.beginner, lang) },
+    { id: 'intermediate', label: t(UI_COPY.levels.intermediate, lang) },
+    { id: 'advanced', label: t(UI_COPY.levels.advanced, lang) },
+  ];
+
+  const studyTiers: DifficultyLevel[] = ['beginner', 'intermediate', 'advanced'];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -52,20 +82,102 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
         onNavigate={onNavigate}
       />
 
-      <div className="max-w-2xl">
-        <h1
-          className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          {t(UI_COPY.knowledge.hubTitle, lang)}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-slate-600">
-          {t(UI_COPY.knowledge.hubSubtitle, lang)}
-        </p>
+      <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-[#FFF7ED] via-white to-[#ECFEFF] p-6 sm:p-8">
+        <div className="max-w-3xl">
+          <h1
+            className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {t(UI_COPY.knowledge.hubTitle, lang)}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-slate-600">
+            {t(UI_COPY.knowledge.hubSubtitle, lang)}
+          </p>
+        </div>
+
+        {/* 3-Level Study Roadmap Cards */}
+        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          {studyTiers.map((lvl) => {
+            const accent = LEVEL_ACCENTS[lvl];
+            const count = KNOWLEDGE_ARTICLES.filter((a) => a.level === lvl).length;
+            const isActive = selectedLevel === lvl;
+            return (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setSelectedLevel(isActive ? 'all' : lvl)}
+                aria-pressed={isActive}
+                className={`rounded-xl border p-4 text-left transition-all ${
+                  isActive
+                    ? 'border-[#0F2347] bg-white shadow-sm ring-1 ring-[#0F2347]/20'
+                    : `${accent.surface} hover:border-[#0F2347]`
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                  <span className={accent.text}>{t(UI_COPY.levels[lvl], lang)}</span>
+                  <span className="text-slate-500 tabular-nums">
+                    {count} {lang === 'hi' ? 'लेख' : count === 1 ? 'guide' : 'guides'}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  {t(UI_COPY.levels.descriptions[lvl], lang)}
+                </p>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Search & Category Filters */}
-      <div className="mt-8 flex flex-col gap-4 border-b border-slate-200 pb-6">
+      {/* Dedicated Indian Culture Study Studio Spotlight */}
+      <section
+        aria-labelledby="culture-studio-heading"
+        className="card-3d-elevated mt-8 overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-r from-[#0F2347] via-[#4C1D95] to-[#B45309] p-6 text-white sm:p-8"
+      >
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t(UI_COPY.knowledge.cultureStudioKicker, lang)}</span>
+            </div>
+            <h2
+              id="culture-studio-heading"
+              className="mt-1.5 text-2xl font-bold tracking-tight"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t(UI_COPY.knowledge.cultureStudioTitle, lang)}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-100">
+              {t(UI_COPY.knowledge.cultureStudioDesc, lang)}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href={buildPath('/culture-study', lang)}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(buildPath('/culture-study', lang));
+              }}
+              className="btn-3d-saffron inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap"
+            >
+              <span>{t(UI_COPY.knowledge.cultureStudioBtn, lang)}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href={buildPath('/quiz/indian-culture', lang)}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(buildPath('/quiz/indian-culture', lang));
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/20 whitespace-nowrap"
+            >
+              <span>{t(UI_COPY.home.playQuiz, lang)}</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Search, Study Level & Colorful Category Filters */}
+      <div className="mt-8 flex flex-col gap-5 border-b border-slate-200 pb-6">
         <div className="relative max-w-md">
           <label htmlFor="knowledge-search" className="sr-only">
             {t(UI_COPY.knowledge.searchPlaceholder, lang)}
@@ -84,6 +196,42 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
           />
         </div>
 
+        {/* Difficulty Level Filter */}
+        <div>
+          <div className="mb-2 text-xs font-semibold text-slate-600">
+            {t(UI_COPY.knowledge.studyLevelsHeading, lang)}
+          </div>
+          <div
+            role="group"
+            aria-label={t(UI_COPY.knowledge.studyLevelsHeading, lang)}
+            className="flex flex-wrap gap-2"
+          >
+            {levelOptions.map((option) => {
+              const isSelected = selectedLevel === option.id;
+              const activeClass =
+                option.id === 'all'
+                  ? 'btn-3d-navy text-white'
+                  : LEVEL_ACCENTS[option.id as DifficultyLevel].activeBg;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setSelectedLevel(option.id)}
+                  aria-pressed={isSelected}
+                  className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    isSelected
+                      ? activeClass
+                      : 'border-slate-200 bg-[#FAFAF8] text-slate-700 hover:border-[#0F2347]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Topic Filter */}
         <div
           role="group"
           aria-label={lang === 'hi' ? 'विषय फ़िल्टर' : 'Topic filter'}
@@ -92,28 +240,32 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               selectedCategory === 'all'
-                ? 'bg-[#0F2347] text-white'
+                ? 'btn-3d-navy text-white'
                 : 'border border-slate-200 bg-[#FAFAF8] text-slate-700 hover:border-[#0F2347]'
             }`}
           >
             {t(UI_COPY.knowledge.allFilter, lang)}
           </button>
-          {ARTICLE_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                selectedCategory === cat.id
-                  ? 'bg-[#D96B12] text-white'
-                  : 'border border-slate-200 bg-[#FAFAF8] text-slate-700 hover:border-[#0F2347]'
-              }`}
-            >
-              {t(cat.label, lang)}
-            </button>
-          ))}
+          {ARTICLE_CATEGORIES.map((cat) => {
+            const accent = CATEGORY_ACCENTS[cat.id];
+            const isSelected = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  isSelected
+                    ? `${accent.ring} shadow-sm`
+                    : 'border border-slate-200 bg-[#FAFAF8] text-slate-700 hover:border-[#0F2347]'
+                }`}
+              >
+                {t(cat.label, lang)}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -128,9 +280,10 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
             type="button"
             onClick={() => {
               setSelectedCategory('all');
+              setSelectedLevel('all');
               setQuery('');
             }}
-            className="mt-5 rounded-lg bg-[#0F2347] px-4 py-2 text-sm font-semibold text-white hover:bg-[#173363]"
+            className="btn-3d-navy mt-5 rounded-lg px-4 py-2 text-sm font-semibold text-white"
           >
             {t(UI_COPY.knowledge.clearFilters, lang)}
           </button>
@@ -139,65 +292,75 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredArticles.map((article) => {
             const path = buildPath(`/knowledge/${article.slug}`, lang);
+            const accent = CATEGORY_ACCENTS[article.category];
+            const levelAccent = LEVEL_ACCENTS[article.level];
             return (
-              <article
-                key={article.slug}
-                className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-[#0F2347]"
-              >
-                <a
-                  href={path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(path);
-                  }}
-                >
-                  <HeritageVisual
-                    image={article.image}
-                    alt={t(article.imageAlt, lang)}
-                    motif={article.motif}
-                    caption={t(article.categoryLabel, lang)}
-                    aspectClass="aspect-[4/3]"
-                  />
-                </a>
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span className="font-semibold text-[#D96B12]">
-                      {t(article.categoryLabel, lang)}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">
-                      {article.readMinutes} {t(UI_COPY.knowledge.minRead, lang)}
-                    </span>
+              <Tilt3DCard key={article.slug} className="h-full rounded-2xl">
+                <article className="card-3d-elevated group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-[#0F2347]">
+                  <div className={`h-1.5 w-full bg-gradient-to-r ${accent.bar}`} />
+                  <a
+                    href={path}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(path);
+                    }}
+                  >
+                    <HeritageVisual
+                      image={article.image}
+                      alt={t(article.imageAlt, lang)}
+                      motif={article.motif}
+                      caption={t(article.categoryLabel, lang)}
+                      aspectClass="aspect-[4/3]"
+                    />
+                  </a>
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <span className={`font-semibold ${levelAccent.text}`}>
+                        {t(UI_COPY.levels.short[article.level], lang)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className={`font-semibold ${accent.text}`}>
+                        {t(article.categoryLabel, lang)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">
+                        {article.readMinutes} {t(UI_COPY.knowledge.minRead, lang)}
+                      </span>
+                    </div>
+                    <h2 className="mt-2 text-lg font-bold leading-snug text-[#0F2347] group-hover:text-[#D96B12]">
+                      <a
+                        href={path}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(path);
+                        }}
+                      >
+                        {t(article.title, lang)}
+                      </a>
+                    </h2>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                      {t(article.subtitle, lang)}
+                    </p>
+                    <div className="mt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
+                      <span className="tabular-nums">
+                        {article.sections.length}{' '}
+                        {lang === 'hi' ? 'अध्याय खंड' : 'sections'}
+                      </span>
+                      <a
+                        href={path}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(path);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F2347] hover:text-[#D96B12]"
+                      >
+                        <span>{t(UI_COPY.home.readArticle, lang)}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
-                  <h2 className="mt-2 text-lg font-bold leading-snug text-[#0F2347] group-hover:text-[#D96B12]">
-                    <a
-                      href={path}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(path);
-                      }}
-                    >
-                      {t(article.title, lang)}
-                    </a>
-                  </h2>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-                    {t(article.subtitle, lang)}
-                  </p>
-                  <div className="mt-4">
-                    <a
-                      href={path}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(path);
-                      }}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F2347] hover:text-[#D96B12]"
-                    >
-                      <span>{t(UI_COPY.home.readArticle, lang)}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-              </article>
+                </article>
+              </Tilt3DCard>
             );
           })}
         </div>
@@ -221,6 +384,14 @@ export function ArticleDetailPage({
   currentPath,
   onNavigate,
 }: ArticleDetailPageProps) {
+  const [selectedQuickIdx, setSelectedQuickIdx] = useState<number | null>(null);
+  const [quickSlug, setQuickSlug] = useState<string>(slug);
+
+  if (quickSlug !== slug) {
+    setQuickSlug(slug);
+    setSelectedQuickIdx(null);
+  }
+
   const article = KNOWLEDGE_ARTICLES.find((a) => a.slug === slug);
 
   if (!article) {
@@ -254,7 +425,7 @@ export function ArticleDetailPage({
               e.preventDefault();
               onNavigate(buildPath('/knowledge', lang));
             }}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#0F2347] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173363]"
+            className="btn-3d-navy mt-6 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
           >
             {t(UI_COPY.home.viewAllArticles, lang)}
           </a>
@@ -263,6 +434,7 @@ export function ArticleDetailPage({
     );
   }
 
+  const accent = CATEGORY_ACCENTS[article.category];
   const relatedArticles = article.relatedArticleSlugs
     .map((relSlug) => KNOWLEDGE_ARTICLES.find((a) => a.slug === relSlug))
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
@@ -279,6 +451,8 @@ export function ArticleDetailPage({
       name: t(UI_COPY.brandName, lang),
     },
   };
+
+  const quickCheck = article.quickCheck;
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
@@ -300,7 +474,11 @@ export function ArticleDetailPage({
 
       <header className="border-b border-slate-200 pb-6">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span className="font-semibold text-[#D96B12]">{t(article.categoryLabel, lang)}</span>
+          <span className={`font-semibold ${LEVEL_ACCENTS[article.level].text}`}>
+            {t(UI_COPY.levels.short[article.level], lang)}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className={`font-semibold ${accent.text}`}>{t(article.categoryLabel, lang)}</span>
           <span aria-hidden="true">·</span>
           <time dateTime={article.publishedDate} className="tabular-nums">
             {article.publishedDate}
@@ -329,7 +507,7 @@ export function ArticleDetailPage({
           motif={article.motif}
           caption={t(article.categoryLabel, lang)}
           aspectClass="aspect-[16/9]"
-          className="rounded-xl border border-slate-200"
+          className="rounded-xl border border-slate-200 shadow-md"
         />
         <figcaption className="mt-2 text-xs italic text-slate-500">
           {t(article.imageAlt, lang)}
@@ -337,46 +515,87 @@ export function ArticleDetailPage({
       </figure>
 
       {/* Editorial Body */}
-      <div className="mt-8 max-w-prose space-y-6 text-base leading-[1.8] text-slate-800">
-        <p className="text-lg font-medium leading-relaxed text-[#0F2347]">
+      <div className="mt-8 space-y-8 text-base leading-[1.8] text-slate-800">
+        <p className="max-w-prose text-lg font-medium leading-relaxed text-[#0F2347]">
           {t(article.intro, lang)}
         </p>
 
-        {/* Key Takeaways Box */}
-        <section
-          aria-labelledby="key-takeaways-heading"
-          className="rounded-xl border border-slate-200 bg-[#FAFAF8] p-5 sm:p-6"
-        >
-          <h2 id="key-takeaways-heading" className="text-base font-bold text-[#0F2347]">
-            {t(UI_COPY.knowledge.keyFactsTitle, lang)}
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700">
-            {article.keyFacts[lang].map((fact, idx) => (
-              <li key={idx} className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="mt-1 h-4 w-4 shrink-0 text-[#D96B12]"
-                  aria-hidden="true"
-                />
-                <span>{fact}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {/* Key Takeaways & Table of Contents */}
+        <div className="grid gap-5 md:grid-cols-12">
+          <section
+            aria-labelledby="key-takeaways-heading"
+            className={`rounded-xl border p-5 sm:p-6 md:col-span-7 ${accent.surface}`}
+          >
+            <h2 id="key-takeaways-heading" className="text-base font-bold text-[#0F2347]">
+              {t(UI_COPY.knowledge.keyFactsTitle, lang)}
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700">
+              {article.keyFacts[lang].map((fact, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className={`mt-1 h-4 w-4 shrink-0 ${accent.text}`}
+                    aria-hidden="true"
+                  />
+                  <span>{fact}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
 
+          <nav
+            aria-label={t(UI_COPY.knowledge.tocHeading, lang)}
+            className="rounded-xl border border-slate-200 bg-[#FAFAF8] p-5 md:col-span-5"
+          >
+            <div className="flex items-center gap-2 text-sm font-bold text-[#0F2347]">
+              <BookOpen className="h-4 w-4 text-[#D96B12]" aria-hidden="true" />
+              <span>{t(UI_COPY.knowledge.tocHeading, lang)}</span>
+            </div>
+            <ol className="mt-3 space-y-2 text-sm text-slate-700">
+              {article.sections.map((section, idx) => (
+                <li key={idx}>
+                  <a
+                    href={`#article-sec-${idx}`}
+                    className="block rounded-md px-2 py-1 font-medium hover:bg-white hover:text-[#D96B12]"
+                  >
+                    {t(section.h2, lang)}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+
+        {/* Detailed Sections */}
         {article.sections.map((section, idx) => (
-          <section key={idx} className="space-y-4 pt-2">
+          <section key={idx} id={`article-sec-${idx}`} className="space-y-4 scroll-mt-24 pt-2">
             <h2
-              className="text-2xl font-bold text-[#0F2347]"
+              className="max-w-prose text-2xl font-bold text-[#0F2347]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {t(section.h2, lang)}
             </h2>
             {section.paragraphs[lang].map((para, pIdx) => (
-              <p key={pIdx}>{para}</p>
+              <p key={pIdx} className="max-w-prose">
+                {para}
+              </p>
             ))}
 
+            {section.bullets?.[lang]?.length ? (
+              <ul className="max-w-prose space-y-2 rounded-xl border border-slate-200 bg-[#FAFAF8] p-5 text-sm leading-relaxed text-slate-700">
+                {section.bullets[lang].map((item, bIdx) => (
+                  <li key={bIdx} className="flex items-start gap-2.5">
+                    <span
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D96B12]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
             {section.subsections?.map((sub, subIdx) => (
-              <div key={subIdx} className="space-y-2 pt-2">
+              <div key={subIdx} className="max-w-prose space-y-2 pt-2">
                 <h3 className="text-lg font-bold text-[#0F2347]">{t(sub.h3, lang)}</h3>
                 {sub.paragraphs[lang].map((sp, spIdx) => (
                   <p key={spIdx}>{sp}</p>
@@ -384,16 +603,116 @@ export function ArticleDetailPage({
               </div>
             ))}
 
+            {section.table ? (
+              <div className="my-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div className="border-b border-slate-200 bg-[#FAFAF8] px-4 py-3 text-sm font-bold text-[#0F2347]">
+                  {t(section.table.caption, lang)}
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-[#0F2347]">
+                        {section.table.headers[lang].map((header, hIdx) => (
+                          <th key={hIdx} scope="col" className="px-4 py-3 font-bold">
+                            {header}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {section.table.rows.map((row, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className={rIdx % 2 === 1 ? 'bg-[#FAFAF8]' : 'bg-white'}
+                        >
+                          {row[lang].map((cell, cIdx) => (
+                            <td
+                              key={cIdx}
+                              className={`px-4 py-2.5 align-top leading-relaxed ${
+                                cIdx === 0 ? 'font-semibold text-[#0F2347]' : 'text-slate-700'
+                              } tabular-nums`}
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : null}
+
             {idx === 0 ? (
               <AdSlot lang={lang} variant="rectangle" slotName={`article-${article.slug}-mid`} />
             ) : null}
           </section>
         ))}
+
+        {/* Quick Comprehension Check */}
+        {quickCheck ? (
+          <section
+            aria-labelledby="article-quickcheck-heading"
+            className="rounded-2xl border border-amber-200 bg-gradient-to-br from-[#FFF7ED] via-white to-[#EEF2FF] p-5 sm:p-6"
+          >
+            <div className="flex items-center gap-2 text-xs font-bold text-[#D96B12]">
+              <ListChecks className="h-4 w-4" aria-hidden="true" />
+              <span>{t(UI_COPY.knowledge.quickCheckHeading, lang)}</span>
+            </div>
+            <h2
+              id="article-quickcheck-heading"
+              className="mt-2 text-lg font-bold text-[#0F2347]"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t(quickCheck.question, lang)}
+            </h2>
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {quickCheck.options[lang].map((opt, oIdx) => {
+                const answered = selectedQuickIdx !== null;
+                const isSelected = selectedQuickIdx === oIdx;
+                const isCorrect = oIdx === quickCheck.correctIndex;
+                let style =
+                  'border-slate-200 bg-white text-[#0F2347] hover:border-[#0F2347]';
+                if (answered) {
+                  if (isCorrect) {
+                    style = 'border-emerald-600 bg-emerald-50 text-emerald-950 font-semibold';
+                  } else if (isSelected) {
+                    style = 'border-red-600 bg-red-50 text-red-950';
+                  } else {
+                    style = 'border-slate-200 bg-slate-50 text-slate-500';
+                  }
+                }
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => setSelectedQuickIdx(oIdx)}
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${style}`}
+                  >
+                    <span>{opt}</span>
+                    {answered && isCorrect ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                    ) : null}
+                    {answered && isSelected && !isCorrect ? (
+                      <XCircle className="h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedQuickIdx !== null ? (
+              <p className="mt-3 rounded-xl border border-slate-200 bg-white p-3.5 text-sm leading-relaxed text-slate-700">
+                {t(quickCheck.explanation, lang)}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
       </div>
 
       {/* Internal Links: Matching Quiz & Related Articles */}
       <aside className="mt-12 space-y-8 border-t border-slate-200 pt-8">
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-[#0F2347] p-6 text-white sm:flex-row sm:items-center">
+        <div className="card-3d-elevated flex flex-col justify-between gap-4 rounded-2xl border border-indigo-200 bg-gradient-to-r from-[#0F2347] via-[#1E3A8A] to-[#B45309] p-6 text-white sm:flex-row sm:items-center">
           <div>
             <div className="text-xs font-semibold text-amber-300">
               {t(article.categoryLabel, lang)}
@@ -408,7 +727,7 @@ export function ArticleDetailPage({
               e.preventDefault();
               onNavigate(buildPath(`/quiz/${article.relatedQuizMode}`, lang));
             }}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#D96B12] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B85408]"
+            className="btn-3d-saffron inline-flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
           >
             <span>{t(UI_COPY.home.playQuiz, lang)}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -423,23 +742,25 @@ export function ArticleDetailPage({
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {relatedArticles.map((rel) => {
                 const path = buildPath(`/knowledge/${rel.slug}`, lang);
+                const relAccent = CATEGORY_ACCENTS[rel.category];
                 return (
-                  <a
-                    key={rel.slug}
-                    href={path}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(path);
-                    }}
-                    className="group rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-[#D96B12]"
-                  >
-                    <div className="text-xs font-semibold text-[#D96B12]">
-                      {t(rel.categoryLabel, lang)}
-                    </div>
-                    <h3 className="mt-1 text-base font-bold text-[#0F2347] group-hover:text-[#D96B12]">
-                      {t(rel.title, lang)}
-                    </h3>
-                  </a>
+                  <Tilt3DCard key={rel.slug} className="rounded-xl">
+                    <a
+                      href={path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(path);
+                      }}
+                      className={`group block rounded-xl border p-5 transition-colors ${relAccent.surface}`}
+                    >
+                      <div className={`text-xs font-semibold ${relAccent.text}`}>
+                        {t(rel.categoryLabel, lang)}
+                      </div>
+                      <h3 className="mt-1 text-base font-bold text-[#0F2347] group-hover:text-[#D96B12]">
+                        {t(rel.title, lang)}
+                      </h3>
+                    </a>
+                  </Tilt3DCard>
                 );
               })}
             </div>

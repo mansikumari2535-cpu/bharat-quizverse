@@ -17,7 +17,13 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
   const navItems = [
     { label: t(UI_COPY.nav.quizzes, lang), path: buildPath('/quiz', lang) },
     { label: t(UI_COPY.nav.knowledge, lang), path: buildPath('/knowledge', lang) },
+    { label: t(UI_COPY.nav.cultureStudy, lang), path: buildPath('/culture-study', lang) },
     { label: t(UI_COPY.nav.categories, lang), path: buildPath('/categories', lang) },
+    { label: t(UI_COPY.nav.progress, lang), path: buildPath('/profile', lang) },
+  ];
+
+  const mobileNavItems = [
+    ...navItems,
     { label: t(UI_COPY.nav.about, lang), path: buildPath('/about', lang) },
   ];
 
@@ -32,7 +38,12 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
+      {/* Festive Indian Heritage Gradient Accent Bar */}
+      <div
+        aria-hidden="true"
+        className="h-[3px] w-full bg-gradient-to-r from-[#F97316] via-[#EC4899] to-[#0D9488]"
+      />
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         {/* Zone 1: Single-line brand mark */}
         <a
           href={buildPath('/', lang)}
@@ -48,10 +59,10 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
           </span>
         </a>
 
-        {/* Zone 2: 4 single-line navigation links */}
+        {/* Zone 2: 5 single-line navigation links */}
         <nav
           aria-label={lang === 'hi' ? 'मुख्य नेविगेशन' : 'Primary navigation'}
-          className="hidden items-center gap-6 md:flex"
+          className="hidden items-center gap-5 md:flex lg:gap-6"
         >
           {navItems.map((item) => {
             const isActive =
@@ -136,7 +147,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
           className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
         >
           <ul className="flex flex-col gap-1">
-            {navItems.map((item) => (
+            {mobileNavItems.map((item) => (
               <li key={item.path}>
                 <a
                   href={item.path}

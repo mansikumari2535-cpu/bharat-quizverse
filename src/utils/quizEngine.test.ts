@@ -1,122 +1,123 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   buildShareSummary,
   evaluateQuizAnswers,
+  filterQuestionsByLevel,
   getQuestionsForMode,
+  getQuizSessionProgress,
   isValidQuizMode,
   selectDailyQuestions,
 } from './quizEngine';
+import { clearQuestionCache, getCachedQuestions, loadQuestionsForLang } from './questionLoader';
+import { answerFromLocalStudyKnowledge } from './localStudyHelper';
 import { buildPath, parseRoute, switchLanguagePath } from './routing';
-import type { QuizQuestion } from '../types/bharat';
+import type { LocalizedQuizQuestion } from '../types/bharat';
 
-const sampleQuestions: QuizQuestion[] = [
-  {
-    id: 'gk-1',
-    mode: 'india-gk',
-    category: 'history',
-    motif: 'gk-constitution',
-    prompt: { en: 'Q1', hi: 'प्र1' },
-    options: { en: ['A', 'B', 'C', 'D'], hi: ['अ', 'ब', 'स', 'द'] },
-    correctIndex: 1,
-    explanation: { en: 'Exp 1', hi: 'व्याख्या 1' },
-  },
-  {
-    id: 'state-1',
-    mode: 'guess-state',
-    category: 'states',
-    motif: 'state-rajasthan',
-    prompt: { en: 'Q2', hi: 'प्र2' },
-    options: { en: ['A', 'B', 'C', 'D'], hi: ['अ', 'ब', 'स', 'द'] },
-    correctIndex: 0,
-    explanation: { en: 'Exp 2', hi: 'व्याख्या 2' },
-  },
-  {
-    id: 'mon-1',
-    mode: 'guess-monument',
-    category: 'monuments',
-    motif: 'taj-mahal',
-    prompt: { en: 'Q3', hi: 'प्र3' },
-    options: { en: ['A', 'B', 'C', 'D'], hi: ['अ', 'ब', 'स', 'द'] },
-    correctIndex: 2,
-    explanation: { en: 'Exp 3', hi: 'व्याख्या 3' },
-  },
-  {
-    id: 'food-1',
-    mode: 'indian-food',
-    category: 'food',
-    motif: 'masala-dosa',
-    prompt: { en: 'Q4', hi: 'प्र4' },
-    options: { en: ['A', 'B', 'C', 'D'], hi: ['अ', 'ब', 'स', 'द'] },
-    correctIndex: 3,
-    explanation: { en: 'Exp 4', hi: 'व्याख्या 4' },
-  },
-  {
-    id: 'gk-2',
-    mode: 'india-gk',
-    category: 'geography',
-    motif: 'gk-rivers',
-    prompt: { en: 'Q5', hi: 'प्र5' },
-    options: { en: ['A', 'B', 'C', 'D'], hi: ['अ', 'ब', 'स', 'द'] },
-    correctIndex: 0,
-    explanation: { en: 'Exp 5', hi: 'व्याख्या 5' },
-  },
-  {
-    id: 'state-2',
-    mode: 'guess-state',
-    category: 'states',
-    motif: 'state-kerala',
-    prompt: { en: 'Q6', hi: 'प्र6' },
-    options: { en: ['A', 'B', 'C', 'D'], hi: ['अ', 'ब', 'स', 'द'] },
-    correctIndex: 1,
-    explanation: { en: 'Exp 6', hi: 'व्याख्या 6' },
-  },
-  {
-    id: 'mon-2',
-    mode: 'guess-monument',
-    category: 'monuments',
-    motif: 'hawa-mahal',
-    prompt: { en: 'Q7', hi: 'प्र7' },
-    options: { en: ['A', 'B', 'C', 'D'], hi: ['अ', 'ब', 'स', 'द'] },
-    correctIndex: 2,
-    explanation: { en: 'Exp 7', hi: 'व्याख्या 7' },
-  },
-];
+const enQuestions = JSON.parse(
+  fs.readFileSync(path.resolve('public/data/questions/en.json'), 'utf8'),
+) as LocalizedQuizQuestion[];
 
-test('isValidQuizMode validates known modes only', () => {
+const hiQuestions = JSON.parse(
+  fs.readFileSync(path.resolve('public/data/questions/hi.json'), 'utf8'),
+) as LocalizedQuizQuestion[];
+
+const VALID_LEVELS = new Set(['beginner', 'intermediate', 'advanced']);
+
+test('en.json and hi.json question banks share identical IDs, modes, levels, and answer indices', () => {
+  assert.equal(enQuestions.length, 30);
+  assert.equal(hiQuestions.length, 30);
+
+  enQuestions.forEach((enQ, idx) => {
+    const hiQ = hiQuestions[idx];
+    assert.equal(hiQ.id, enQ.id);
+    assert.equal(hiQ.mode, enQ.mode);
+    assert.equal(hiQ.level, enQ.level);
+    assert.ok(VALID_LEVELS.has(enQ.level));
+    assert.equal(hiQ.correctIndex, enQ.correctIndex);
+    assert.equal(enQ.options.length, 4);
+    assert.equal(hiQ.options.length, 4);
+    assert.ok(enQ.prompt.trim().length > 0);
+    assert.ok(hiQ.prompt.trim().length > 0);
+    assert.ok(enQ.explanation.trim().length > 0);
+    assert.ok(hiQ.explanation.trim().length > 0);
+  });
+});
+
+test('loadQuestionsForLang fetches, validates, and caches language-specific JSON files', async () => {
+  clearQuestionCache();
+  let fetchCount = 0;
+
+  const mockFetch: typeof fetch = async (input) => {
+    fetchCount += 1;
+    const url = String(input);
+    const data = url.endsWith('/hi.json') ? hiQuestions : enQuestions;
+    return new Response(JSON.stringify(data), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  const firstEn = await loadQuestionsForLang('en', mockFetch);
+  const secondEn = await loadQuestionsForLang('en', mockFetch);
+  assert.equal(firstEn.length, 30);
+  assert.equal(secondEn.length, 30);
+  assert.equal(fetchCount, 1);
+  assert.ok(getCachedQuestions('en'));
+
+  const firstHi = await loadQuestionsForLang('hi', mockFetch);
+  assert.equal(firstHi.length, 30);
+  assert.equal(fetchCount, 2);
+});
+
+test('isValidQuizMode validates known modes including indian-culture only', () => {
   assert.equal(isValidQuizMode('daily'), true);
   assert.equal(isValidQuizMode('india-gk'), true);
   assert.equal(isValidQuizMode('guess-state'), true);
   assert.equal(isValidQuizMode('guess-monument'), true);
   assert.equal(isValidQuizMode('indian-food'), true);
+  assert.equal(isValidQuizMode('indian-culture'), true);
   assert.equal(isValidQuizMode('unknown-mode'), false);
 });
 
-test('selectDailyQuestions returns deterministic set with cross-mode coverage', () => {
-  const firstRun = selectDailyQuestions(sampleQuestions, '2026-11-28', 6);
-  const secondRun = selectDailyQuestions(sampleQuestions, '2026-11-28', 6);
-  assert.equal(firstRun.length, 6);
+test('selectDailyQuestions returns deterministic matching question IDs across EN and HI', () => {
+  const dailyEn = selectDailyQuestions(enQuestions, '2026-11-28', 6);
+  const dailyHi = selectDailyQuestions(hiQuestions, '2026-11-28', 6);
+  assert.equal(dailyEn.length, 6);
   assert.deepEqual(
-    firstRun.map((q) => q.id),
-    secondRun.map((q) => q.id),
+    dailyEn.map((q) => q.id),
+    dailyHi.map((q) => q.id),
   );
-  const modesCovered = new Set(firstRun.map((q) => q.mode));
-  assert.equal(modesCovered.size, 4);
+  const modesCovered = new Set(dailyEn.map((q) => q.mode));
+  assert.equal(modesCovered.size, 5);
 });
 
-test('getQuestionsForMode filters specific mode accurately', () => {
-  const gk = getQuestionsForMode(sampleQuestions, 'india-gk', '2026-11-28');
-  assert.equal(gk.length, 2);
-  assert.ok(gk.every((q) => q.mode === 'india-gk'));
+test('getQuestionsForMode and filterQuestionsByLevel filter mode and difficulty level accurately', () => {
+  const gkAll = getQuestionsForMode(enQuestions, 'india-gk', '2026-11-28', 'all');
+  assert.equal(gkAll.length, 6);
+  assert.ok(gkAll.every((q) => q.mode === 'india-gk'));
+
+  const cultureAll = getQuestionsForMode(enQuestions, 'indian-culture', '2026-11-28', 'all');
+  assert.equal(cultureAll.length, 6);
+  assert.ok(cultureAll.every((q) => q.mode === 'indian-culture'));
+
+  const cultureBeg = getQuestionsForMode(enQuestions, 'indian-culture', '2026-11-28', 'beginner');
+  assert.equal(cultureBeg.length, 2);
+  assert.ok(cultureBeg.every((q) => q.level === 'beginner'));
+
+  const allAdvanced = filterQuestionsByLevel(enQuestions, 'advanced');
+  assert.equal(allAdvanced.length, 10);
 });
 
 test('evaluateQuizAnswers computes score, percentage, and mastery band', () => {
-  const subset = sampleQuestions.slice(0, 4);
+  const subset = enQuestions.slice(0, 4);
   const fullScore = evaluateQuizAnswers(subset, {
-    'gk-1': 1,
-    'state-1': 0,
-    'mon-1': 2,
-    'food-1': 3,
+    'gk-1': subset[0].correctIndex,
+    'gk-2': subset[1].correctIndex,
+    'gk-3': subset[2].correctIndex,
+    'gk-4': subset[3].correctIndex,
   });
   assert.equal(fullScore.correctCount, 4);
   assert.equal(fullScore.totalQuestions, 4);
@@ -124,10 +125,10 @@ test('evaluateQuizAnswers computes score, percentage, and mastery band', () => {
   assert.equal(fullScore.band, 'master');
 
   const partialScore = evaluateQuizAnswers(subset, {
-    'gk-1': 1,
-    'state-1': 0,
-    'mon-1': 0,
-    'food-1': 0,
+    'gk-1': subset[0].correctIndex,
+    'gk-2': subset[1].correctIndex,
+    'gk-3': (subset[2].correctIndex + 1) % 4,
+    'gk-4': (subset[3].correctIndex + 1) % 4,
   });
   assert.equal(partialScore.correctCount, 2);
   assert.equal(partialScore.percentage, 50);
@@ -142,9 +143,13 @@ test('buildShareSummary renders bilingual share text', () => {
   assert.match(hi, /भारत क्विज़वर्स/);
 });
 
-test('routing helpers parse and switch English and Hindi URLs cleanly', () => {
+test('routing helpers parse and switch English and Hindi URLs including /culture-study and /profile', () => {
   assert.deepEqual(parseRoute('/'), { page: 'home', lang: 'en' });
   assert.deepEqual(parseRoute('/hi'), { page: 'home', lang: 'hi' });
+  assert.deepEqual(parseRoute('/culture-study'), { page: 'culture-study', lang: 'en' });
+  assert.deepEqual(parseRoute('/hi/culture-study'), { page: 'culture-study', lang: 'hi' });
+  assert.deepEqual(parseRoute('/profile'), { page: 'profile', lang: 'en' });
+  assert.deepEqual(parseRoute('/hi/profile'), { page: 'profile', lang: 'hi' });
   assert.deepEqual(parseRoute('/hi/quiz/guess-state'), {
     page: 'quiz-play',
     lang: 'hi',
@@ -156,8 +161,69 @@ test('routing helpers parse and switch English and Hindi URLs cleanly', () => {
     slug: 'famous-monuments-of-india',
   });
 
-  assert.equal(buildPath('/about', 'hi'), '/hi/about');
-  assert.equal(buildPath('/hi/about', 'en'), '/about');
-  assert.equal(switchLanguagePath('/knowledge/geography-of-india', 'hi'), '/hi/knowledge/geography-of-india');
+  assert.equal(buildPath('/culture-study', 'hi'), '/hi/culture-study');
+  assert.equal(buildPath('/hi/culture-study', 'en'), '/culture-study');
+  assert.equal(buildPath('/profile', 'hi'), '/hi/profile');
+  assert.equal(buildPath('/hi/profile', 'en'), '/profile');
+  assert.equal(
+    switchLanguagePath('/knowledge/geography-of-india', 'hi'),
+    '/hi/knowledge/geography-of-india',
+  );
   assert.equal(switchLanguagePath('/hi', 'en'), '/');
+});
+
+test('getQuizSessionProgress computes remaining questions and step statuses accurately', () => {
+  const subset = enQuestions.slice(0, 4);
+
+  const initial = getQuizSessionProgress(subset, 0, {}, false);
+  assert.equal(initial.totalQuestions, 4);
+  assert.equal(initial.currentStep, 1);
+  assert.equal(initial.answeredCount, 0);
+  assert.equal(initial.remainingCount, 4);
+  assert.equal(initial.progressPercentage, 0);
+  assert.deepEqual(
+    initial.steps.map((s) => s.status),
+    ['current', 'upcoming', 'upcoming', 'upcoming'],
+  );
+
+  const mid = getQuizSessionProgress(
+    subset,
+    2,
+    {
+      [subset[0].id]: subset[0].correctIndex,
+      [subset[1].id]: (subset[1].correctIndex + 1) % 4,
+    },
+    false,
+  );
+  assert.equal(mid.currentStep, 3);
+  assert.equal(mid.answeredCount, 2);
+  assert.equal(mid.remainingCount, 2);
+  assert.equal(mid.progressPercentage, 50);
+  assert.deepEqual(
+    mid.steps.map((s) => s.status),
+    ['correct', 'incorrect', 'current', 'upcoming'],
+  );
+
+  const done = getQuizSessionProgress(
+    subset,
+    3,
+    {
+      [subset[0].id]: subset[0].correctIndex,
+      [subset[1].id]: subset[1].correctIndex,
+      [subset[2].id]: subset[2].correctIndex,
+      [subset[3].id]: subset[3].correctIndex,
+    },
+    true,
+  );
+  assert.equal(done.remainingCount, 0);
+  assert.equal(done.progressPercentage, 100);
+  assert.equal(done.isCompleted, true);
+});
+
+test('answerFromLocalStudyKnowledge resolves Taj Mahal and culture queries accurately in EN & HI', () => {
+  const tajEn = answerFromLocalStudyKnowledge('Where is taj mahal', 'en');
+  assert.match(tajEn, /Agra, Uttar Pradesh/i);
+
+  const tajHi = answerFromLocalStudyKnowledge('ताजमहल कहाँ है', 'hi');
+  assert.match(tajHi, /आगरा/);
 });

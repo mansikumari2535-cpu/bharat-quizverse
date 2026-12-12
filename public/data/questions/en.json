@@ -1,0 +1,615 @@
+[
+  {
+    "id": "gk-1",
+    "mode": "india-gk",
+    "category": "history",
+    "level": "beginner",
+    "motif": "gk-constitution",
+    "image": "/src/assets/images/india_gk_heritage_1797079774812.jpg",
+    "imageAlt": "India Gate in New Delhi glowing at golden sunrise with marigold flowers",
+    "metaLabel": "Indian Polity & History",
+    "prompt": "On which date was the Constitution of India formally adopted by the Constituent Assembly?",
+    "options": [
+      "15 August 1947",
+      "26 November 1949",
+      "26 January 1950",
+      "9 December 1946"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Constituent Assembly adopted the Constitution on 26 November 1949 (now celebrated as Constitution Day), and it came into full effect on 26 January 1950.",
+    "relatedArticleSlug": "milestones-of-indian-history"
+  },
+  {
+    "id": "gk-2",
+    "mode": "india-gk",
+    "category": "geography",
+    "level": "beginner",
+    "motif": "gk-rivers",
+    "image": "/src/assets/images/indian_geography_backwaters_1797079774881.jpg",
+    "imageAlt": "Lush tropical river and coconut palms in Peninsular India",
+    "metaLabel": "Indian Geography",
+    "prompt": "Which river is known as the \"Dakshin Ganga\" (Ganga of the South) and is the longest river of Peninsular India?",
+    "options": [
+      "Krishna River",
+      "Kaveri River",
+      "Godavari River",
+      "Mahanadi River"
+    ],
+    "correctIndex": 2,
+    "explanation": "Originating near Trimbakeshwar in Maharashtra and flowing roughly 1,465 km to the Bay of Bengal, the Godavari is Peninsular India’s longest river.",
+    "relatedArticleSlug": "geography-of-india"
+  },
+  {
+    "id": "gk-3",
+    "mode": "india-gk",
+    "category": "culture",
+    "level": "intermediate",
+    "motif": "gk-dance",
+    "image": "/src/assets/images/indian_culture_dance_1797079776595.jpg",
+    "imageAlt": "Classical Indian dance silk costume and brass lamp on stage",
+    "metaLabel": "Classical Performing Arts",
+    "prompt": "Sattriya, recognized by the Sangeet Natak Akademi as a classical dance form of India, originated in which state?",
+    "options": [
+      "Manipur",
+      "Assam",
+      "Odisha",
+      "West Bengal"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sattriya originated in the 15th-century Vaishnava monasteries (Sattras) of Assam, shaped by the scholar-saint Srimanta Sankardeva.",
+    "relatedArticleSlug": "indian-culture-and-traditions"
+  },
+  {
+    "id": "gk-4",
+    "mode": "india-gk",
+    "category": "history",
+    "level": "intermediate",
+    "motif": "gk-space",
+    "metaLabel": "Science & Space",
+    "prompt": "With Chandrayaan-3 in August 2023, India became the first country to successfully soft-land near which region of the Moon?",
+    "options": [
+      "Lunar Equator",
+      "Sea of Tranquility",
+      "Lunar South Pole Region",
+      "Lunar North Pole Crater"
+    ],
+    "correctIndex": 2,
+    "explanation": "ISRO’s Chandrayaan-3 Vikram lander touched down near the lunar south pole at Shiv Shakti Point on 23 August 2023, celebrated as National Space Day.",
+    "relatedArticleSlug": "milestones-of-indian-history"
+  },
+  {
+    "id": "gk-5",
+    "mode": "india-gk",
+    "category": "culture",
+    "level": "advanced",
+    "motif": "gk-awards",
+    "metaLabel": "National Honours",
+    "prompt": "Who among the following was a recipient of the very first Bharat Ratna awards conferred in 1954?",
+    "options": [
+      "Dr. C. V. Raman",
+      "Dr. A. P. J. Abdul Kalam",
+      "Lal Bahadur Shastri",
+      "Mother Teresa"
+    ],
+    "correctIndex": 0,
+    "explanation": "In 1954, the inaugural Bharat Ratna was conferred upon C. Rajagopalachari, Dr. Sarvepalli Radhakrishnan, and physicist Dr. C. V. Raman.",
+    "relatedArticleSlug": "indian-culture-and-traditions"
+  },
+  {
+    "id": "gk-6",
+    "mode": "india-gk",
+    "category": "festivals",
+    "level": "advanced",
+    "motif": "gk-heritage",
+    "image": "/src/assets/images/indian_festivals_diwali_1797079774338.jpg",
+    "imageAlt": "Vibrant Indian festival rangoli, clay diyas, and marigold garlands",
+    "metaLabel": "Festivals & Heritage",
+    "prompt": "Hornbill Festival, often called the \"Festival of Festivals\", is celebrated annually in which Northeastern state?",
+    "options": [
+      "Meghalaya",
+      "Nagaland",
+      "Mizoram",
+      "Arunachal Pradesh"
+    ],
+    "correctIndex": 1,
+    "explanation": "Held every December at Kisama Heritage Village near Kohima, Nagaland’s Hornbill Festival showcases the folk dances, crafts, and music of its Naga tribes.",
+    "relatedArticleSlug": "major-indian-festivals"
+  },
+  {
+    "id": "state-1",
+    "mode": "guess-state",
+    "category": "states",
+    "level": "beginner",
+    "motif": "state-rajasthan",
+    "image": "/src/assets/images/indian_states_rajasthan_1797079775870.jpg",
+    "imageAlt": "Amer Fort in Rajasthan overlooking Maota Lake and Aravalli hills",
+    "metaLabel": "Western India · State Clue",
+    "clue": "Home to the Thar Desert, the Aravalli Range, Jaipur’s Pink City, and the annual Pushkar Camel Fair.",
+    "prompt": "Which Indian state is India’s largest state by land area?",
+    "options": [
+      "Madhya Pradesh",
+      "Maharashtra",
+      "Rajasthan",
+      "Gujarat"
+    ],
+    "correctIndex": 2,
+    "explanation": "Rajasthan covers about 342,239 sq km, making it India’s largest state by area. Its capital is Jaipur, and it is renowned for hill forts and desert heritage.",
+    "factHighlight": "Capital: Jaipur · Region: Western India",
+    "relatedArticleSlug": "indian-states-and-capitals"
+  },
+  {
+    "id": "state-2",
+    "mode": "guess-state",
+    "category": "states",
+    "level": "beginner",
+    "motif": "state-kerala",
+    "image": "/src/assets/images/indian_geography_backwaters_1797079774881.jpg",
+    "imageAlt": "Emerald backwaters and wooden houseboat in coastal southern India",
+    "metaLabel": "Southern Coast · State Clue",
+    "clue": "Famous for serene backwaters, Kathakali dance-drama, spice plantations, and the harvest festival of Onam.",
+    "prompt": "Identify this coastal state whose capital is Thiruvananthapuram.",
+    "options": [
+      "Tamil Nadu",
+      "Kerala",
+      "Karnataka",
+      "Goa"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kerala sits along the Malabar Coast in southwestern India. Known for high literacy, Ayurvedic heritage, and Vembanad Lake backwaters, its official language is Malayalam.",
+    "factHighlight": "Capital: Thiruvananthapuram · Coast: Malabar Coast",
+    "relatedArticleSlug": "indian-states-and-capitals"
+  },
+  {
+    "id": "state-3",
+    "mode": "guess-state",
+    "category": "states",
+    "level": "intermediate",
+    "motif": "state-assam",
+    "metaLabel": "Northeast India · State Clue",
+    "clue": "Nurtured by the Brahmaputra River, famous for single-origin tea, Majuli river island, and the one-horned rhinoceros of Kaziranga.",
+    "prompt": "Which state celebrates Bohag Bihu every spring and has Dispur as its capital?",
+    "options": [
+      "Assam",
+      "Sikkim",
+      "Tripura",
+      "Arunachal Pradesh"
+    ],
+    "correctIndex": 0,
+    "explanation": "Assam is the gateway to Northeast India. Its capital Dispur is located within Guwahati, and Kaziranga National Park shelters two-thirds of the world’s greater one-horned rhinos.",
+    "factHighlight": "Capital: Dispur · River: Brahmaputra",
+    "relatedArticleSlug": "indian-states-and-capitals"
+  },
+  {
+    "id": "state-4",
+    "mode": "guess-state",
+    "category": "states",
+    "level": "intermediate",
+    "motif": "state-gujarat",
+    "metaLabel": "Western Coast · State Clue",
+    "clue": "Possesses India’s longest coastline among states, the Rann of Kutch salt marsh, and Gir Forest—the sole wild habitat of Asiatic lions.",
+    "prompt": "Which state has Gandhinagar as its capital and is renowned for Navratri Garba?",
+    "options": [
+      "Maharashtra",
+      "Gujarat",
+      "Haryana",
+      "Madhya Pradesh"
+    ],
+    "correctIndex": 1,
+    "explanation": "Gujarat has roughly 1,600 km of coastline along the Arabian Sea, historic Harappan sites like Lothal and Dholavira, and vibrant textile crafts.",
+    "factHighlight": "Capital: Gandhinagar · Heritage: Dholavira & Gir",
+    "relatedArticleSlug": "geography-of-india"
+  },
+  {
+    "id": "state-5",
+    "mode": "guess-state",
+    "category": "states",
+    "level": "advanced",
+    "motif": "state-maharashtra",
+    "metaLabel": "Deccan & Konkan · State Clue",
+    "clue": "Stretches from the Konkan coast and Western Ghats across the Deccan Plateau, housing Lonar crater lake and the Ajanta-Ellora caves.",
+    "prompt": "Identify this state whose cultural heritage includes Lavani folk music and Ganesh Chaturthi.",
+    "options": [
+      "Karnataka",
+      "Telangana",
+      "Maharashtra",
+      "Chhattisgarh"
+    ],
+    "correctIndex": 2,
+    "explanation": "Maharashtra is India’s second-most populous state, with Mumbai as its capital and Nagpur as its winter legislative capital.",
+    "factHighlight": "Capital: Mumbai · Landmarks: Ajanta, Ellora, Sahyadri",
+    "relatedArticleSlug": "indian-states-and-capitals"
+  },
+  {
+    "id": "state-6",
+    "mode": "guess-state",
+    "category": "states",
+    "level": "advanced",
+    "motif": "state-himachal",
+    "metaLabel": "Western Himalayas · State Clue",
+    "clue": "Known as \"Dev Bhumi\", famed for apple orchards, the Kalka–Shimla mountain railway, and high-altitude valleys like Spiti and Kullu.",
+    "prompt": "Which Himalayan state has Shimla as its summer capital and Dharamshala as its winter capital?",
+    "options": [
+      "Uttarakhand",
+      "Himachal Pradesh",
+      "Sikkim",
+      "Arunachal Pradesh"
+    ],
+    "correctIndex": 1,
+    "explanation": "Himachal Pradesh lies in the Western Himalayas and is drained by major rivers including the Sutlej, Beas, Chenab, and Ravi.",
+    "factHighlight": "Capitals: Shimla & Dharamshala · Region: Western Himalayas",
+    "relatedArticleSlug": "geography-of-india"
+  },
+  {
+    "id": "mon-1",
+    "mode": "guess-monument",
+    "category": "monuments",
+    "level": "beginner",
+    "motif": "taj-mahal",
+    "image": "/src/assets/images/monument_taj_mahal_1795925510297.jpg",
+    "imageAlt": "Ivory-white marble mausoleum with four minarets and a central symmetrical reflecting pool",
+    "metaLabel": "Agra, Uttar Pradesh",
+    "prompt": "Built on the southern bank of the Yamuna River between 1632 and 1648, identify this UNESCO World Heritage monument.",
+    "options": [
+      "Humayun’s Tomb",
+      "Taj Mahal",
+      "Bibi Ka Maqbara",
+      "Safdarjung Tomb"
+    ],
+    "correctIndex": 1,
+    "explanation": "Commissioned by Mughal emperor Shah Jahan, the Taj Mahal uses Makrana marble from Rajasthan inlaid with semi-precious stones in pietra dura craftsmanship.",
+    "factHighlight": "Architectural Fact: Its four outer minarets tilt slightly outward to protect the main tomb during earthquakes.",
+    "relatedArticleSlug": "famous-monuments-of-india"
+  },
+  {
+    "id": "mon-2",
+    "mode": "guess-monument",
+    "category": "monuments",
+    "level": "beginner",
+    "motif": "hawa-mahal",
+    "image": "/src/assets/images/monument_hawa_mahal_1795925510269.jpg",
+    "imageAlt": "Five-storey pink and red sandstone facade with honeycomb lattice windows in Jaipur",
+    "metaLabel": "Jaipur, Rajasthan",
+    "prompt": "Built in 1799 by Maharaja Sawai Pratap Singh with 953 small lattice windows (jharokhas), name this landmark.",
+    "options": [
+      "Amer Fort",
+      "Hawa Mahal",
+      "Umaid Bhawan Palace",
+      "Jaisalmer Fort"
+    ],
+    "correctIndex": 1,
+    "explanation": "Designed by architect Lal Chand Ustad in the shape of Krishna’s crown, Hawa Mahal uses the Venturi effect through its 953 jharokhas to keep interiors naturally cool.",
+    "factHighlight": "Engineering Fact: This five-storey structure stands 15 metres tall without a deep traditional foundation.",
+    "relatedArticleSlug": "famous-monuments-of-india"
+  },
+  {
+    "id": "mon-3",
+    "mode": "guess-monument",
+    "category": "monuments",
+    "level": "intermediate",
+    "motif": "konark",
+    "image": "/src/assets/images/monument_konark_wheel_1795925511377.jpg",
+    "imageAlt": "Intricately carved ancient sandstone chariot wheel with spokes at a temple base",
+    "metaLabel": "Konark, Odisha",
+    "prompt": "Conceived as a colossal stone chariot with 24 carved wheels drawn by seven horses, which 13th-century temple is this?",
+    "options": [
+      "Lingaraja Temple",
+      "Konark Sun Temple",
+      "Modhera Sun Temple",
+      "Martand Sun Temple"
+    ],
+    "correctIndex": 1,
+    "explanation": "Built around 1250 CE by King Narasimhadeva I of the Eastern Ganga dynasty, Konark Sun Temple’s 24 stone wheels also function as remarkably accurate sundials.",
+    "factHighlight": "Cultural Note: A Konark chariot wheel appears on the reverse of the Indian ₹10 currency note.",
+    "relatedArticleSlug": "famous-monuments-of-india"
+  },
+  {
+    "id": "mon-4",
+    "mode": "guess-monument",
+    "category": "monuments",
+    "level": "intermediate",
+    "motif": "monument-qutub",
+    "image": "/src/assets/images/indian_monument_qutub_1797079777146.jpg",
+    "imageAlt": "Red sandstone and marble tower rising above carved courtyard arches",
+    "metaLabel": "Mehrauli, New Delhi",
+    "clue": "A 72.5-metre tapering sandstone and marble victory tower standing next to an ancient rust-resistant Iron Pillar.",
+    "prompt": "Name this UNESCO World Heritage tower in Delhi begun in 1199 CE.",
+    "options": [
+      "Charminar",
+      "Qutub Minar",
+      "Chand Minar",
+      "Vijay Stambh"
+    ],
+    "correctIndex": 1,
+    "explanation": "Qutub Minar is the tallest brick minaret in the world. Its courtyard also houses the 4th-century Gupta-era Iron Pillar famous for resisting corrosion for over 1,600 years.",
+    "factHighlight": "Structure: Five distinct storeys marked by projecting balconies and intricate calligraphic bands.",
+    "relatedArticleSlug": "famous-monuments-of-india"
+  },
+  {
+    "id": "mon-5",
+    "mode": "guess-monument",
+    "category": "monuments",
+    "level": "advanced",
+    "motif": "monument-ajanta",
+    "metaLabel": "Chhatrapati Sambhajinagar, Maharashtra",
+    "clue": "A horseshoe-shaped basalt cliff overlooking the Waghora River containing 30 rock-cut Buddhist caves adorned with Jataka murals.",
+    "prompt": "Which ancient rock-cut cave complex dates from the 2nd century BCE to around 480 CE?",
+    "options": [
+      "Elephanta Caves",
+      "Ajanta Caves",
+      "Badami Caves",
+      "Udayagiri Caves"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Ajanta Caves showcase India’s finest surviving ancient murals painted with mineral pigments, depicting scenes from the life of the Buddha and Jataka tales.",
+    "factHighlight": "Heritage Fact: Rediscovered in 1819 after centuries hidden by dense forest cover.",
+    "relatedArticleSlug": "famous-monuments-of-india"
+  },
+  {
+    "id": "mon-6",
+    "mode": "guess-monument",
+    "category": "monuments",
+    "level": "advanced",
+    "motif": "monument-brihadisvara",
+    "metaLabel": "Thanjavur, Tamil Nadu",
+    "clue": "Built entirely of granite in 1010 CE under Raja Raja Chola I, crowned by a towering 66-metre vimana.",
+    "prompt": "Which iconic Chola temple is part of the UNESCO \"Great Living Chola Temples\"?",
+    "options": [
+      "Meenakshi Amman Temple",
+      "Brihadisvara Temple",
+      "Shore Temple",
+      "Ramanathaswamy Temple"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Brihadisvara Temple (Peruvudaiyar Kovil) in Thanjavur is a pinnacle of Dravidian granite architecture, constructed with interlocking stone blocks without mortar.",
+    "factHighlight": "Engineering Fact: Its monolithic Nandi bull statue is carved from a single massive block of granite.",
+    "relatedArticleSlug": "famous-monuments-of-india"
+  },
+  {
+    "id": "food-1",
+    "mode": "indian-food",
+    "category": "food",
+    "level": "beginner",
+    "motif": "masala-dosa",
+    "image": "/src/assets/images/food_masala_dosa_1795925511083.jpg",
+    "imageAlt": "Crispy golden Masala Dosa on a banana leaf accompanied by coconut chutney and sambar",
+    "metaLabel": "South Indian Heritage",
+    "prompt": "Which famous fermented rice-and-lentil crepe stuffed with spiced potatoes has strong historical roots in Udupi, Karnataka?",
+    "options": [
+      "Appam",
+      "Masala Dosa",
+      "Pesarattu",
+      "Rava Idli"
+    ],
+    "correctIndex": 1,
+    "explanation": "While plain dosa dates back centuries in South Indian culinary texts, the crisp spiced-potato Masala Dosa rose to nationwide fame through Udupi restaurants of coastal Karnataka.",
+    "factHighlight": "State of Origin: Karnataka (Udupi) · Served with: Sambar & Coconut Chutney",
+    "relatedArticleSlug": "regional-cuisines-of-india"
+  },
+  {
+    "id": "food-2",
+    "mode": "indian-food",
+    "category": "food",
+    "level": "beginner",
+    "motif": "biryani",
+    "image": "/src/assets/images/food_hyderabadi_biryani_1795925512561.jpg",
+    "imageAlt": "Saffron basmati rice dish with herbs and spices in a traditional hammered copper handi",
+    "metaLabel": "Deccan Royal Kitchen",
+    "prompt": "Slow-cooked in a sealed clay or copper pot (\"dum pukht\") with saffron, mint, and basmati rice, identify this signature dish of Telangana.",
+    "options": [
+      "Tehri",
+      "Hyderabadi Dum Biryani",
+      "Bisi Bele Bath",
+      "Pulihora"
+    ],
+    "correctIndex": 1,
+    "explanation": "Developed in the kitchens of the Asaf Jahi Nizams of Hyderabad, Hyderabadi Dum Biryani blends Deccan spices with aromatic basmati rice sealed with dough to trap steam.",
+    "factHighlight": "State of Origin: Telangana · Technique: Kacchi or Pakki Dum",
+    "relatedArticleSlug": "regional-cuisines-of-india"
+  },
+  {
+    "id": "food-3",
+    "mode": "indian-food",
+    "category": "food",
+    "level": "intermediate",
+    "motif": "food-litti",
+    "metaLabel": "Eastern Gangetic Plain",
+    "clue": "Whole-wheat dough balls stuffed with roasted chickpea flour (sattu), baked over coal or cow-dung cakes and served with mashed smoked eggplant.",
+    "prompt": "Name this iconic rustic dish strongly associated with Bihar and Jharkhand.",
+    "options": [
+      "Dal Baati",
+      "Litti Chokha",
+      "Pakhala Bhata",
+      "Chhena Poda"
+    ],
+    "correctIndex": 1,
+    "explanation": "Litti Chokha is prized across Bihar and Jharkhand for its nutrition and long shelf life—historically favored by travelers and farmers for being filling and portable.",
+    "factHighlight": "States of Origin: Bihar & Jharkhand · Key Ingredient: Roasted Sattu",
+    "relatedArticleSlug": "regional-cuisines-of-india"
+  },
+  {
+    "id": "food-4",
+    "mode": "indian-food",
+    "category": "food",
+    "level": "intermediate",
+    "motif": "food-dhokla",
+    "metaLabel": "Western India · Farsan",
+    "clue": "Light, spongy steamed squares made from fermented rice and split chickpeas, tempered with mustard seeds, curry leaves, and green chillies.",
+    "prompt": "Which savory steamed snack is a staple of Gujarat?",
+    "options": [
+      "Khaman Dhokla (Gujarat)",
+      "Misal Pav (Maharashtra)",
+      "Poha Jalebi (Madhya Pradesh)",
+      "Ghevar (Rajasthan)"
+    ],
+    "correctIndex": 0,
+    "explanation": "Dhokla (and its yellow gram-flour cousin Khaman) comes from Gujarat, offering a healthy, oil-light steamed snack balanced with sweet, tangy, and spicy tempering.",
+    "factHighlight": "State of Origin: Gujarat · Cooking Method: Steaming & Tempering",
+    "relatedArticleSlug": "regional-cuisines-of-india"
+  },
+  {
+    "id": "food-5",
+    "mode": "indian-food",
+    "category": "food",
+    "level": "advanced",
+    "motif": "food-rogan",
+    "metaLabel": "Kashmir Valley",
+    "clue": "An aromatic crimson curry colored naturally by Kashmiri red chillies and alkanet root (ratan jot), flavored with fennel and dry ginger.",
+    "prompt": "Identify this signature dish of Kashmiri Wazwan cuisine.",
+    "options": [
+      "Laal Maas",
+      "Rogan Josh",
+      "Chettinad Curry",
+      "Vindaloo"
+    ],
+    "correctIndex": 1,
+    "explanation": "Rogan Josh is a cornerstone of Kashmir’s celebratory Wazwan feast. Despite its deep red hue from Kashmiri chillies, it is prized for warmth and aroma rather than extreme heat.",
+    "factHighlight": "Region of Origin: Jammu & Kashmir · Spice Hero: Kashmiri Chilli & Saunf",
+    "relatedArticleSlug": "regional-cuisines-of-india"
+  },
+  {
+    "id": "food-6",
+    "mode": "indian-food",
+    "category": "food",
+    "level": "advanced",
+    "motif": "food-mishti",
+    "metaLabel": "Eastern Sweets Heritage",
+    "clue": "Caramelized sweet fermented yogurt traditionally set in earthen clay pots (matkas) that absorb excess moisture for a velvety texture.",
+    "prompt": "Which beloved dessert hails from West Bengal?",
+    "options": [
+      "Mysore Pak",
+      "Mishti Doi",
+      "Puran Poli",
+      "Bebinca"
+    ],
+    "correctIndex": 1,
+    "explanation": "Mishti Doi is made by reducing milk with palm jaggery (nolen gur) or caramelized sugar and culturing it inside unglazed terracotta pots across West Bengal.",
+    "factHighlight": "State of Origin: West Bengal · Key Vessel: Unglazed Terracotta Pot",
+    "relatedArticleSlug": "regional-cuisines-of-india"
+  },
+  {
+    "id": "cult-1",
+    "mode": "indian-culture",
+    "category": "culture",
+    "level": "beginner",
+    "motif": "gk-dance",
+    "image": "/src/assets/images/indian_culture_dance_1797079776595.jpg",
+    "imageAlt": "Classical Indian dance silk costume and brass lamp on stage",
+    "metaLabel": "Classical Dance · Tamil Nadu",
+    "prompt": "Which classical Indian dance form originated in Tamil Nadu and is noted for geometric footwork, mudras, and expressive abhinaya?",
+    "options": [
+      "Bharatanatyam",
+      "Kathakali",
+      "Manipuri",
+      "Odissi"
+    ],
+    "correctIndex": 0,
+    "explanation": "Bharatanatyam traces its roots to Tamil Nadu’s temple traditions and the Natyashastra, uniting bhava (expression), raga (melody), and tala (rhythm).",
+    "factHighlight": "Key Tradition: Accompanied by Carnatic vocals, mridangam, and nattuvangam cymbals.",
+    "relatedArticleSlug": "indian-culture-and-traditions"
+  },
+  {
+    "id": "cult-2",
+    "mode": "indian-culture",
+    "category": "festivals",
+    "level": "beginner",
+    "motif": "gk-heritage",
+    "image": "/src/assets/images/indian_festivals_diwali_1797079774338.jpg",
+    "imageAlt": "Vibrant Indian festival rangoli, clay diyas, and marigold garlands",
+    "metaLabel": "Harvest & Festive Culture",
+    "prompt": "In Kerala’s Onam festival, what are the intricate circular flower-petal carpets arranged at home entrances called?",
+    "options": [
+      "Alpana",
+      "Pookkalam",
+      "Mandana",
+      "Aipan"
+    ],
+    "correctIndex": 1,
+    "explanation": "Pookkalam comes from the Malayalam words 'poo' (flower) and 'kalam' (artwork). Families layer marigold, jasmine, and hibiscus petals to welcome prosperity during Onam.",
+    "factHighlight": "Cultural Note: Across India floor art takes regional names like Kolam, Alpana, Rangoli, and Aipan.",
+    "relatedArticleSlug": "major-indian-festivals"
+  },
+  {
+    "id": "cult-3",
+    "mode": "indian-culture",
+    "category": "culture",
+    "level": "intermediate",
+    "motif": "gk-dance",
+    "image": "/src/assets/images/indian_culture_dance_1797079776595.jpg",
+    "imageAlt": "Classical Indian performing arts and brass lamp",
+    "metaLabel": "Handloom Craft · Gujarat",
+    "clue": "Both the warp and weft threads are individually tie-dyed before weaving so that geometric patterns align identically on both sides.",
+    "prompt": "Identify this prestigious double-ikat silk weaving tradition of Patan, Gujarat.",
+    "options": [
+      "Muga Silk",
+      "Patan Patola",
+      "Chanderi Brocade",
+      "Paithani"
+    ],
+    "correctIndex": 1,
+    "explanation": "Patan Patola is one of the rarest handloom techniques in the world, practiced by Salvi families in Patan, where dyeing each yarn before weaving takes months of mathematical precision.",
+    "factHighlight": "Heritage Craft: Recognized with a Geographical Indication (GI) tag.",
+    "relatedArticleSlug": "indian-culture-and-traditions"
+  },
+  {
+    "id": "cult-4",
+    "mode": "indian-culture",
+    "category": "culture",
+    "level": "intermediate",
+    "motif": "gk-awards",
+    "metaLabel": "Classical Music Systems",
+    "prompt": "Who is revered as the \"Pitamaha\" (Grandfather) of Carnatic classical music for standardizing beginner Swaravali and Geetham lessons?",
+    "options": [
+      "Tyagaraja",
+      "Purandara Dasa",
+      "Muthuswami Dikshitar",
+      "Tansen"
+    ],
+    "correctIndex": 1,
+    "explanation": "Purandara Dasa (1484–1564) codified the teaching structure of Carnatic music using Mayamalavagowla as the foundational raga still taught first to students today.",
+    "factHighlight": "Music Stream: Carnatic Music · Karnataka & South India",
+    "relatedArticleSlug": "indian-culture-and-traditions"
+  },
+  {
+    "id": "cult-5",
+    "mode": "indian-culture",
+    "category": "culture",
+    "level": "advanced",
+    "motif": "gk-heritage",
+    "image": "/src/assets/images/monument_konark_wheel_1795925511377.jpg",
+    "imageAlt": "Carved sandstone temple stonework showcasing classical Indian aesthetics",
+    "metaLabel": "Aesthetics & Natyashastra",
+    "clue": "Attributed to sage Bharata Muni, this ancient Sanskrit treatise details stagecraft, mudras, music, and emotional aesthetics.",
+    "prompt": "How many primary aesthetic sentiments (Navarasa) form the emotional foundation of classical Indian performing arts?",
+    "options": [
+      "Seven (Saptarasa)",
+      "Eight (Ashtarasa)",
+      "Nine (Navarasa)",
+      "Twelve (Dwadasarasa)"
+    ],
+    "correctIndex": 2,
+    "explanation": "While Bharata Muni’s Natyashastra originally enumerated eight rasas, later scholars (notably Abhinavagupta) added Shanta (serenity) as the ninth rasa, forming the celebrated Navarasa.",
+    "factHighlight": "Nine Rasas: Shringara, Hasya, Karuna, Raudra, Veera, Bhayanaka, Bibhatsa, Adbhuta, Shanta.",
+    "relatedArticleSlug": "indian-culture-and-traditions"
+  },
+  {
+    "id": "cult-6",
+    "mode": "indian-culture",
+    "category": "festivals",
+    "level": "advanced",
+    "motif": "gk-dance",
+    "image": "/src/assets/images/indian_festivals_diwali_1797079774338.jpg",
+    "imageAlt": "Festive clay lamps and marigold blooms celebrating living Indian heritage",
+    "metaLabel": "UNESCO Living Heritage",
+    "prompt": "Which dance form of Gujarat was inscribed on UNESCO’s Representative List of the Intangible Cultural Heritage of Humanity in December 2023?",
+    "options": [
+      "Garba of Gujarat",
+      "Ghoomar of Rajasthan",
+      "Bhangra of Punjab",
+      "Lavani of Maharashtra"
+    ],
+    "correctIndex": 0,
+    "explanation": "Performed around a perforated earthen lamp (Garbo) during Navratri, Gujarat’s Garba joined earlier Indian UNESCO living-heritage inscriptions such as Kutiyattam, Ramlila, Kalbelia, and Durga Puja.",
+    "factHighlight": "Symbolism: The lit lamp inside the perforated clay pot symbolizes life and cosmic light.",
+    "relatedArticleSlug": "major-indian-festivals"
+  }
+]

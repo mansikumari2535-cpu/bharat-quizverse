@@ -1,4 +1,10 @@
-import type { Lang, QuizMode, QuizQuestion } from '../types/bharat';
+import type {
+  DifficultyLevel,
+  Lang,
+  LocalizedQuizQuestion,
+  QuizLevelFilter,
+  QuizMode,
+} from '../types/bharat';
 
 export interface QuizScoreSummary {
   correctCount: number;
@@ -7,13 +13,18 @@ export interface QuizScoreSummary {
   band: 'master' | 'explorer' | 'learner';
 }
 
+export type BaseQuizQuestion = Pick<LocalizedQuizQuestion, 'id' | 'mode' | 'correctIndex'> & {
+  level?: DifficultyLevel;
+};
+
 export function isValidQuizMode(mode: string): mode is QuizMode {
   return (
     mode === 'daily' ||
     mode === 'india-gk' ||
     mode === 'guess-state' ||
     mode === 'guess-monument' ||
-    mode === 'indian-food'
+    mode === 'indian-food' ||
+    mode === 'indian-culture'
   );
 }
 
@@ -42,16 +53,16 @@ export function hashString(input: string): number {
 /**
  * Deterministically selects `count` questions across modes for a given date key.
  */
-export function selectDailyQuestions(
-  allQuestions: QuizQuestion[],
+export function selectDailyQuestions<T extends BaseQuizQuestion>(
+  allQuestions: T[],
   dateKey: string,
   count = 6,
-): QuizQuestion[] {
+): T[] {
   if (allQuestions.length === 0 || count <= 0) {
     return [];
   }
 
-  const byMode: Record<string, QuizQuestion[]> = {};
+  const byMode: Record<string, T[]> = {};
   for (const q of allQuestions) {
     if (!byMode[q.mode]) {
       byMode[q.mode] = [];
@@ -60,7 +71,7 @@ export function selectDailyQuestions(
   }
 
   const orderedModes = Object.keys(byMode).sort();
-  const picked: QuizQuestion[] = [];
+  const picked: T[] = [];
   const usedIds = new Set<string>();
 
   // First pick at least 1 question from each quiz mode deterministically for variety
@@ -94,24 +105,39 @@ export function selectDailyQuestions(
 }
 
 /**
- * Filters and returns questions for the requested quiz mode.
+ * Filters questions by optional difficulty level (`all` returns every item).
  */
-export function getQuestionsForMode(
-  allQuestions: QuizQuestion[],
+export function filterQuestionsByLevel<T extends BaseQuizQuestion>(
+  questions: T[],
+  level: QuizLevelFilter = 'all',
+): T[] {
+  if (level === 'all') {
+    return questions;
+  }
+  return questions.filter((q) => (q.level ?? 'beginner') === level);
+}
+
+/**
+ * Filters and returns questions for the requested quiz mode and optional difficulty level.
+ */
+export function getQuestionsForMode<T extends BaseQuizQuestion>(
+  allQuestions: T[],
   mode: QuizMode,
   dateKey: string = getLocalDateKey(),
-): QuizQuestion[] {
+  level: QuizLevelFilter = 'all',
+): T[] {
+  const levelPool = filterQuestionsByLevel(allQuestions, level);
   if (mode === 'daily') {
-    return selectDailyQuestions(allQuestions, dateKey, 6);
+    return selectDailyQuestions(levelPool, dateKey, 6);
   }
-  return allQuestions.filter((q) => q.mode === mode);
+  return levelPool.filter((q) => q.mode === mode);
 }
 
 /**
  * Evaluates a user's selected answers against a question set.
  */
-export function evaluateQuizAnswers(
-  questions: QuizQuestion[],
+export function evaluateQuizAnswers<T extends BaseQuizQuestion>(
+  questions: T[],
   selectedAnswers: Record<string, number>,
 ): QuizScoreSummary {
   const totalQuestions = questions.length;
@@ -156,4 +182,84 @@ export function buildShareSummary(
     return `भारत क्विज़वर्स (${dateKey})\n${quizTitle}: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)\nभारत के इतिहास, राज्यों, स्मारकों और व्यंजनों पर अपना ज्ञान परखें!`;
   }
   return `Bharat QuizVerse (${dateKey})\n${quizTitle}: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)\nTest your knowledge of India's states, monuments, heritage, and cuisine!`;
+}
+
+export type StepStatus = 'correct' | 'incorrect' | 'current' | 'upcoming';
+
+export interface QuizSessionStep {
+  questionId: string;
+  stepNumber: number;
+  status: StepStatus;
+}
+
+export interface QuizSessionProgress {
+  totalQuestions: number;
+  currentStep: number;
+  answeredCount: number;
+  remainingCount: number;
+  progressPercentage: number;
+  isCompleted: boolean;
+  steps: QuizSessionStep[];
+}
+
+/**
+ * Computes step-by-step progress and remaining question count for the active quiz session.
+ */
+export function getQuizSessionProgress<T extends BaseQuizQuestion>(
+  questions: T[],
+  currentIndex: number,
+  selectedAnswers: Record<string, number>,
+  isCompleted: boolean,
+): QuizSessionProgress {
+  const totalQuestions = questions.length;
+  if (totalQuestions === 0) {
+    return {
+      totalQuestions: 0,
+      currentStep: 0,
+      answeredCount: 0,
+      remainingCount: 0,
+      progressPercentage: 0,
+      isCompleted,
+      steps: [],
+    };
+  }
+
+  let answeredCount = 0;
+  const steps: QuizSessionStep[] = questions.map((q, idx) => {
+    const chosen = selectedAnswers[q.id];
+    const hasAnswered = chosen !== undefined;
+    if (hasAnswered) {
+      answeredCount += 1;
+    }
+
+    let status: StepStatus;
+    if (hasAnswered) {
+      status = chosen === q.correctIndex ? 'correct' : 'incorrect';
+    } else if (!isCompleted && idx === currentIndex) {
+      status = 'current';
+    } else {
+      status = 'upcoming';
+    }
+
+    return {
+      questionId: q.id,
+      stepNumber: idx + 1,
+      status,
+    };
+  });
+
+  const remainingCount = isCompleted ? 0 : Math.max(0, totalQuestions - answeredCount);
+  const progressPercentage = isCompleted
+    ? 100
+    : Math.round((answeredCount / totalQuestions) * 100);
+
+  return {
+    totalQuestions,
+    currentStep: Math.min(currentIndex + 1, totalQuestions),
+    answeredCount,
+    remainingCount,
+    progressPercentage,
+    isCompleted,
+    steps,
+  };
 }

@@ -1,9 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AiAssistantWidget } from './components/AiAssistantWidget';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { KNOWLEDGE_ARTICLES } from './data/articles';
+import { QUIZ_MODES } from './data/quizzes';
+import { UI_COPY, t } from './data/translations';
 import { CategoriesPage } from './pages/CategoriesPage';
+import { CultureStudyPage } from './pages/CultureStudyPage';
 import { HomePage } from './pages/HomePage';
 import { ArticleDetailPage, KnowledgeHubPage } from './pages/KnowledgePages';
+import { ProfilePage } from './pages/ProfilePage';
 import { QuizHubPage, QuizPlayPage } from './pages/QuizPages';
 import {
   AboutPage,
@@ -42,6 +48,41 @@ export default function App() {
 
   const route = parseRoute(pathname);
 
+  const assistantContext = useMemo(() => {
+    if (route.page === 'quiz-play') {
+      const modeInfo = QUIZ_MODES.find((m) => m.id === route.mode);
+      return {
+        pageTitle: t(UI_COPY.nav.quizzes, route.lang),
+        quizTitle: modeInfo ? t(modeInfo.title, route.lang) : undefined,
+      };
+    }
+    if (route.page === 'article') {
+      const articleInfo = KNOWLEDGE_ARTICLES.find((a) => a.slug === route.slug);
+      return {
+        pageTitle: articleInfo
+          ? t(articleInfo.title, route.lang)
+          : t(UI_COPY.nav.knowledge, route.lang),
+        quizTitle: undefined,
+      };
+    }
+    if (route.page === 'culture-study') {
+      return {
+        pageTitle: t(UI_COPY.cultureStudy.title, route.lang),
+        quizTitle: undefined,
+      };
+    }
+    if (route.page === 'profile') {
+      return {
+        pageTitle: t(UI_COPY.nav.progress, route.lang),
+        quizTitle: undefined,
+      };
+    }
+    return {
+      pageTitle: t(UI_COPY.brandName, route.lang),
+      quizTitle: undefined,
+    };
+  }, [route]);
+
   const renderPage = () => {
     switch (route.page) {
       case 'home':
@@ -59,6 +100,8 @@ export default function App() {
         );
       case 'knowledge-hub':
         return <KnowledgeHubPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'culture-study':
+        return <CultureStudyPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
       case 'article':
         return (
           <ArticleDetailPage
@@ -70,6 +113,8 @@ export default function App() {
         );
       case 'categories':
         return <CategoriesPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'profile':
+        return <ProfilePage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
       case 'about':
         return <AboutPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
       case 'contact':
@@ -93,6 +138,11 @@ export default function App() {
         {renderPage()}
       </main>
       <Footer lang={route.lang} currentPath={pathname} onNavigate={navigate} />
+      <AiAssistantWidget
+        lang={route.lang}
+        pageTitle={assistantContext.pageTitle}
+        quizTitle={assistantContext.quizTitle}
+      />
     </div>
   );
 }

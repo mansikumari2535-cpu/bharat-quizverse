@@ -1,14 +1,25 @@
-import { ArrowRight } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { QuizRunner } from '../components/QuizRunner';
 import { SeoHead } from '../components/SeoHead';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
-import type { Lang } from '../types/bharat';
-import { isValidQuizMode } from '../utils/quizEngine';
+import type { DifficultyLevel, Lang, LocalizedQuizQuestion, QuizLevelFilter } from '../types/bharat';
+import { getCachedQuestions, loadQuestionsForLang } from '../utils/questionLoader';
+import {
+  getLocalDateKey,
+  getQuestionsForMode,
+  getQuizSessionProgress,
+  isValidQuizMode,
+  type QuizSessionProgress,
+} from '../utils/quizEngine';
 import { buildPath } from '../utils/routing';
+import { LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
+import { loadUserProgress } from '../utils/userProgress';
 
 interface QuizHubPageProps {
   lang: Lang;
@@ -17,14 +28,16 @@ interface QuizHubPageProps {
 }
 
 export function QuizHubPage({ lang, currentPath, onNavigate }: QuizHubPageProps) {
+  const userProgress = useMemo(() => loadUserProgress(), []);
+
   const title =
     lang === 'hi'
       ? 'सभी भारतीय क्विज़ – दैनिक चैलेंज, राज्य, स्मारक और व्यंजन | भारत क्विज़वर्स'
       : 'All India Quizzes – Daily Challenge, States, Monuments & Food | Bharat QuizVerse';
   const desc =
     lang === 'hi'
-      ? 'भारत के सामान्य ज्ञान, राज्यों, प्रसिद्ध स्मारकों और क्षेत्रीय भोजन पर इंटरैक्टिव द्विभाषी क्विज़ खेलें।'
-      : 'Play interactive bilingual quizzes on India GK, Guess the State, Guess the Monument, Indian Food, and Daily India Challenges.';
+      ? 'भारत के सामान्य ज्ञान, राज्यों, प्रसिद्ध स्मारकों, भारतीय संस्कृति और क्षेत्रीय भोजन पर इंटरैक्टिव द्विभाषी क्विज़ खेलें।'
+      : 'Play interactive bilingual quizzes on India GK, Guess the State, Guess the Monument, Indian Culture, Indian Food, and Daily India Challenges.';
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -35,53 +48,86 @@ export function QuizHubPage({ lang, currentPath, onNavigate }: QuizHubPageProps)
         onNavigate={onNavigate}
       />
 
-      <div className="max-w-2xl">
-        <h1
-          className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          {t(UI_COPY.home.interactiveTitle, lang)}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-slate-600">
-          {t(UI_COPY.home.interactiveSubtitle, lang)}
-        </p>
+      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-[#FFF7ED] via-white to-[#EEF2FF] p-6 sm:p-8">
+        <div className="max-w-3xl">
+          <h1
+            className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {t(UI_COPY.home.interactiveTitle, lang)}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-slate-600">
+            {t(UI_COPY.home.interactiveSubtitle, lang)}
+          </p>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          {(['beginner', 'intermediate', 'advanced'] as const).map((lvl) => {
+            const accent = LEVEL_ACCENTS[lvl];
+            return (
+              <div key={lvl} className={`rounded-xl border p-4 ${accent.surface}`}>
+                <div className={`text-xs font-bold ${accent.text}`}>
+                  {t(UI_COPY.levels[lvl], lang)}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  {t(UI_COPY.levels.descriptions[lvl], lang)}
+                </p>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {QUIZ_MODES.map((mode) => {
           const path = buildPath(`/quiz/${mode.id}`, lang);
+          const palette = MODE_PALETTES[mode.id];
+          const stat = userProgress.modeStats[mode.id];
+
           return (
-            <article
-              key={mode.id}
-              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-[#0F2347]"
-            >
-              <HeritageVisual
-                image={mode.image}
-                alt={mode.imageAlt ? t(mode.imageAlt, lang) : t(mode.title, lang)}
-                motif={mode.motif}
-                caption={t(mode.shortTitle, lang)}
-                aspectClass="aspect-[4/3]"
-              />
-              <div className="flex flex-1 flex-col p-5">
-                <h2 className="text-lg font-bold text-[#0F2347]">{t(mode.title, lang)}</h2>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-                  {t(mode.description, lang)}
-                </p>
-                <div className="mt-5">
-                  <a
-                    href={path}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(path);
-                    }}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#0F2347] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#D96B12]"
-                  >
-                    <span>{t(UI_COPY.home.playQuiz, lang)}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
+            <Tilt3DCard key={mode.id} className="h-full rounded-2xl">
+              <article
+                className={`card-3d-elevated group flex h-full flex-col overflow-hidden rounded-2xl border ${palette.border} ${palette.softBg} transition-colors ${palette.hoverBorder}`}
+              >
+                <div className={`h-1.5 w-full bg-gradient-to-r ${palette.barGradient}`} />
+                <HeritageVisual
+                  image={mode.image}
+                  alt={mode.imageAlt ? t(mode.imageAlt, lang) : t(mode.title, lang)}
+                  motif={mode.motif}
+                  caption={t(mode.shortTitle, lang)}
+                  aspectClass="aspect-[4/3]"
+                />
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                    <span className={palette.accentText}>{t(mode.shortTitle, lang)}</span>
+                    {stat ? (
+                      <span className="text-slate-600 tabular-nums">
+                        {t(UI_COPY.progress.bestScoreLabel, lang)}: {stat.bestScore}/{stat.bestTotal}
+                      </span>
+                    ) : null}
+                  </div>
+                  <h2 className="mt-1.5 text-lg font-bold text-[#0F2347]">
+                    {t(mode.title, lang)}
+                  </h2>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                    {t(mode.description, lang)}
+                  </p>
+                  <div className="mt-5">
+                    <a
+                      href={path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(path);
+                      }}
+                      className={`${palette.buttonClass} inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold`}
+                    >
+                      <span>{t(UI_COPY.home.playQuiz, lang)}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
+            </Tilt3DCard>
           );
         })}
       </div>
@@ -99,7 +145,77 @@ interface QuizPlayPageProps {
 }
 
 export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPlayPageProps) {
-  if (!isValidQuizMode(modeSlug)) {
+  const validMode = isValidQuizMode(modeSlug) ? modeSlug : null;
+  const dateKey = useMemo(() => getLocalDateKey(), []);
+  const [selectedLevel, setSelectedLevel] = useState<QuizLevelFilter>('all');
+
+  const [loadedData, setLoadedData] = useState<{
+    lang: Lang;
+    questions: LocalizedQuizQuestion[];
+  } | null>(() => {
+    const cached = getCachedQuestions(lang);
+    return cached ? { lang, questions: cached } : null;
+  });
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  useEffect(() => {
+    if (!validMode) return;
+    const cached = getCachedQuestions(lang);
+    if (cached) {
+      setLoadedData({ lang, questions: cached });
+      setLoadError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadError(null);
+
+    loadQuestionsForLang(lang)
+      .then((items) => {
+        if (!cancelled) {
+          setLoadedData({ lang, questions: items });
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setLoadError(
+            err instanceof Error ? err.message : t(UI_COPY.quiz.loadErrorDesc, lang),
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [lang, validMode, reloadToken]);
+
+  const modeQuestions = useMemo(() => {
+    if (!validMode || !loadedData) {
+      return [];
+    }
+    return getQuestionsForMode(loadedData.questions, validMode, dateKey, selectedLevel);
+  }, [loadedData, validMode, dateKey, selectedLevel]);
+
+  const defaultProgress = useMemo(() => {
+    return getQuizSessionProgress(modeQuestions, 0, {}, false);
+  }, [modeQuestions]);
+
+  const sessionKey = `${validMode ?? 'none'}-${selectedLevel}`;
+  const [liveProgress, setLiveProgress] = useState<{
+    sessionKey: string;
+    progress: QuizSessionProgress;
+  } | null>(null);
+
+  const handleProgressChange = useCallback(
+    (next: QuizSessionProgress) => {
+      if (!validMode) return;
+      setLiveProgress({ sessionKey: `${validMode}-${selectedLevel}`, progress: next });
+    },
+    [validMode, selectedLevel],
+  );
+
+  if (!validMode) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <SeoHead
@@ -144,7 +260,8 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
     );
   }
 
-  const meta = QUIZ_MODES.find((m) => m.id === modeSlug)!;
+  const meta = QUIZ_MODES.find((m) => m.id === validMode)!;
+  const palette = MODE_PALETTES[validMode];
   const quizSchema = {
     '@context': 'https://schema.org',
     '@type': 'Quiz',
@@ -152,6 +269,28 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
     description: t(meta.seoDescription, lang),
     inLanguage: lang,
   };
+
+  const isLoading = !loadedData && !loadError;
+  const isUpdatingLang = Boolean(loadedData && loadedData.lang !== lang && !loadError);
+
+  const progress =
+    liveProgress && liveProgress.sessionKey === sessionKey
+      ? liveProgress.progress
+      : defaultProgress;
+
+  const remainingLabel =
+    progress.remainingCount === 0
+      ? t(UI_COPY.quiz.sessionComplete, lang)
+      : progress.remainingCount === 1
+        ? t(UI_COPY.quiz.oneQuestionLeft, lang)
+        : `${progress.remainingCount} ${t(UI_COPY.quiz.questionsLeft, lang)}`;
+
+  const levelOptions: Array<{ id: QuizLevelFilter; label: string }> = [
+    { id: 'all', label: t(UI_COPY.levels.all, lang) },
+    { id: 'beginner', label: t(UI_COPY.levels.beginner, lang) },
+    { id: 'intermediate', label: t(UI_COPY.levels.intermediate, lang) },
+    { id: 'advanced', label: t(UI_COPY.levels.advanced, lang) },
+  ];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
@@ -171,22 +310,180 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
         onNavigate={onNavigate}
       />
 
-      <div className="mb-6">
+      {/* Colorful Quiz Mode Header & Difficulty Level Selector */}
+      <div className={`mb-6 rounded-2xl border ${palette.border} ${palette.softBg} p-5 sm:p-6`}>
         <h1
           className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
           style={{ fontFamily: 'var(--font-display)' }}
         >
           {t(meta.title, lang)}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
           {t(meta.description, lang)}
         </p>
+
+        <div className="mt-5 border-t border-slate-200/70 pt-4">
+          <div className="mb-2 text-xs font-semibold text-slate-600">
+            {t(UI_COPY.quiz.levelFilterHeading, lang)}
+          </div>
+          <div
+            role="group"
+            aria-label={t(UI_COPY.quiz.levelFilterHeading, lang)}
+            className="flex flex-wrap gap-2"
+          >
+            {levelOptions.map((option) => {
+              const isSelected = selectedLevel === option.id;
+              const activeClass =
+                option.id === 'all'
+                  ? 'btn-3d-navy text-white'
+                  : LEVEL_ACCENTS[option.id as DifficultyLevel].activeBg;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setSelectedLevel(option.id)}
+                  aria-pressed={isSelected}
+                  className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    isSelected
+                      ? activeClass
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-[#0F2347]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      {/* Key resets QuizRunner cleanly when switching quiz modes */}
-      <QuizRunner key={`${modeSlug}-${lang}`} mode={modeSlug} lang={lang} onNavigate={onNavigate} />
+      {loadError ? (
+        <section
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50/70 p-8 text-center"
+        >
+          <AlertCircle className="mx-auto h-8 w-8 text-red-700" aria-hidden="true" />
+          <h2 className="mt-3 text-lg font-bold text-[#0F2347]">
+            {t(UI_COPY.quiz.loadErrorTitle, lang)}
+          </h2>
+          <p className="mt-1 text-sm text-slate-700">{t(UI_COPY.quiz.loadErrorDesc, lang)}</p>
+          <button
+            type="button"
+            onClick={() => setReloadToken((c) => c + 1)}
+            className="btn-3d-navy mt-5 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <span>{t(UI_COPY.quiz.retryLoad, lang)}</span>
+          </button>
+        </section>
+      ) : isLoading ? (
+        <div
+          aria-live="polite"
+          className="space-y-4 rounded-2xl border border-slate-200 bg-[#FAFAF8] p-8 text-center"
+        >
+          <div className="mx-auto h-3 w-48 rounded bg-slate-200" />
+          <p className="text-sm font-medium text-[#0F2347]">
+            {t(UI_COPY.quiz.loadingQuestions, lang)}
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Top Session Progress Bar & Step Indicator */}
+          <section
+            aria-label={t(UI_COPY.quiz.sessionProgress, lang)}
+            className={`mb-6 rounded-2xl border ${palette.border} bg-white p-4 shadow-xs sm:p-5`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <div className="font-bold text-[#0F2347] tabular-nums">
+                {t(UI_COPY.quiz.stepLabel, lang)} {progress.currentStep}{' '}
+                {t(UI_COPY.quiz.ofLabel, lang)} {progress.totalQuestions}
+                {isUpdatingLang ? (
+                  <span className="ml-2 text-xs font-normal text-slate-500">
+                    · {t(UI_COPY.quiz.loadingQuestions, lang)}
+                  </span>
+                ) : null}
+              </div>
+              <div
+                data-testid="questions-remaining"
+                className={`font-bold tabular-nums ${palette.accentText}`}
+              >
+                {remainingLabel}
+              </div>
+            </div>
 
-      <AdSlot lang={lang} variant="leaderboard" slotName={`quiz-${modeSlug}-bottom`} />
+            {/* Visual Step Indicator */}
+            <ol
+              aria-label={t(UI_COPY.quiz.sessionProgress, lang)}
+              className="mt-3 grid gap-2"
+              style={{
+                gridTemplateColumns: `repeat(${Math.max(1, progress.steps.length)}, minmax(0, 1fr))`,
+              }}
+            >
+              {progress.steps.map((step) => {
+                const isCurrent = step.status === 'current';
+                const isCorrect = step.status === 'correct';
+                const isIncorrect = step.status === 'incorrect';
+
+                return (
+                  <li
+                    key={step.questionId}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    className="flex flex-col items-center gap-1.5"
+                  >
+                    <div
+                      className={`flex h-7 w-full items-center justify-center rounded-md border text-xs font-bold tabular-nums transition-all duration-150 ${
+                        isCorrect
+                          ? 'border-emerald-600 bg-emerald-600 text-white shadow-[0_2px_0_0_#065F46]'
+                          : isIncorrect
+                            ? 'border-red-600 bg-red-600 text-white shadow-[0_2px_0_0_#991B1B]'
+                            : isCurrent
+                              ? 'border-[#D96B12] bg-gradient-to-r from-[#F97316] to-[#D96B12] text-white shadow-[0_2px_0_0_#9A3412] ring-2 ring-[#F97316]/30'
+                              : 'border-slate-300 bg-[#FAFAF8] text-slate-500'
+                      }`}
+                    >
+                      {isCorrect ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : isIncorrect ? (
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <span>{step.stepNumber}</span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {/* Continuous Colorful Gradient Progress Bar */}
+            <div
+              role="progressbar"
+              aria-label={t(UI_COPY.quiz.sessionProgress, lang)}
+              aria-valuenow={progress.progressPercentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200"
+            >
+              <div
+                className={`h-full bg-gradient-to-r ${palette.barGradient} transition-all duration-200`}
+                style={{ width: `${progress.progressPercentage}%` }}
+              />
+            </div>
+          </section>
+
+          {/* Key includes selectedLevel so level switch resets run cleanly while EN/HI switch preserves progress */}
+          <QuizRunner
+            key={sessionKey}
+            mode={validMode}
+            lang={lang}
+            questions={modeQuestions}
+            dateKey={dateKey}
+            onNavigate={onNavigate}
+            onProgressChange={handleProgressChange}
+          />
+        </>
+      )}
+
+      <AdSlot lang={lang} variant="leaderboard" slotName={`quiz-${validMode}-bottom`} />
     </div>
   );
 }

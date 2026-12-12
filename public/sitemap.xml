@@ -15,8 +15,12 @@
   <url><loc>https://bharatquizverse.in/hi/quiz/guess-monument</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://bharatquizverse.in/quiz/indian-food</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://bharatquizverse.in/hi/quiz/indian-food</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://bharatquizverse.in/quiz/indian-culture</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://bharatquizverse.in/hi/quiz/indian-culture</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://bharatquizverse.in/knowledge</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://bharatquizverse.in/hi/knowledge</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://bharatquizverse.in/culture-study</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://bharatquizverse.in/hi/culture-study</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://bharatquizverse.in/knowledge/indian-states-and-capitals</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bharatquizverse.in/hi/knowledge/indian-states-and-capitals</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bharatquizverse.in/knowledge/famous-monuments-of-india</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -31,8 +35,12 @@
   <url><loc>https://bharatquizverse.in/hi/knowledge/milestones-of-indian-history</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bharatquizverse.in/knowledge/regional-cuisines-of-india</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bharatquizverse.in/hi/knowledge/regional-cuisines-of-india</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://bharatquizverse.in/knowledge/indian-constitution-and-science</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://bharatquizverse.in/hi/knowledge/indian-constitution-and-science</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bharatquizverse.in/categories</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bharatquizverse.in/hi/categories</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://bharatquizverse.in/profile</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://bharatquizverse.in/hi/profile</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://bharatquizverse.in/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bharatquizverse.in/hi/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bharatquizverse.in/contact</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
