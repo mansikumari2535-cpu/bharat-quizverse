@@ -186,6 +186,39 @@ export interface DailyStreakState {
   completedDates: string[];
 }
 
+export type BadgeTier = 'bronze' | 'silver' | 'gold' | 'diamond';
+
+export type BadgeCategory =
+  | 'history'
+  | 'food'
+  | 'monuments'
+  | 'geography'
+  | 'culture'
+  | 'streak'
+  | 'mastery';
+
+export interface AchievementBadge {
+  id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  requirementText: LocalizedText;
+  category: BadgeCategory;
+  tier: BadgeTier;
+  iconName: string;
+  isUnlocked: boolean;
+  unlockedAt: string | null;
+  progress: number; // 0 to 100 percentage
+  currentMetric: number;
+  targetMetric: number;
+  metricLabel: LocalizedText;
+}
+
+export interface UserProfileCustomization {
+  displayName: string;
+  titleKey: 'explorer' | 'historian' | 'connoisseur' | 'scholar';
+  avatarId: string;
+}
+
 export interface UserProgressState {
   version: 1;
   totalQuizzesCompleted: number;
@@ -194,6 +227,8 @@ export interface UserProgressState {
   dailyStreak: DailyStreakState;
   modeStats: Partial<Record<QuizMode, ModeProgressStats>>;
   recentHistory: QuizAttemptRecord[];
+  unlockedBadges?: Record<string, string>; // badgeId -> ISO string
+  profile?: UserProfileCustomization;
 }
 
 export type RouteMatch =
@@ -204,6 +239,7 @@ export type RouteMatch =
   | { page: 'culture-study'; lang: Lang }
   | { page: 'article'; lang: Lang; slug: string }
   | { page: 'categories'; lang: Lang }
+  | { page: 'events'; lang: Lang }
   | { page: 'profile'; lang: Lang }
   | { page: 'about'; lang: Lang }
   | { page: 'contact'; lang: Lang }

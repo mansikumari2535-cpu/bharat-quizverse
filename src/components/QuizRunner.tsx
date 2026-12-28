@@ -29,12 +29,15 @@ import {
 } from '../utils/quizEngine';
 import { buildPath } from '../utils/routing';
 import { LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
+import { evaluateUserBadges } from '../utils/achievementBadges';
 import {
   getDisplayStreak,
   loadUserProgress,
-  recordAndSaveQuizCompletion,
+  recordCompletionWithHighlights,
 } from '../utils/userProgress';
+import { triggerFestiveCelebration } from '../utils/festiveConfetti';
 import { HeritageVisual } from './HeritageVisual';
+import { ScoreCardGenerator } from './ScoreCardGenerator';
 
 interface QuizRunnerProps {
   mode: QuizMode;
@@ -74,6 +77,11 @@ export function QuizRunner({
   const [shareCopied, setShareCopied] = useState(false);
   const [isTrophyFlipped, setIsTrophyFlipped] = useState(false);
   const [userProgress, setUserProgress] = useState<UserProgressState>(() => loadUserProgress());
+  const [runHighlights, setRunHighlights] = useState<{
+    isNewHighScore: boolean;
+    previousBestPercentage: number | null;
+    newlyUnlockedBadgeIds: string[];
+  } | null>(null);
 
   const recordedRunRef = useRef(false);
   const onProgressChangeRef = useRef(onProgressChange);
@@ -122,16 +130,24 @@ export function QuizRunner({
       setCurrentIndex((prev) => prev + 1);
     } else {
       setShowResults(true);
+      const finalSummary = evaluateQuizAnswers(questions, selectedAnswers);
+      if (finalSummary.percentage >= 50) {
+        triggerFestiveCelebration(0.5, 0.35, finalSummary.percentage >= 80 ? 85 : 55);
+      }
       if (!recordedRunRef.current) {
         recordedRunRef.current = true;
-        const finalSummary = evaluateQuizAnswers(questions, selectedAnswers);
-        const updatedProgress = recordAndSaveQuizCompletion({
+        const result = recordCompletionWithHighlights({
           mode,
           correctCount: finalSummary.correctCount,
           totalQuestions: finalSummary.totalQuestions,
           dateKey,
         });
-        setUserProgress(updatedProgress);
+        setUserProgress(result.state);
+        setRunHighlights({
+          isNewHighScore: result.isNewHighScore,
+          previousBestPercentage: result.previousBestPercentage,
+          newlyUnlockedBadgeIds: result.newlyUnlockedBadgeIds,
+        });
         if (mode === 'daily') {
           onDailyCompleted?.(`${finalSummary.correctCount}/${finalSummary.totalQuestions}`);
         }
@@ -146,6 +162,7 @@ export function QuizRunner({
     setShowResults(false);
     setShareCopied(false);
     setIsTrophyFlipped(false);
+    setRunHighlights(null);
     setUserProgress(loadUserProgress());
   };
 
@@ -188,6 +205,22 @@ export function QuizRunner({
     const streakInfo = getDisplayStreak(userProgress, dateKey);
     const modeStat = userProgress.modeStats[mode];
 
+    const badgeEval = evaluateUserBadges(userProgress);
+    const activeBadge =
+      badgeEval.badges.find(
+        (b) =>
+          b.isUnlocked &&
+          ((b.category === 'history' && mode === 'india-gk') ||
+            (b.category === 'food' && mode === 'indian-food') ||
+            (b.category === 'monuments' && mode === 'guess-monument') ||
+            (b.category === 'geography' && mode === 'guess-state') ||
+            (b.category === 'culture' && mode === 'indian-culture') ||
+            (b.id === 'first-step' && userProgress.totalQuizzesCompleted === 1) ||
+            (b.id === 'perfect-harmony' && summary.percentage === 100)),
+      ) ??
+      badgeEval.badges.find((b) => b.isUnlocked) ??
+      null;
+
     const relatedArticles = Array.from(
       new Set(questions.map((q) => q.relatedArticleSlug).filter(Boolean) as string[]),
     )
@@ -203,14 +236,14 @@ export function QuizRunner({
     return (
       <section
         aria-label={t(UI_COPY.quiz.resultsTitle, lang)}
-        className={`card-3d-elevated overflow-hidden rounded-2xl border ${palette.border} bg-white`}
+        className={`card-3d-elevated festive-card-glow overflow-hidden rounded-2xl border-2 border-amber-300/80 bg-white`}
       >
-        {/* Colorful Results Banner */}
+        {/* Festive Results Banner */}
         <div className={`bg-gradient-to-r ${palette.gradientBg} px-6 py-6 text-white sm:px-10`}>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-xs font-semibold tracking-wide text-amber-200">
-                {t(modeMeta.title, lang)}
+                🪔 {t(modeMeta.title, lang)}
               </p>
               <h2
                 className="mt-1 text-2xl font-bold sm:text-3xl"
@@ -220,13 +253,83 @@ export function QuizRunner({
               </h2>
               <p className="mt-1.5 text-sm text-white/90">{t(bandMessage, lang)}</p>
             </div>
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/15 text-amber-300 shadow-inner">
-              <Award className="h-8 w-8" aria-hidden="true" />
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  triggerFestiveCelebration(
+                    (rect.left + rect.width / 2) / window.innerWidth,
+                    (rect.top + rect.height / 2) / window.innerHeight,
+                    75,
+                  );
+                }}
+                title={lang === 'hi' ? 'उत्सव मनाएं' : 'Celebrate Score'}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400/20 px-3.5 py-2 text-xs font-bold text-amber-200 ring-1 ring-amber-300/40 transition-colors hover:bg-amber-400/30"
+              >
+                <span>🌸</span>
+                <span>{lang === 'hi' ? 'उत्सव मनाएं' : 'Celebrate'}</span>
+              </button>
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/15 text-amber-300 shadow-inner">
+                <Award className="h-8 w-8" aria-hidden="true" />
+              </div>
             </div>
           </div>
         </div>
 
         <div className="p-6 sm:p-10">
+          {/* Personal High Score & Newly Earned Badges Banner */}
+          {runHighlights &&
+          (runHighlights.isNewHighScore || runHighlights.newlyUnlockedBadgeIds.length > 0) ? (
+            <div className="mb-6 rounded-2xl border border-amber-300 bg-gradient-to-r from-[#FFF7ED] via-amber-50/80 to-emerald-50/60 p-4 sm:p-5">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="space-y-1.5">
+                  {runHighlights.isNewHighScore ? (
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#9A3412]">
+                      <Trophy className="h-4 w-4 text-[#D96B12]" aria-hidden="true" />
+                      <span>
+                        {runHighlights.previousBestPercentage === null
+                          ? lang === 'hi'
+                            ? 'पहला व्यक्तिगत सर्वश्रेष्ठ स्कोर दर्ज!'
+                            : 'First Personal High Score Recorded!'
+                          : lang === 'hi'
+                            ? `नया व्यक्तिगत सर्वश्रेष्ठ स्कोर! (पिछला: ${runHighlights.previousBestPercentage}% → नया: ${summary.percentage}%)`
+                            : `New Personal High Score! (${runHighlights.previousBestPercentage}% → ${summary.percentage}%)`}
+                      </span>
+                    </div>
+                  ) : null}
+
+                  {runHighlights.newlyUnlockedBadgeIds.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-900">
+                      <Award className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                      <span>
+                        {lang === 'hi' ? 'नया अर्जित पदक:' : 'Badge Earned:'}{' '}
+                        {badgeEval.badges
+                          .filter((b) => runHighlights.newlyUnlockedBadgeIds.includes(b.id))
+                          .map((b) => t(b.title, lang))
+                          .join(' · ')}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+
+                <a
+                  href={buildPath('/profile', lang)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(buildPath('/profile', lang));
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#0F2347] hover:text-[#D96B12] hover:underline"
+                >
+                  <span>
+                    {lang === 'hi' ? 'सभी पदक एवं रिकॉर्ड देखें' : 'View All Badges & High Scores'}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          ) : null}
+
           {/* Interactive 3D Flip Trophy Medallion + Score Metrics */}
           <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
             <div className="lg:col-span-5">
@@ -399,6 +502,17 @@ export function QuizRunner({
               <span>{t(UI_COPY.quiz.allQuizzes, lang)}</span>
             </a>
           </div>
+
+          {/* Dynamic Score Card & Social Sharing */}
+          <ScoreCardGenerator
+            quizTitle={t(modeMeta.title, lang)}
+            mode={mode}
+            summary={summary}
+            lang={lang}
+            dateKey={dateKey}
+            streakInfo={streakInfo}
+            unlockedBadge={activeBadge}
+          />
 
           {/* Related Knowledge Guides */}
           {relatedArticles.length > 0 ? (

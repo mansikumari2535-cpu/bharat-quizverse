@@ -1,27 +1,36 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Award,
   Calendar,
+  CheckCircle2,
   Compass,
   Flame,
   Landmark,
   MapPin,
   Sparkles,
+  Trophy,
   Utensils,
 } from 'lucide-react';
-import { AdSlot } from '../components/AdSlot';
 import { Heritage3DShowcase } from '../components/Heritage3DShowcase';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLES } from '../data/articles';
+import { FESTIVALS_AND_EVENTS } from '../data/festivalsAndEvents';
 import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
-import type { Lang, QuizMode } from '../types/bharat';
+import type { Lang, QuizMode, UserProgressState } from '../types/bharat';
+import { computeProfileStats, evaluateUserBadges } from '../utils/achievementBadges';
+import { formatShortEventDate, getScheduledEvents } from '../utils/eventSchedule';
 import { getLocalDateKey } from '../utils/quizEngine';
 import { buildPath } from '../utils/routing';
 import { CATEGORY_ACCENTS, LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
-import { getDisplayStreak, loadUserProgress } from '../utils/userProgress';
+import {
+  getDisplayStreak,
+  loadUserProgress,
+  subscribeToUserProgress,
+} from '../utils/userProgress';
 
 interface HomePageProps {
   lang: Lang;
@@ -46,11 +55,20 @@ function QuizModeIcon({ mode }: { mode: QuizMode }) {
 
 export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
   const dateKey = getLocalDateKey();
-  const userProgress = useMemo(() => loadUserProgress(), []);
+  const [userProgress, setUserProgress] = useState<UserProgressState>(() => loadUserProgress());
+
+  useEffect(() => {
+    return subscribeToUserProgress(() => {
+      setUserProgress(loadUserProgress());
+    });
+  }, []);
+
   const streakInfo = useMemo(
     () => getDisplayStreak(userProgress, dateKey),
     [userProgress, dateKey],
   );
+  const profileStats = useMemo(() => computeProfileStats(userProgress), [userProgress]);
+  const badgeResults = useMemo(() => evaluateUserBadges(userProgress), [userProgress]);
   const dailyScore = streakInfo.todayAttempt
     ? `${streakInfo.todayAttempt.correctCount}/${streakInfo.todayAttempt.totalQuestions}`
     : null;
@@ -62,6 +80,10 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
 
   const featuredModes = QUIZ_MODES.filter((m) => m.id !== 'daily');
   const latestArticles = KNOWLEDGE_ARTICLES.slice(0, 6);
+  const liveEvents = useMemo(
+    () => getScheduledEvents(FESTIVALS_AND_EVENTS, dateKey).filter((s) => s.isLive),
+    [dateKey],
+  );
 
   const seoTitle =
     lang === 'hi'
@@ -96,12 +118,12 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
         schema={homeSchema}
       />
 
-      {/* Vibrant Hero Section with Real-Time 3D Heritage Showcase */}
-      <section className="border-b border-amber-200/70 bg-gradient-to-br from-[#FFF7ED] via-[#FAFAF8] to-[#EEF2FF]">
+      {/* Vibrant Festive Hero Section with Rangoli Motif & 3D Heritage Showcase */}
+      <section className="border-b-2 border-amber-300/70 bg-gradient-to-br from-[#FFF7ED] via-[#FEF3C7]/40 to-[#FCE7F3]/45 bg-festive-rangoli">
         <div className="mx-auto grid max-w-6xl items-stretch gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-14">
           <div className="flex flex-col justify-center lg:col-span-6">
-            <p className="text-xs font-bold tracking-wide text-[#D96B12]">
-              {t(UI_COPY.hero.kicker, lang)}
+            <p className="text-xs font-bold tracking-wide text-[#B45309]">
+              ✨ {t(UI_COPY.hero.kicker, lang)}
             </p>
             <h1
               className="mt-3 text-3xl font-bold tracking-tight text-[#0F2347] sm:text-5xl sm:leading-[1.12]"
@@ -211,6 +233,88 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
           </div>
         </section>
 
+        {/* Personal High Scores, Daily Streak & Achievement Badges Strip */}
+        <section
+          aria-labelledby="home-progress-heading"
+          className="mt-6 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-[#FFF7ED] via-white to-[#EEF2FF]/70 p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2
+                id="home-progress-heading"
+                className="text-base font-bold text-[#0F2347] sm:text-lg"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {lang === 'hi'
+                  ? 'आपका स्कोर, दैनिक स्ट्रीक और उपलब्धि पदक'
+                  : 'Your High Scores, Daily Streak & Badges'}
+              </h2>
+              <p className="text-xs text-slate-600">
+                {userProgress.totalQuizzesCompleted > 0
+                  ? lang === 'hi'
+                    ? 'आपके ब्राउज़र में सुरक्षित व्यक्तिगत प्रगति और अनलॉक किए गए सम्मान।'
+                    : 'Personal records and honors saved locally in your browser.'
+                  : lang === 'hi'
+                    ? 'कोई भी क्विज़ पूरा करें—उच्च स्कोर, दैनिक स्ट्रीक और पदक यहीं दिखाई देंगे।'
+                    : 'Complete any quiz to track personal high scores, daily challenge streaks, and earned badges.'}
+              </p>
+            </div>
+            <a
+              href={buildPath('/profile', lang)}
+              onClick={(e) => handleNav(e, buildPath('/profile', lang))}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D96B12] hover:underline"
+            >
+              <span>{t(UI_COPY.progress.viewProfile, lang)}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#0F2347]" aria-hidden="true" />
+                <span>{t(UI_COPY.progress.completedQuizzes, lang)}</span>
+              </div>
+              <div className="mt-1 text-xl font-bold text-[#0F2347] tabular-nums">
+                {userProgress.totalQuizzesCompleted}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <Award className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
+                <span>{t(UI_COPY.progress.averageScoreLabel, lang)}</span>
+              </div>
+              <div className="mt-1 text-xl font-bold text-[#0F2347] tabular-nums">
+                {profileStats.averageAccuracy}%
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <Flame className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
+                <span>{t(UI_COPY.progress.currentStreak, lang)}</span>
+              </div>
+              <div className="mt-1 text-xl font-bold text-[#0F2347] tabular-nums">
+                {streakInfo.activeStreak} {streakUnit}
+                <span className="ml-1.5 text-[11px] font-medium text-slate-500">
+                  ({t(UI_COPY.progress.longestStreak, lang)}: {streakInfo.longestStreak})
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <Trophy className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                <span>{t(UI_COPY.progress.badgesUnlockedCount, lang)}</span>
+              </div>
+              <div className="mt-1 text-xl font-bold text-[#0F2347] tabular-nums">
+                {badgeResults.unlockedCount} / {badgeResults.totalCount}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Interactive Quiz Arenas with 3D Tilt Cards & Colorful Heritage Palettes */}
         <section aria-labelledby="quiz-arenas-heading" className="mt-14">
           <div className="max-w-2xl">
@@ -230,6 +334,7 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
             {featuredModes.map((mode) => {
               const path = buildPath(`/quiz/${mode.id}`, lang);
               const palette = MODE_PALETTES[mode.id];
+              const modeStat = userProgress.modeStats[mode.id];
               return (
                 <Tilt3DCard key={mode.id} className="h-full rounded-2xl">
                   <article
@@ -257,7 +362,19 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
                       <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-600">
                         {t(mode.description, lang)}
                       </p>
-                      <div className="mt-4 pt-2">
+                      {modeStat ? (
+                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-2.5 text-xs text-slate-600 tabular-nums">
+                          <span className="font-semibold text-[#0F2347]">
+                            {t(UI_COPY.progress.bestScoreLabel, lang)}: {modeStat.bestScore}/
+                            {modeStat.bestTotal} ({modeStat.bestPercentage}%)
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {modeStat.attempts} {t(UI_COPY.progress.attemptsLabel, lang)}
+                          </span>
+                        </div>
+                      ) : null}
+                      <div className="mt-4 pt-1">
                         <a
                           href={path}
                           onClick={(e) => handleNav(e, path)}
@@ -312,8 +429,172 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
           </div>
         </section>
 
-        {/* AdSense-Ready Leaderboard Slot */}
-        <AdSlot lang={lang} variant="leaderboard" slotName="home-mid-leaderboard" />
+        {/* Indian Events & Festivals Calendar Showcase */}
+        <section
+          aria-labelledby="events-calendar-heading"
+          className="mt-12 overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-br from-[#0F2347] via-[#1E3A8A] to-[#9A3412] p-6 text-white sm:p-10"
+        >
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-amber-300 uppercase">
+                <Calendar className="h-4 w-4" aria-hidden="true" />
+                <span>{t(UI_COPY.events.kicker, lang)}</span>
+              </div>
+              <h2
+                id="events-calendar-heading"
+                className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {lang === 'hi'
+                  ? 'नववर्ष, राष्ट्रीय पर्व और भारत के 30 प्रमुख त्योहार'
+                  : 'New Year Events, National Days & 30 Indian Festivals'}
+              </h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-amber-100/90 sm:text-base">
+                {lang === 'hi'
+                  ? 'प्रत्येक पर्व व उत्सव मुख्य तिथि से 5 दिन पहले सक्रिय होता है। 1 जनवरी नववर्ष, गणतंत्र दिवस, स्वतंत्रता दिवस और गांधी जयंती से लेकर दिवाली, होली, नवरात्रि, छठ पूजा, गणगौर, गुड़ी पड़वा, उगादि, विशु और बैसाखी तक पूरा कैलेंडर देखें।'
+                  : 'Every event opens 5 days before the main festival date. Explore New Year events, Republic Day, Independence Day, and Gandhi Jayanti alongside Diwali, Holi, Navratri, Durga Puja, Chhath Puja, Gangaur, Gudi Padwa, Ugadi, Vishu, Baisakhi, and more.'}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href={buildPath('/events', lang)}
+                onClick={(e) => handleNav(e, buildPath('/events', lang))}
+                className="btn-3d-saffron inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white"
+              >
+                <span>
+                  {lang === 'hi' ? 'सभी 31 पर्व व उत्सव देखें' : 'Explore All 31 Events & Festivals'}
+                </span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={buildPath('/knowledge/major-indian-festivals', lang)}
+                onClick={(e) => handleNav(e, buildPath('/knowledge/major-indian-festivals', lang))}
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-300/50 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+              >
+                <span>{lang === 'hi' ? 'त्योहार गाइड पढ़ें' : 'Read Festivals Guide'}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          {liveEvents.length > 0 && (
+            <div className="mt-6 rounded-2xl border border-amber-300/45 bg-white/10 p-4 backdrop-blur-xs sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-amber-300 uppercase">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <span>{t(UI_COPY.events.liveEarlyHeading, lang)}</span>
+                </div>
+                <span className="text-xs font-medium text-amber-100 tabular-nums">
+                  {formatShortEventDate(dateKey, lang)}
+                </span>
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                {liveEvents.slice(0, 2).map((sched) => {
+                  const countdown =
+                    sched.daysUntilEvent === 0
+                      ? t(UI_COPY.events.happeningToday, lang)
+                      : sched.daysUntilEvent === 1
+                        ? t(UI_COPY.events.oneDayLeftUnit, lang)
+                        : `${sched.daysUntilEvent} ${t(UI_COPY.events.daysLeftUnit, lang)}`;
+                  return (
+                    <div
+                      key={sched.event.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-[#0F2347]/55 px-4 py-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-emerald-300 tabular-nums">
+                          {formatShortEventDate(sched.earlyStartDateKey, lang)} –{' '}
+                          {formatShortEventDate(sched.eventDateKey, lang)} · {countdown}
+                        </div>
+                        <h3 className="mt-0.5 text-base font-bold text-white">
+                          {sched.event.name[lang]}
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <a
+                          href={buildPath(`/quiz/${sched.event.quizMode}`, lang)}
+                          onClick={(e) =>
+                            handleNav(e, buildPath(`/quiz/${sched.event.quizMode}`, lang))
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-[#0F2347] transition-colors hover:bg-amber-300"
+                        >
+                          <span>{t(UI_COPY.events.playRelatedQuiz, lang)}</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                category: lang === 'hi' ? 'नववर्ष उत्सव' : 'New Year Events',
+                title: lang === 'hi' ? 'नववर्ष, गुड़ी पड़वा, उगादि व विशु' : 'New Year, Gudi Padwa, Ugadi & Vishu',
+                timing: lang === 'hi' ? 'जनवरी · मार्च–अप्रैल' : 'Jan · Mar–Apr',
+                desc:
+                  lang === 'hi'
+                    ? '1 जनवरी के नववर्ष उत्सव, महाराष्ट्र की गुड़ी, दक्कन की उगादि पचड़ी, केरल का विशुकनि और पंजाब की बैसाखी।'
+                    : 'January 1st New Year events alongside Maharashtra’s Gudi, Deccan Ugadi Pachadi, Kerala’s Vishukkani, and Baisakhi.',
+              },
+              {
+                category: lang === 'hi' ? 'राष्ट्रीय पर्व' : 'National Days',
+                title: lang === 'hi' ? 'गणतंत्र, स्वतंत्रता एवं गांधी जयंती' : 'Republic, Independence & Gandhi Jayanti',
+                timing: lang === 'hi' ? '26 जन · 15 अग · 2 अक्टू' : '26 Jan · 15 Aug · 2 Oct',
+                desc:
+                  lang === 'hi'
+                    ? 'कर्तव्य पथ पर गणतंत्र दिवस परेड, लाल किले से 15 अगस्त ध्वजारोहण और 2 अक्टूबर को अहिंसा दिवस।'
+                    : 'Kartavya Path Republic Day parade, Red Fort Independence Day address, and 2 October tributes on Gandhi Jayanti.',
+              },
+              {
+                category: lang === 'hi' ? 'प्रमुख एवं शरद उत्सव' : 'Major & Autumn Festivals',
+                title: lang === 'hi' ? 'नवरात्रि, दुर्गा पूजा, दशहरा व दिवाली' : 'Navratri, Durga Puja, Dussehra & Diwali',
+                timing: lang === 'hi' ? 'सितंबर – नवंबर' : 'Sep – Nov',
+                desc:
+                  lang === 'hi'
+                    ? 'धनतेरस, नरक चतुर्दशी, दीपावली, गोवर्धन पूजा, भाई दूज तथा गणेश चतुर्थी और जन्माष्टमी की झांकियां।'
+                    : 'Dhanteras, Naraka Chaturdashi, Diwali, Govardhan Puja, Bhai Dooj, plus Ganesh Chaturthi and Janmashtami.',
+              },
+              {
+                category: lang === 'hi' ? 'व्रत व सूर्य-फसल पर्व' : 'Solar, Harvest & Devotional',
+                title: lang === 'hi' ? 'छठ पूजा, संक्रांति, तीज व गणगौर' : 'Chhath Puja, Sankranti, Teej & Gangaur',
+                timing: lang === 'hi' ? 'वर्ष भर पंचांग अनुसार' : 'Year-Round Calendar',
+                desc:
+                  lang === 'hi'
+                    ? 'मकर संक्रांति, वसंत पंचमी, महाशिवरात्रि, रामनवमी, हनुमान जयंती, अक्षय तृतीया, रक्षा बंधन, करवा चौथ व हरतालिका तीज।'
+                    : 'Makar Sankranti, Vasant Panchami, Maha Shivratri, Ram Navami, Hanuman Jayanti, Akshaya Tritiya, Raksha Bandhan, Karwa Chauth & Hartalika Teej.',
+              },
+            ].map((group) => (
+              <div
+                key={group.title}
+                className="flex flex-col justify-between rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs transition-colors hover:bg-white/15"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-amber-200">
+                    <span>{group.category}</span>
+                    <span className="tabular-nums">{group.timing}</span>
+                  </div>
+                  <h3 className="mt-2 text-sm font-bold text-white">{group.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-amber-50/85">{group.desc}</p>
+                </div>
+                <div className="mt-3 border-t border-white/10 pt-2.5">
+                  <a
+                    href={buildPath('/events', lang)}
+                    onClick={(e) => handleNav(e, buildPath('/events', lang))}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:underline"
+                  >
+                    <span>{lang === 'hi' ? 'कैलेंडर में देखें' : 'View in Calendar'}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Latest Knowledge Articles with 3D Tilt & Category Accent Strips */}
         <section aria-labelledby="latest-articles-heading" className="mt-12">

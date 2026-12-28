@@ -12,8 +12,8 @@ import {
   selectDailyQuestions,
 } from './quizEngine';
 import { clearQuestionCache, getCachedQuestions, loadQuestionsForLang } from './questionLoader';
-import { answerFromLocalStudyKnowledge } from './localStudyHelper';
 import { buildPath, parseRoute, switchLanguagePath } from './routing';
+import { FESTIVALS_AND_EVENTS } from '../data/festivalsAndEvents';
 import type { LocalizedQuizQuestion } from '../types/bharat';
 
 const enQuestions = JSON.parse(
@@ -220,10 +220,55 @@ test('getQuizSessionProgress computes remaining questions and step statuses accu
   assert.equal(done.isCompleted, true);
 });
 
-test('answerFromLocalStudyKnowledge resolves Taj Mahal and culture queries accurately in EN & HI', () => {
-  const tajEn = answerFromLocalStudyKnowledge('Where is taj mahal', 'en');
-  assert.match(tajEn, /Agra, Uttar Pradesh/i);
+test('/events route and FESTIVALS_AND_EVENTS include New Year events and all 30 requested festivals', () => {
+  assert.deepEqual(parseRoute('/events'), { page: 'events', lang: 'en' });
+  assert.deepEqual(parseRoute('/hi/events'), { page: 'events', lang: 'hi' });
+  assert.equal(buildPath('/events', 'hi'), '/hi/events');
 
-  const tajHi = answerFromLocalStudyKnowledge('ताजमहल कहाँ है', 'hi');
-  assert.match(tajHi, /आगरा/);
+  const expectedIds = [
+    'new-year-events',
+    'republic-day',
+    'independence-day',
+    'gandhi-jayanti',
+    'diwali',
+    'holi',
+    'dussehra',
+    'navratri',
+    'durga-puja',
+    'maha-shivratri',
+    'janmashtami',
+    'ram-navami',
+    'ganesh-chaturthi',
+    'hanuman-jayanti',
+    'raksha-bandhan',
+    'bhai-dooj',
+    'makar-sankranti',
+    'vasant-panchami',
+    'akshaya-tritiya',
+    'karwa-chauth',
+    'teej',
+    'hartalika-teej',
+    'gangaur',
+    'chhath-puja',
+    'govardhan-puja',
+    'dhanteras',
+    'naraka-chaturdashi',
+    'gudi-padwa',
+    'ugadi',
+    'vishu',
+    'baisakhi',
+  ];
+
+  const actualIds = new Set(FESTIVALS_AND_EVENTS.map((item) => item.id));
+  for (const id of expectedIds) {
+    assert.ok(actualIds.has(id), `Missing event or festival: ${id}`);
+  }
+  assert.equal(FESTIVALS_AND_EVENTS.length, 31);
+
+  for (const item of FESTIVALS_AND_EVENTS) {
+    assert.ok(item.name.en.trim().length > 0 && item.name.hi.trim().length > 0);
+    assert.ok(item.summary.en.trim().length > 0 && item.summary.hi.trim().length > 0);
+    assert.ok(item.traditions.en.length >= 3 && item.traditions.hi.length >= 3);
+  }
 });
+

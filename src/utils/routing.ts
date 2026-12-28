@@ -6,7 +6,8 @@ import type { Lang, RouteMatch } from '../types/bharat';
  * Hindi routes live under `/hi` (e.g. `/hi`, `/hi/about`, `/hi/knowledge/slug`).
  */
 export function parseRoute(pathname: string): RouteMatch {
-  const cleaned = pathname.replace(/\/+$/, '') || '/';
+  const pathOnly = pathname.split('?')[0].split('#')[0];
+  const cleaned = pathOnly.replace(/\/+$/, '') || '/';
   const segments = cleaned.split('/').filter(Boolean);
 
   let lang: Lang = 'en';
@@ -45,6 +46,8 @@ export function parseRoute(pathname: string): RouteMatch {
     switch (first) {
       case 'categories':
         return { page: 'categories', lang };
+      case 'events':
+        return { page: 'events', lang };
       case 'culture-study':
         return { page: 'culture-study', lang };
       case 'profile':

@@ -1,5 +1,4 @@
 import { ArrowRight, BookOpen, Sparkles } from 'lucide-react';
-import { AdSlot } from '../components/AdSlot';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
@@ -207,8 +206,6 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
           })}
         </div>
       </section>
-
-      <AdSlot lang={lang} variant="leaderboard" slotName="categories-bottom" />
     </div>
   );
 }

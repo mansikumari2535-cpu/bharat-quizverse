@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Check, RotateCcw, X } from 'lucide-react';
-import { AdSlot } from '../components/AdSlot';
+import { AlertCircle, ArrowRight, Check, Flame, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { QuizRunner } from '../components/QuizRunner';
@@ -8,7 +7,13 @@ import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
-import type { DifficultyLevel, Lang, LocalizedQuizQuestion, QuizLevelFilter } from '../types/bharat';
+import type {
+  DifficultyLevel,
+  Lang,
+  LocalizedQuizQuestion,
+  QuizLevelFilter,
+  UserProgressState,
+} from '../types/bharat';
 import { getCachedQuestions, loadQuestionsForLang } from '../utils/questionLoader';
 import {
   getLocalDateKey,
@@ -19,7 +24,11 @@ import {
 } from '../utils/quizEngine';
 import { buildPath } from '../utils/routing';
 import { LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
-import { loadUserProgress } from '../utils/userProgress';
+import {
+  getDisplayStreak,
+  loadUserProgress,
+  subscribeToUserProgress,
+} from '../utils/userProgress';
 
 interface QuizHubPageProps {
   lang: Lang;
@@ -28,7 +37,13 @@ interface QuizHubPageProps {
 }
 
 export function QuizHubPage({ lang, currentPath, onNavigate }: QuizHubPageProps) {
-  const userProgress = useMemo(() => loadUserProgress(), []);
+  const [userProgress, setUserProgress] = useState<UserProgressState>(() => loadUserProgress());
+
+  useEffect(() => {
+    return subscribeToUserProgress(() => {
+      setUserProgress(loadUserProgress());
+    });
+  }, []);
 
   const title =
     lang === 'hi'
@@ -102,7 +117,7 @@ export function QuizHubPage({ lang, currentPath, onNavigate }: QuizHubPageProps)
                     <span className={palette.accentText}>{t(mode.shortTitle, lang)}</span>
                     {stat ? (
                       <span className="text-slate-600 tabular-nums">
-                        {t(UI_COPY.progress.bestScoreLabel, lang)}: {stat.bestScore}/{stat.bestTotal}
+                        {t(UI_COPY.progress.bestScoreLabel, lang)}: {stat.bestScore}/{stat.bestTotal} ({stat.bestPercentage}%) · {stat.attempts} {t(UI_COPY.progress.attemptsLabel, lang)}
                       </span>
                     ) : null}
                   </div>
@@ -131,8 +146,6 @@ export function QuizHubPage({ lang, currentPath, onNavigate }: QuizHubPageProps)
           );
         })}
       </div>
-
-      <AdSlot lang={lang} variant="leaderboard" slotName="quiz-hub-bottom" />
     </div>
   );
 }
@@ -158,6 +171,13 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
   });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const [userProgress, setUserProgress] = useState<UserProgressState>(() => loadUserProgress());
+
+  useEffect(() => {
+    return subscribeToUserProgress(() => {
+      setUserProgress(loadUserProgress());
+    });
+  }, []);
 
   useEffect(() => {
     if (!validMode) return;
@@ -260,8 +280,33 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
     );
   }
 
+  const [dismissChallenge, setDismissChallenge] = useState(false);
+
+  const challengeInfo = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const query = currentPath.includes('?')
+      ? currentPath.slice(currentPath.indexOf('?'))
+      : window.location.search;
+    const params = new URLSearchParams(query);
+    const rawScore = params.get('score');
+    const rawTotal = params.get('total');
+    if (rawScore !== null && rawTotal !== null) {
+      const score = Math.max(0, parseInt(rawScore, 10));
+      const total = Math.max(1, parseInt(rawTotal, 10));
+      if (!Number.isNaN(score) && !Number.isNaN(total)) {
+        const percent = Math.round((score / total) * 100);
+        const band = params.get('band') || 'master';
+        const streak = params.get('streak') || '0';
+        return { score, total, percent, band, streak };
+      }
+    }
+    return null;
+  }, [currentPath]);
+
   const meta = QUIZ_MODES.find((m) => m.id === validMode)!;
   const palette = MODE_PALETTES[validMode];
+  const modeStat = userProgress.modeStats[validMode];
+  const streakInfo = getDisplayStreak(userProgress, dateKey);
   const quizSchema = {
     '@context': 'https://schema.org',
     '@type': 'Quiz',
@@ -269,6 +314,22 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
     description: t(meta.seoDescription, lang),
     inLanguage: lang,
   };
+
+  const ogImageUrl = challengeInfo
+    ? `/api/og-image?mode=${validMode}&score=${challengeInfo.score}&total=${challengeInfo.total}&band=${encodeURIComponent(challengeInfo.band)}&streak=${encodeURIComponent(challengeInfo.streak)}&lang=${lang}`
+    : `/api/og-image?mode=${validMode}&lang=${lang}`;
+
+  const seoTitle = challengeInfo
+    ? (lang === 'hi'
+        ? `क्विज़ स्कोर: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | भारत क्विज़वर्स`
+        : `Quiz Score: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | Bharat QuizVerse`)
+    : t(meta.seoTitle, lang);
+
+  const seoDesc = challengeInfo
+    ? (lang === 'hi'
+        ? `मेरे मित्र ने ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) स्कोर किया! क्या आप उनका रिकॉर्ड तोड़ सकते हैं?`
+        : `A friend scored ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) on Bharat QuizVerse! Can you beat their record?`)
+    : t(meta.seoDescription, lang);
 
   const isLoading = !loadedData && !loadError;
   const isUpdatingLang = Boolean(loadedData && loadedData.lang !== lang && !loadError);
@@ -295,10 +356,11 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <SeoHead
-        title={t(meta.seoTitle, lang)}
-        description={t(meta.seoDescription, lang)}
+        title={seoTitle}
+        description={seoDesc}
         lang={lang}
         pathname={currentPath}
+        image={ogImageUrl}
         schema={quizSchema}
       />
       <Breadcrumbs
@@ -309,6 +371,59 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
         ]}
         onNavigate={onNavigate}
       />
+
+      {/* Friend Challenge Alert Banner */}
+      {challengeInfo && !dismissChallenge ? (
+        <aside
+          role="region"
+          aria-label={t(UI_COPY.scoreCard.friendChallengeBannerTitle, lang)}
+          className="mb-6 overflow-hidden rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-emerald-500/10 p-5 shadow-sm sm:p-6"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#D96B12] to-[#B45309] text-white shadow-md">
+                <Trophy className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                    {t(UI_COPY.scoreCard.friendChallengeBannerTitle, lang)}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm font-semibold text-[#0F2347] sm:text-base">
+                  {t(UI_COPY.scoreCard.friendChallengeBannerDesc, lang)
+                    .replace('{score}', String(challengeInfo.score))
+                    .replace('{total}', String(challengeInfo.total))
+                    .replace('{percent}', String(challengeInfo.percent))}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      document.getElementById('quiz-runner-section')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="btn-3d-saffron inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold text-white shadow-sm"
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    <span>{t(UI_COPY.scoreCard.acceptChallenge, lang)}</span>
+                  </button>
+                  <span className="text-xs font-medium text-slate-600">
+                    {t(UI_COPY.progress.bestScoreLabel, lang)}: {challengeInfo.score}/{challengeInfo.total} ({challengeInfo.percent}%)
+                  </span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDismissChallenge(true)}
+              aria-label="Dismiss challenge banner"
+              className="rounded-lg p-1 text-slate-400 hover:bg-black/5 hover:text-slate-700"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </aside>
+      ) : null}
 
       {/* Colorful Quiz Mode Header & Difficulty Level Selector */}
       <div className={`mb-6 rounded-2xl border ${palette.border} ${palette.softBg} p-5 sm:p-6`}>
@@ -321,6 +436,41 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
           {t(meta.description, lang)}
         </p>
+
+        {modeStat || (validMode === 'daily' && streakInfo.activeStreak > 0) ? (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[#0F2347] tabular-nums">
+            {modeStat ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Trophy className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
+                <span>
+                  {t(UI_COPY.progress.bestScoreLabel, lang)}: {modeStat.bestScore}/{modeStat.bestTotal} ({modeStat.bestPercentage}%)
+                </span>
+              </span>
+            ) : null}
+            {modeStat ? (
+              <>
+                <span aria-hidden="true" className="text-slate-400">·</span>
+                <span className="text-slate-600">
+                  {t(UI_COPY.progress.attemptsLabel, lang)}: {modeStat.attempts}
+                </span>
+              </>
+            ) : null}
+            {validMode === 'daily' && streakInfo.activeStreak > 0 ? (
+              <>
+                {modeStat ? <span aria-hidden="true" className="text-slate-400">·</span> : null}
+                <span className="inline-flex items-center gap-1 text-[#D96B12]">
+                  <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {t(UI_COPY.progress.currentStreak, lang)}: {streakInfo.activeStreak}{' '}
+                    {streakInfo.activeStreak === 1
+                      ? t(UI_COPY.progress.oneDayUnit, lang)
+                      : t(UI_COPY.progress.dayUnit, lang)}
+                  </span>
+                </span>
+              </>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="mt-5 border-t border-slate-200/70 pt-4">
           <div className="mb-2 text-xs font-semibold text-slate-600">
@@ -471,19 +621,19 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
           </section>
 
           {/* Key includes selectedLevel so level switch resets run cleanly while EN/HI switch preserves progress */}
-          <QuizRunner
-            key={sessionKey}
-            mode={validMode}
-            lang={lang}
-            questions={modeQuestions}
-            dateKey={dateKey}
-            onNavigate={onNavigate}
-            onProgressChange={handleProgressChange}
-          />
+          <div id="quiz-runner-section">
+            <QuizRunner
+              key={sessionKey}
+              mode={validMode}
+              lang={lang}
+              questions={modeQuestions}
+              dateKey={dateKey}
+              onNavigate={onNavigate}
+              onProgressChange={handleProgressChange}
+            />
+          </div>
         </>
       )}
-
-      <AdSlot lang={lang} variant="leaderboard" slotName={`quiz-${validMode}-bottom`} />
     </div>
   );
 }

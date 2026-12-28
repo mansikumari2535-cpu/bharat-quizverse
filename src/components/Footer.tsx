@@ -111,6 +111,15 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
               })}
               <li>
                 <a
+                  href={buildPath('/events', lang)}
+                  onClick={(e) => handleNav(e, buildPath('/events', lang))}
+                  className="font-medium text-[#0F2347] hover:text-[#D96B12] hover:underline"
+                >
+                  {t(UI_COPY.footer.links.events, lang)}
+                </a>
+              </li>
+              <li>
+                <a
                   href={buildPath('/culture-study', lang)}
                   onClick={(e) => handleNav(e, buildPath('/culture-study', lang))}
                   className="font-medium text-[#0F2347] hover:text-[#D96B12] hover:underline"

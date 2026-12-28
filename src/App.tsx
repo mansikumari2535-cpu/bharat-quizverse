@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AiAssistantWidget } from './components/AiAssistantWidget';
 import { Footer } from './components/Footer';
+import { GeminiChatbot } from './components/GeminiChatbot';
 import { Header } from './components/Header';
 import { KNOWLEDGE_ARTICLES } from './data/articles';
 import { QUIZ_MODES } from './data/quizzes';
 import { UI_COPY, t } from './data/translations';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { CultureStudyPage } from './pages/CultureStudyPage';
+import { EventsPage } from './pages/EventsPage';
 import { HomePage } from './pages/HomePage';
 import { ArticleDetailPage, KnowledgeHubPage } from './pages/KnowledgePages';
 import { ProfilePage } from './pages/ProfilePage';
@@ -71,6 +72,12 @@ export default function App() {
         quizTitle: undefined,
       };
     }
+    if (route.page === 'events') {
+      return {
+        pageTitle: t(UI_COPY.events.title, route.lang),
+        quizTitle: undefined,
+      };
+    }
     if (route.page === 'profile') {
       return {
         pageTitle: t(UI_COPY.nav.progress, route.lang),
@@ -113,6 +120,8 @@ export default function App() {
         );
       case 'categories':
         return <CategoriesPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'events':
+        return <EventsPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
       case 'profile':
         return <ProfilePage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
       case 'about':
@@ -138,7 +147,7 @@ export default function App() {
         {renderPage()}
       </main>
       <Footer lang={route.lang} currentPath={pathname} onNavigate={navigate} />
-      <AiAssistantWidget
+      <GeminiChatbot
         lang={route.lang}
         pageTitle={assistantContext.pageTitle}
         quizTitle={assistantContext.quizTitle}

@@ -4,8 +4,10 @@ import {
   clearUserProgress,
   createEmptyProgress,
   getDisplayStreak,
+  getRecentStreakDays,
   loadUserProgress,
   recordAndSaveQuizCompletion,
+  recordCompletionWithHighlights,
   recordQuizCompletion,
   USER_PROGRESS_STORAGE_KEY,
   type StorageLike,
@@ -142,3 +144,80 @@ test('loadUserProgress recovers gracefully from malformed JSON and clears cleanl
   assert.equal(cleared.totalQuizzesCompleted, 0);
   assert.equal(loadUserProgress(brokenStorage).totalQuizzesCompleted, 0);
 });
+
+test('getRecentStreakDays builds ordered 14-day calendar cells with completion state', () => {
+  let state = createEmptyProgress();
+  state = recordQuizCompletion(state, {
+    mode: 'daily',
+    correctCount: 5,
+    totalQuestions: 6,
+    dateKey: '2026-12-10',
+  });
+  state = recordQuizCompletion(state, {
+    mode: 'daily',
+    correctCount: 6,
+    totalQuestions: 6,
+    dateKey: '2026-12-12',
+  });
+
+  const days = getRecentStreakDays(state, '2026-12-12', 14);
+  assert.equal(days.length, 14);
+  assert.equal(days[0].dateKey, '2026-11-29');
+  assert.equal(days[13].dateKey, '2026-12-12');
+  assert.equal(days[13].isToday, true);
+  assert.equal(days[13].isCompleted, true);
+  assert.equal(days[11].dateKey, '2026-12-10');
+  assert.equal(days[11].isCompleted, true);
+  assert.equal(days[12].dateKey, '2026-12-11');
+  assert.equal(days[12].isCompleted, false);
+});
+
+test('recordCompletionWithHighlights detects first high score, improvements, and newly unlocked badges', () => {
+  const storage = createMemoryStorage();
+
+  // First completion on indian-food with 4/6 -> high score + first-step badge
+  const run1 = recordCompletionWithHighlights(
+    {
+      mode: 'indian-food',
+      correctCount: 4,
+      totalQuestions: 6,
+      dateKey: '2026-12-12',
+    },
+    storage,
+  );
+  assert.equal(run1.isNewHighScore, true);
+  assert.equal(run1.previousBestPercentage, null);
+  assert.ok(run1.newlyUnlockedBadgeIds.includes('first-step'));
+  assert.equal(run1.newlyUnlockedBadgeIds.includes('foodie-expert'), false);
+
+  // Lower score on replay -> NOT a new high score, no duplicate first-step badge
+  const run2 = recordCompletionWithHighlights(
+    {
+      mode: 'indian-food',
+      correctCount: 3,
+      totalQuestions: 6,
+      dateKey: '2026-12-12',
+    },
+    storage,
+  );
+  assert.equal(run2.isNewHighScore, false);
+  assert.equal(run2.previousBestPercentage, 67);
+  assert.equal(run2.newlyUnlockedBadgeIds.includes('first-step'), false);
+
+  // Higher score (6/6 = 100%) -> new high score + foodie-expert & perfect-harmony unlocked
+  const run3 = recordCompletionWithHighlights(
+    {
+      mode: 'indian-food',
+      correctCount: 6,
+      totalQuestions: 6,
+      dateKey: '2026-12-12',
+    },
+    storage,
+  );
+  assert.equal(run3.isNewHighScore, true);
+  assert.equal(run3.previousBestPercentage, 67);
+  assert.ok(run3.newlyUnlockedBadgeIds.includes('foodie-expert'));
+  assert.ok(run3.newlyUnlockedBadgeIds.includes('perfect-harmony'));
+  assert.equal(run3.newlyUnlockedBadgeIds.includes('first-step'), false);
+});
+

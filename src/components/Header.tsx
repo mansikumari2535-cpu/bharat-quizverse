@@ -1,8 +1,14 @@
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Flame, Menu, X } from 'lucide-react';
 import { UI_COPY, t } from '../data/translations';
-import type { Lang } from '../types/bharat';
+import type { Lang, UserProgressState } from '../types/bharat';
+import { getLocalDateKey } from '../utils/quizEngine';
 import { buildPath, switchLanguagePath } from '../utils/routing';
+import {
+  getDisplayStreak,
+  loadUserProgress,
+  subscribeToUserProgress,
+} from '../utils/userProgress';
 import { BrandMark } from './BrandMark';
 
 interface HeaderProps {
@@ -13,13 +19,24 @@ interface HeaderProps {
 
 export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userProgress, setUserProgress] = useState<UserProgressState>(() => loadUserProgress());
+
+  useEffect(() => {
+    return subscribeToUserProgress(() => {
+      setUserProgress(loadUserProgress());
+    });
+  }, []);
+
+  const streakInfo = getDisplayStreak(userProgress, getLocalDateKey());
+  const progressPath = buildPath('/profile', lang);
 
   const navItems = [
     { label: t(UI_COPY.nav.quizzes, lang), path: buildPath('/quiz', lang) },
     { label: t(UI_COPY.nav.knowledge, lang), path: buildPath('/knowledge', lang) },
     { label: t(UI_COPY.nav.cultureStudy, lang), path: buildPath('/culture-study', lang) },
+    { label: t(UI_COPY.nav.events, lang), path: buildPath('/events', lang) },
     { label: t(UI_COPY.nav.categories, lang), path: buildPath('/categories', lang) },
-    { label: t(UI_COPY.nav.progress, lang), path: buildPath('/profile', lang) },
+    { label: t(UI_COPY.nav.progress, lang), path: progressPath },
   ];
 
   const mobileNavItems = [
@@ -68,18 +85,28 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
             const isActive =
               currentPath === item.path ||
               (item.path !== buildPath('/', lang) && currentPath.startsWith(`${item.path}/`));
+            const showStreak = item.path === progressPath && streakInfo.activeStreak > 0;
             return (
               <a
                 key={item.path}
                 href={item.path}
                 onClick={(e) => handleLinkClick(e, item.path)}
-                className={`shrink-0 whitespace-nowrap text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12] ${
+                className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12] ${
                   isActive
                     ? 'text-[#D96B12] underline decoration-[#D96B12] decoration-2 underline-offset-8'
                     : 'text-slate-700 hover:text-[#0F2347] hover:underline hover:decoration-slate-300 hover:underline-offset-8'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {showStreak ? (
+                  <span
+                    title={t(UI_COPY.progress.currentStreak, lang)}
+                    className="inline-flex items-center gap-0.5 text-xs font-bold text-[#D96B12] tabular-nums"
+                  >
+                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{streakInfo.activeStreak}</span>
+                  </span>
+                ) : null}
               </a>
             );
           })}
@@ -152,9 +179,15 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                 <a
                   href={item.path}
                   onClick={(e) => handleLinkClick(e, item.path)}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#0F2347] hover:bg-slate-50"
+                  className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#0F2347] hover:bg-slate-50"
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {item.path === progressPath && streakInfo.activeStreak > 0 ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D96B12] tabular-nums">
+                      <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{streakInfo.activeStreak}</span>
+                    </span>
+                  ) : null}
                 </a>
               </li>
             ))}

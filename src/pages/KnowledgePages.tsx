@@ -8,7 +8,6 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
-import { AdSlot } from '../components/AdSlot';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { SeoHead } from '../components/SeoHead';
@@ -365,8 +364,6 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
           })}
         </div>
       )}
-
-      <AdSlot lang={lang} variant="leaderboard" slotName="knowledge-hub-bottom" />
     </div>
   );
 }
@@ -641,10 +638,6 @@ export function ArticleDetailPage({
                   </table>
                 </div>
               </div>
-            ) : null}
-
-            {idx === 0 ? (
-              <AdSlot lang={lang} variant="rectangle" slotName={`article-${article.slug}-mid`} />
             ) : null}
           </section>
         ))}

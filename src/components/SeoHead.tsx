@@ -7,6 +7,7 @@ interface SeoHeadProps {
   description: string;
   lang: Lang;
   pathname: string;
+  image?: string;
   schema?: Record<string, unknown>;
 }
 
@@ -36,7 +37,7 @@ function upsertLink(rel: string, href: string, hreflang?: string) {
   link.setAttribute('href', href);
 }
 
-export function SeoHead({ title, description, lang, pathname, schema }: SeoHeadProps) {
+export function SeoHead({ title, description, lang, pathname, image, schema }: SeoHeadProps) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = title;
@@ -46,13 +47,28 @@ export function SeoHead({ title, description, lang, pathname, schema }: SeoHeadP
     const enAlternate = `${origin}${switchLanguagePath(pathname, 'en')}`;
     const hiAlternate = `${origin}${switchLanguagePath(pathname, 'hi')}`;
 
+    const rawImage = image || '/api/og-image';
+    const fullImageUrl = rawImage.startsWith('http') ? rawImage : `${origin}${rawImage}`;
+
     upsertMeta('name', 'description', description);
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:locale', lang === 'hi' ? 'hi_IN' : 'en_IN');
+    upsertMeta('property', 'og:image', fullImageUrl);
+    upsertMeta('property', 'og:image:width', '1200');
+    upsertMeta('property', 'og:image:height', '630');
+    upsertMeta(
+      'property',
+      'og:image:type',
+      fullImageUrl.includes('/api/og') || fullImageUrl.endsWith('.svg')
+        ? 'image/svg+xml'
+        : 'image/jpeg',
+    );
+    upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
+    upsertMeta('name', 'twitter:image', fullImageUrl);
 
     upsertLink('canonical', canonicalUrl);
     upsertLink('alternate', enAlternate, 'en');
@@ -71,7 +87,7 @@ export function SeoHead({ title, description, lang, pathname, schema }: SeoHeadP
     } else if (scriptEl) {
       scriptEl.remove();
     }
-  }, [title, description, lang, pathname, schema]);
+  }, [title, description, lang, pathname, image, schema]);
 
   return null;
 }

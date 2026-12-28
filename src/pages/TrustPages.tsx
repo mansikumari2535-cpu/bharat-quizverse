@@ -405,8 +405,8 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
       : 'Privacy Policy – Bharat QuizVerse';
   const desc =
     lang === 'hi'
-      ? 'भारत क्विज़वर्स की विस्तृत गोपनीयता नीति: स्थानीय ब्राउज़र स्टोरेज, AI अध्ययन सहायक डेटा और कुकीज़ संबंधी पारदर्शिता।'
-      : 'Detailed Privacy Policy for Bharat QuizVerse explaining browser storage, Bharat Mitra AI Study Helper handling, cookies, and user controls.';
+      ? 'भारत क्विज़वर्स की विस्तृत गोपनीयता नीति: स्थानीय ब्राउज़र स्टोरेज, Gemini चैटबॉट डेटा और कुकीज़ संबंधी पारदर्शिता।'
+      : 'Detailed Privacy Policy for Bharat QuizVerse explaining browser storage, Gemini Chatbot handling, cookies, and user controls.';
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -462,21 +462,19 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
               से एक क्लिक में हटा सकते हैं।
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">3. भारत मित्र AI अध्ययन सहायक</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">3. Gemini चैटबॉट</h2>
             <p>
-              भारत मित्र अध्ययन सहायक मुख्यतः ज्ञान केंद्र और संस्कृति डेटा पर आधारित स्थानीय उत्तर प्रणाली
-              का उपयोग करता है। जब सर्वर पर Gemini API कुंजी सक्रिय होती है, तो आपके द्वारा पूछे गए
-              अध्ययन प्रश्न केवल त्वरित शैक्षिक उत्तर तैयार करने हेतु भेजे जाते हैं और स्थायी चैट इतिहास
-              के रूप में हमारे डेटाबेस में संग्रहीत नहीं किए जाते। कृपया चैट में कोई संवेदनशील व्यक्तिगत
-              जानकारी साझा न करें।
+              जब आप Gemini चैटबॉट का उपयोग करते हैं, तो आपके द्वारा पूछे गए अध्ययन प्रश्न केवल त्वरित
+              शैक्षिक उत्तर तैयार करने हेतु हमारे सुरक्षित सर्वर एंडपॉइंट के माध्यम से Gemini API को भेजे
+              जाते हैं और स्थायी चैट इतिहास के रूप में हमारे डेटाबेस में संग्रहीत नहीं किए जाते। कृपया चैट
+              में कोई संवेदनशील व्यक्तिगत जानकारी साझा न करें।
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">4. विज्ञापन, कुकीज़ और तृतीय-पक्ष नीति</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">4. 100% विज्ञापन-मुक्त शैक्षिक मंच</h2>
             <p>
-              वेबसाइट पर भविष्य के Google AdSense या समकक्ष विज्ञापन एकीकरण के लिए रिस्पॉन्सिव स्थान
-              निर्धारित किए गए हैं। जब तृतीय-पक्ष विज्ञापन सेवाएं सक्रिय होती हैं, तो वे प्रासंगिक
-              विज्ञापन दिखाने के लिए मानक ब्राउज़र कुकीज़ का उपयोग कर सकती हैं। पाठक अपनी ब्राउज़र
-              सेटिंग्स से कुकीज़ को प्रबंधित या निष्क्रिय कर सकते हैं।
+              भारत क्विज़वर्स एक पूर्णतः विज्ञापन-मुक्त और व्यवधान-रहित मंच है। वेबसाइट पर कोई तृतीय-पक्ष
+              बैनर विज्ञापन या ट्रैकिंग विज्ञापन नेटवर्क सक्रिय नहीं हैं, जिससे आपको भारतीय विरासत और
+              संस्कृति सीखने का एक शुद्ध और केंद्रित अनुभव मिलता है।
             </p>
           </>
         ) : (
@@ -505,21 +503,19 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
               .
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">3. Bharat Mitra AI Study Helper</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">3. Gemini Chatbot</h2>
             <p>
-              When answering study questions, Bharat Mitra uses the site’s curated on-device knowledge
-              base or, when an API key is configured on the server, forwards only the active study
-              conversation to generate a bilingual educational response. Conversations are ephemeral
-              in browser memory and are not stored in a user database. Please avoid entering private
-              personal details in chat prompts.
+              When you ask a question in the Gemini Chatbot, the active conversation is sent through
+              our server endpoint with stateless session settings solely to generate an educational
+              response and is not saved in a user database. Conversations remain ephemeral in browser
+              memory. Please avoid entering private personal details in chat prompts.
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">4. Cookies & Future Advertising Notice</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">4. 100% Ad-Free Learning Experience</h2>
             <p>
-              Bharat QuizVerse reserves designated responsive ad containers for future integrations
-              such as Google AdSense. If third-party ad services are enabled, vendors may use cookies
-              to serve non-intrusive ads based on visits. Readers can inspect, block, or delete
-              browser cookies at any time via browser privacy settings.
+              Bharat QuizVerse is entirely ad-free. There are no third-party banner ads, sponsored
+              popups, or ad network tracking scripts across the platform, providing learners and culture
+              enthusiasts with an uncluttered, fast, and respectful learning environment.
             </p>
           </>
         )}

@@ -93,6 +93,35 @@
   box-shadow: 0 10px 28px -10px rgba(15, 35, 71, 0.14), 0 4px 10px -4px rgba(15, 35, 71, 0.08);
 }
 
+/* Festive Utsav Patterns & Warm Diya Accents */
+.bg-festive-rangoli {
+  background-image:
+    radial-gradient(circle at 18px 18px, rgba(245, 158, 11, 0.14) 2px, transparent 2.5px),
+    radial-gradient(circle at 42px 42px, rgba(225, 29, 72, 0.09) 1.5px, transparent 2px);
+  background-size: 48px 48px;
+}
+
+.festive-card-glow {
+  box-shadow:
+    0 14px 32px -12px rgba(217, 107, 18, 0.28),
+    0 4px 12px -4px rgba(185, 28, 28, 0.12);
+}
+
+@keyframes diyaFlicker {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
+  }
+  50% {
+    transform: scale(1.06) translateY(-1px);
+    filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.9));
+  }
+}
+
+.animate-diya-glow {
+  animation: diyaFlicker 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

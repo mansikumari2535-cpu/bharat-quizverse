@@ -8,7 +8,6 @@ import {
   MapPin,
   Sparkles,
 } from 'lucide-react';
-import { AdSlot } from '../components/AdSlot';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { SeoHead } from '../components/SeoHead';
@@ -416,8 +415,6 @@ export function CultureStudyPage({ lang, currentPath, onNavigate }: CultureStudy
           );
         })}
       </section>
-
-      <AdSlot lang={lang} variant="leaderboard" slotName="culture-study-bottom" />
     </div>
   );
 }

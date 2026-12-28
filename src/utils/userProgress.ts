@@ -3,12 +3,21 @@ import type {
   ModeProgressStats,
   QuizAttemptRecord,
   QuizMode,
+  UserProfileCustomization,
   UserProgressState,
 } from '../types/bharat';
+import { evaluateUserBadges } from './achievementBadges';
 import { getLocalDateKey } from './quizEngine';
 
 export const USER_PROGRESS_STORAGE_KEY = 'bharat_quizverse_progress_v1';
+export const USER_PROGRESS_EVENT = 'bharat-progress-updated';
 const MAX_HISTORY_RECORDS = 20;
+
+function emitProgressUpdated(): void {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent(USER_PROGRESS_EVENT));
+  }
+}
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -146,6 +155,32 @@ function normalizeProgress(raw: unknown): UserProgressState {
         .slice(0, MAX_HISTORY_RECORDS)
     : [];
 
+  const unlockedBadges: Record<string, string> = {};
+  if (obj.unlockedBadges && typeof obj.unlockedBadges === 'object') {
+    for (const [badgeId, ts] of Object.entries(obj.unlockedBadges)) {
+      if (typeof badgeId === 'string' && typeof ts === 'string') {
+        unlockedBadges[badgeId] = ts;
+      }
+    }
+  }
+
+  let profile: UserProfileCustomization | undefined = undefined;
+  if (obj.profile && typeof obj.profile === 'object') {
+    const p = obj.profile as Partial<UserProfileCustomization>;
+    if (typeof p.displayName === 'string' && typeof p.avatarId === 'string') {
+      const validTitle = ['explorer', 'historian', 'connoisseur', 'scholar'].includes(
+        p.titleKey as string,
+      )
+        ? (p.titleKey as UserProfileCustomization['titleKey'])
+        : 'explorer';
+      profile = {
+        displayName: p.displayName.slice(0, 30),
+        titleKey: validTitle,
+        avatarId: p.avatarId,
+      };
+    }
+  }
+
   return {
     version: 1,
     totalQuizzesCompleted:
@@ -168,6 +203,8 @@ function normalizeProgress(raw: unknown): UserProgressState {
     },
     modeStats,
     recentHistory,
+    unlockedBadges,
+    profile,
   };
 }
 
@@ -227,6 +264,9 @@ export function saveUserProgress(
   if (!store) return;
   try {
     store.setItem(USER_PROGRESS_STORAGE_KEY, JSON.stringify(state));
+    if (storage === undefined) {
+      emitProgressUpdated();
+    }
   } catch {
     // Ignore quota or private mode storage restrictions
   }
@@ -240,10 +280,31 @@ export function clearUserProgress(storage?: StorageLike | null): UserProgressSta
     store.removeItem(USER_PROGRESS_STORAGE_KEY);
     const todayKey = getLocalDateKey();
     store.removeItem(`bharat_daily_${todayKey}`);
+    if (storage === undefined) {
+      emitProgressUpdated();
+    }
   } catch {
     // Ignore storage removal errors
   }
   return empty;
+}
+
+export function subscribeToUserProgress(onChange: () => void): () => void {
+  if (typeof window === 'undefined') {
+    return () => {};
+  }
+  const handleCustom = () => onChange();
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === USER_PROGRESS_STORAGE_KEY) {
+      onChange();
+    }
+  };
+  window.addEventListener(USER_PROGRESS_EVENT, handleCustom);
+  window.addEventListener('storage', handleStorage);
+  return () => {
+    window.removeEventListener(USER_PROGRESS_EVENT, handleCustom);
+    window.removeEventListener('storage', handleStorage);
+  };
 }
 
 /**
@@ -308,7 +369,7 @@ export function recordQuizCompletion(
     band,
   };
 
-  return {
+  const intermediate: UserProgressState = {
     version: 1,
     totalQuizzesCompleted: prevState.totalQuizzesCompleted + 1,
     totalQuestionsAnswered: prevState.totalQuestionsAnswered + totalQuestions,
@@ -319,7 +380,38 @@ export function recordQuizCompletion(
       [input.mode]: nextModeStat,
     },
     recentHistory: [attemptRecord, ...prevState.recentHistory].slice(0, MAX_HISTORY_RECORDS),
+    unlockedBadges: { ...(prevState.unlockedBadges ?? {}) },
+    profile: prevState.profile,
   };
+
+  const badgeEvaluation = evaluateUserBadges(intermediate);
+  const updatedUnlockedBadges: Record<string, string> = { ...(prevState.unlockedBadges ?? {}) };
+  for (const b of badgeEvaluation.badges) {
+    if (b.isUnlocked && b.unlockedAt) {
+      updatedUnlockedBadges[b.id] = updatedUnlockedBadges[b.id] ?? b.unlockedAt;
+    }
+  }
+
+  return {
+    ...intermediate,
+    unlockedBadges: updatedUnlockedBadges,
+  };
+}
+
+/**
+ * Saves or updates custom profile name, avatar, and title.
+ */
+export function saveUserProfile(
+  profile: UserProfileCustomization,
+  storage?: StorageLike | null,
+): UserProgressState {
+  const current = loadUserProgress(storage);
+  const updated: UserProgressState = {
+    ...current,
+    profile,
+  };
+  saveUserProgress(updated, storage);
+  return updated;
 }
 
 /**
@@ -389,5 +481,88 @@ export function getDisplayStreak(
     longestStreak: state.dailyStreak.longest,
     completedToday,
     todayAttempt,
+  };
+}
+
+export interface StreakDayCell {
+  dateKey: string;
+  dayNumber: number;
+  weekdayEn: string;
+  weekdayHi: string;
+  isToday: boolean;
+  isCompleted: boolean;
+}
+
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_HI = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
+
+/**
+ * Builds an ordered list of recent calendar days ending at `todayKey`
+ * indicating which days the user completed the Daily Challenge.
+ */
+export function getRecentStreakDays(
+  state: UserProgressState,
+  todayKey: string = getLocalDateKey(),
+  daysCount = 14,
+): StreakDayCell[] {
+  const anchor = parseLocalDateKey(todayKey) ?? new Date();
+  const completedSet = new Set(state.dailyStreak.completedDates);
+  const count = Math.max(1, Math.min(31, daysCount));
+  const result: StreakDayCell[] = [];
+
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    const d = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - offset);
+    const key = getLocalDateKey(d);
+    const dow = d.getDay();
+    result.push({
+      dateKey: key,
+      dayNumber: d.getDate(),
+      weekdayEn: WEEKDAYS_EN[dow],
+      weekdayHi: WEEKDAYS_HI[dow],
+      isToday: offset === 0,
+      isCompleted: completedSet.has(key),
+    });
+  }
+
+  return result;
+}
+
+/**
+ * Records a completed quiz and returns the updated state along with
+ * whether a new personal high score was achieved and which badges newly unlocked.
+ */
+export function recordCompletionWithHighlights(
+  input: RecordQuizCompletionInput,
+  storage?: StorageLike | null,
+): {
+  state: UserProgressState;
+  isNewHighScore: boolean;
+  previousBestPercentage: number | null;
+  newlyUnlockedBadgeIds: string[];
+} {
+  const prevState = loadUserProgress(storage);
+  const prevModeStat = prevState.modeStats[input.mode];
+  const prevUnlocked = new Set(Object.keys(prevState.unlockedBadges ?? {}));
+
+  const nextState = recordAndSaveQuizCompletion(input, storage);
+  const nextPercentage =
+    input.totalQuestions > 0
+      ? Math.round((Math.min(input.correctCount, input.totalQuestions) / input.totalQuestions) * 100)
+      : 0;
+
+  const isNewHighScore =
+    !prevModeStat ||
+    nextPercentage > prevModeStat.bestPercentage ||
+    (nextPercentage === prevModeStat.bestPercentage && input.correctCount > prevModeStat.bestScore);
+
+  const newlyUnlockedBadgeIds = Object.keys(nextState.unlockedBadges ?? {}).filter(
+    (id) => !prevUnlocked.has(id),
+  );
+
+  return {
+    state: nextState,
+    isNewHighScore,
+    previousBestPercentage: prevModeStat ? prevModeStat.bestPercentage : null,
+    newlyUnlockedBadgeIds,
   };
 }
