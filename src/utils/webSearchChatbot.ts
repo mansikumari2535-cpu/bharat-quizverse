@@ -9,6 +9,7 @@ import {
   matchLocalHeritageAsset,
   stripImagePromptPrefix,
 } from './chatVisualGenerator.ts';
+import { runAssistantTool, type AssistantToolIntent } from './assistantTools.ts';
 
 export interface ChatTurn {
   role: 'user' | 'model';
@@ -63,7 +64,8 @@ export interface WebSearchBotResponse {
       | 'festival-schedule'
       | 'quiz-hint'
       | 'image-generation'
-      | 'knowledge-and-web';
+      | 'knowledge-and-web'
+      | AssistantToolIntent;
     searchQuery: string;
     searchedWeb: boolean;
   };
@@ -363,7 +365,10 @@ export function analyzeUserRequest(
     HINT_PATTERN.test(effectiveText) ||
     (Boolean(context?.quizTitle) && effectiveText.length < 70 && /help|answer|not sure/i.test(effectiveText));
 
-  const queryForKeywords = isImageRequest && imagePrompt ? imagePrompt : effectiveText;
+  const queryForKeywords = (isImageRequest && imagePrompt ? imagePrompt : effectiveText)
+    .replace(/\bopen\s+ai\b/gi, 'OpenAI')
+    .replace(/\bchat\s+gpt\b/gi, 'ChatGPT')
+    .replace(/\bspace\s+x\b/gi, 'SpaceX');
   const cleanedForSearch = queryForKeywords
     .replace(/['"`?!.,:;()[\]{}]/g, ' ')
     .replace(
@@ -851,6 +856,24 @@ export async function generateIndependentWebChatReply(
         searchedWeb: false,
       },
     };
+  }
+
+  // 1b. Run smart tools (calculator, unit/currency converters, live weather, clock, dictionary, live Wikidata CEO/President/PM/Capital, jokes/riddles)
+  if (!wantsImage && !analyzed.isFestivalScheduleIntent && !analyzed.isHintRequest) {
+    const toolResult = await runAssistantTool(analyzed.rawQuery, lang, {
+      disableRemoteFetch: options?.disableRemoteFetch,
+    });
+    if (toolResult) {
+      return {
+        reply: toolResult.reply,
+        sources: toolResult.sources.slice(0, 5),
+        analyzed: {
+          intent: toolResult.intent,
+          searchQuery: toolResult.searchQuery,
+          searchedWeb: toolResult.searchedWeb,
+        },
+      };
+    }
   }
 
   const todayKey = options?.todayKey ?? getTodayUtcDateKey();

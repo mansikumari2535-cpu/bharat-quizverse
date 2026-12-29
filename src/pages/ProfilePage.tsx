@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { DailyCheckInWidget } from '../components/DailyCheckInWidget';
 import {
   AnimatedNumber,
   MotionReveal,
@@ -499,6 +500,10 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
           </div>
         </div>
       </section>
+
+      <MotionReveal className="mt-8">
+        <DailyCheckInWidget lang={lang} />
+      </MotionReveal>
 
       {/* Achievement Badges Showcase Section */}
       <section aria-labelledby="achievement-badges-heading" className="mt-10">

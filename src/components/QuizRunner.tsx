@@ -32,6 +32,12 @@ import {
 import { buildPath } from '../utils/routing';
 import { LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
 import { BADGE_TIER_COLORS, evaluateUserBadges } from '../utils/achievementBadges';
+import { emitBadgeCelebration, type BadgeCelebrationItem } from '../utils/dailyCheckIn';
+import {
+  playCorrectSound,
+  playVictorySound,
+  playWrongSound,
+} from '../utils/soundEffects';
 import {
   getDisplayStreak,
   loadUserProgress,
@@ -61,6 +67,32 @@ const OPTION_BADGE_COLORS = [
   'bg-teal-50 text-teal-800 border-teal-200',
   'bg-pink-50 text-pink-800 border-pink-200',
 ];
+
+function getBadgeCelebrationEmoji(iconName: string): string {
+  switch (iconName) {
+    case 'Scroll':
+      return '📜';
+    case 'Utensils':
+      return '🍛';
+    case 'Landmark':
+      return '🏛️';
+    case 'Compass':
+      return '🧭';
+    case 'Flame':
+      return '🔥';
+    case 'Trophy':
+      return '🏆';
+    case 'ShieldCheck':
+      return '🛡️';
+    case 'GraduationCap':
+      return '🎓';
+    case 'Sparkles':
+      return '✨';
+    case 'Award':
+    default:
+      return '🏅';
+  }
+}
 
 export function QuizRunner({
   mode,
@@ -123,6 +155,11 @@ export function QuizRunner({
     if (!currentQuestion || hasAnswered) {
       return;
     }
+    if (optionIndex === currentQuestion.correctIndex) {
+      playCorrectSound();
+    } else {
+      playWrongSound();
+    }
     setSelectedAnswers((prev) => ({
       ...prev,
       [currentQuestion.id]: optionIndex,
@@ -135,9 +172,7 @@ export function QuizRunner({
     } else {
       setShowResults(true);
       const finalSummary = evaluateQuizAnswers(questions, selectedAnswers);
-      if (finalSummary.percentage >= 50) {
-        triggerFestiveCelebration(0.5, 0.35, finalSummary.percentage >= 80 ? 85 : 55);
-      }
+      let unlockedBadgeCount = 0;
       if (!recordedRunRef.current) {
         recordedRunRef.current = true;
         const result = recordCompletionWithHighlights({
@@ -152,8 +187,29 @@ export function QuizRunner({
           previousBestPercentage: result.previousBestPercentage,
           newlyUnlockedBadgeIds: result.newlyUnlockedBadgeIds,
         });
+        unlockedBadgeCount = result.newlyUnlockedBadgeIds.length;
+        if (unlockedBadgeCount > 0) {
+          const unlockedItems: BadgeCelebrationItem[] = evaluateUserBadges(result.state)
+            .badges.filter((badge) => result.newlyUnlockedBadgeIds.includes(badge.id))
+            .map((badge) => ({
+              id: badge.id,
+              title: badge.title,
+              description: badge.description,
+              tier: badge.tier,
+              emoji: getBadgeCelebrationEmoji(badge.iconName),
+              kind: 'badge',
+              unlockedAt: badge.unlockedAt ?? new Date().toISOString(),
+            }));
+          emitBadgeCelebration(unlockedItems);
+        }
         if (mode === 'daily') {
           onDailyCompleted?.(`${finalSummary.correctCount}/${finalSummary.totalQuestions}`);
+        }
+      }
+      if (unlockedBadgeCount === 0) {
+        playVictorySound();
+        if (finalSummary.percentage >= 50) {
+          triggerFestiveCelebration(0.5, 0.35, finalSummary.percentage >= 80 ? 85 : 55);
         }
       }
     }
@@ -744,6 +800,7 @@ export function QuizRunner({
                     <motion.button
                       key={`${currentQuestion.id}-opt-${idx}`}
                       type="button"
+                      data-sound="custom"
                       disabled={hasAnswered}
                       onClick={() => handleSelectOption(idx)}
                       whileHover={hasAnswered || prefersReduced ? undefined : { x: 4, y: -1 }}

@@ -7,7 +7,13 @@ import {
 } from './components/FestivalAtmosphere';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { MotionPageTransition } from './components/MotionPrimitives';
+import {
+  GlobalButtonFeedback,
+  InitialWebPageSweep,
+  MotionPageTransition,
+  RouteProgressBar,
+} from './components/MotionPrimitives';
+import { BadgeUnlockPopup } from './components/BadgeUnlockPopup';
 import { WebSearchChatbot } from './components/WebSearchChatbot';
 import { KNOWLEDGE_ARTICLES } from './data/articles';
 import { QUIZ_MODES } from './data/quizzes';
@@ -196,6 +202,9 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="bg-canvas-utsav relative flex min-h-screen flex-col text-[#0F2347]">
+        <RouteProgressBar routeKey={pathname} />
+        <InitialWebPageSweep />
+        <GlobalButtonFeedback />
         <FestivalAmbientBackdrop atmosphere={festivalAtmosphere} lightsEnabled={lightsEnabled} />
         <Header lang={route.lang} currentPath={pathname} onNavigate={navigate} />
         <FestivalLightsGarland atmosphere={festivalAtmosphere} lightsEnabled={lightsEnabled} />
@@ -230,6 +239,7 @@ export default function App() {
           quizTitle={assistantContext.quizTitle}
           onNavigate={navigate}
         />
+        <BadgeUnlockPopup lang={route.lang} />
       </div>
     </MotionConfig>
   );

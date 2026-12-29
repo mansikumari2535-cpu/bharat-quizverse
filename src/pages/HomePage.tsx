@@ -14,6 +14,7 @@ import {
   Trophy,
   Utensils,
 } from 'lucide-react';
+import { DailyCheckInWidget } from '../components/DailyCheckInWidget';
 import { Heritage3DShowcase } from '../components/Heritage3DShowcase';
 import { HeritageVisual } from '../components/HeritageVisual';
 import {
@@ -403,6 +404,10 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
               </div>
             </div>
           </section>
+        </MotionReveal>
+
+        <MotionReveal className="mt-10">
+          <DailyCheckInWidget lang={lang} />
         </MotionReveal>
 
         {/* Interactive Quiz Arenas with 3D Tilt Cards & Colorful Heritage Palettes */}

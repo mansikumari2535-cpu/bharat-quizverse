@@ -13,6 +13,11 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Lang } from '../types/bharat';
+import {
+  playMenuCloseSound,
+  playMenuOpenSound,
+  playSendMessageSound,
+} from '../utils/soundEffects';
 import { generateIndependentWebChatReply } from '../utils/webSearchChatbot';
 
 interface ChatSourceLink {
@@ -49,16 +54,63 @@ interface WebSearchChatbotProps {
 
 const STARTER_PROMPTS: Record<Lang, string[]> = {
   en: [
+    'Who is the President of India?',
+    'Who is the CEO of OpenAI?',
+    'Weather in Mumbai',
+    'Calculate 25% of 480',
     'Create an image of Diwali night skyline',
-    'Which Indian festival opens 5 days before its main date next?',
-    'Tell me about Konark Sun Temple',
   ],
   hi: [
+    'भारत के राष्ट्रपति कौन हैं?',
+    'OpenAI के CEO कौन हैं?',
+    'मुंबई का मौसम',
+    '480 का 25% क्या है?',
     'दिवाली की रात का चित्र बनाओ',
-    'अगला कौन सा भारतीय त्योहार मुख्य तिथि से 5 दिन पहले शुरू होता है?',
-    'कोणार्क सूर्य मंदिर के बारे में बताएं',
   ],
 };
+
+function renderFormattedInline(text: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|_[^_\n]+_)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let keyIdx = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      nodes.push(
+        <strong key={`b-${keyIdx++}`} className="font-bold text-[#0F2347]">
+          {token.slice(2, -2)}
+        </strong>,
+      );
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      nodes.push(
+        <code
+          key={`c-${keyIdx++}`}
+          className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-[#0F766E]"
+        >
+          {token.slice(1, -1)}
+        </code>,
+      );
+    } else {
+      nodes.push(
+        <em key={`i-${keyIdx++}`} className="italic text-slate-600">
+          {token.slice(1, -1)}
+        </em>,
+      );
+    }
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+  return nodes;
+}
 
 function isSafeExternalHref(rawUrl: string): boolean {
   try {
@@ -164,6 +216,7 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
     const requestImage = imageMode;
     setMessages(baseHistory);
     if (!reuseLastUserTurn) {
+      playSendMessageSound();
       setInput('');
       setImageMode(false);
     }
@@ -408,12 +461,12 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
     void sendMessage(input);
   };
 
-  const title = lang === 'hi' ? 'Bharat WebBot · वेब खोज' : 'Bharat WebBot · Web Search';
+  const title = lang === 'hi' ? 'Bharat WebBot' : 'Bharat WebBot';
   const triggerLabel = lang === 'hi' ? 'वेब सर्च चैट' : 'Web Search Chat';
   const welcomeText =
     lang === 'hi'
-      ? 'नमस्ते! मैं Bharat WebBot हूँ — एक स्वतंत्र चैटबॉट। मैं वेब सर्च (Wikipedia एवं DuckDuckGo) से उत्तर व स्रोत लिंक देता हूँ, और किसी भी विषय पर तुरंत डाउनलोड योग्य चित्र कार्ड (Poster Art) व फ़ोटो भी बनाता हूँ।'
-      : 'Namaste! I am Bharat WebBot — an independent chatbot. I answer with live web search links (Wikipedia & DuckDuckGo) and also create downloadable illustrated poster cards & matching heritage/web photos for any topic.';
+      ? 'नमस्ते! मैं Bharat WebBot हूँ — कुछ भी पूछें: वर्तमान तथ्य (राष्ट्रपति, CEO, राजधानी), लाइव मौसम व 5-दिन का पूर्वानुमान, गणित व इकाई/मुद्रा रूपांतरण, समय, शब्दकोश, वेब सर्च और डाउनलोड योग्य चित्र कार्ड।'
+      : 'Namaste! I am Bharat WebBot — ask me anything: live facts (Presidents, CEOs, capitals, populations), real-time weather & 5-day forecasts, calculations, unit & currency conversions, world clock, dictionary, web search links, and downloadable poster cards.';
 
   return (
     <div className="fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6">
@@ -439,7 +492,9 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
                 <p className="truncate text-[11px] text-amber-100">
                   {quizTitle ||
                     pageTitle ||
-                    (lang === 'hi' ? 'अनुरोध जाँच + लाइव वेब सर्च' : 'Request Check + Live Web Search')}
+                    (lang === 'hi'
+                      ? 'तथ्य · मौसम · गणित · वेब सर्च'
+                      : 'Facts · Weather · Math · Web Search')}
                 </p>
               </div>
             </div>
@@ -462,7 +517,11 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
               ) : null}
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                data-sound="custom"
+                onClick={() => {
+                  playMenuCloseSound();
+                  setOpen(false);
+                }}
                 aria-label={lang === 'hi' ? 'चैटबॉट बंद करें' : 'Close chatbot'}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
               >
@@ -520,7 +579,15 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
                       </span>
                     </div>
                   ) : null}
-                  {msg.text || (loading ? (lang === 'hi' ? 'वेब खोज रहा है...' : 'Searching...') : '')}
+                  {msg.text
+                    ? msg.role === 'model'
+                      ? renderFormattedInline(msg.text)
+                      : msg.text
+                    : loading
+                      ? lang === 'hi'
+                        ? 'खोज रहा है...'
+                        : 'Searching...'
+                      : ''}
                   {msg.role === 'model' && msg.images && msg.images.length > 0 ? (
                     <div className="mt-2.5 space-y-2">
                       {msg.images
@@ -742,7 +809,11 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
           exit={{ opacity: 0, scale: 0.88 }}
           whileHover={{ scale: 1.05, y: -2 }}
           whileTap={{ scale: 0.96 }}
-          onClick={() => setOpen(true)}
+          data-sound="custom"
+          onClick={() => {
+            playMenuOpenSound();
+            setOpen(true);
+          }}
           aria-label={title}
           className="btn-3d-teal animate-pulse-ring inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-3 text-xs font-semibold text-white whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2347]"
         >
