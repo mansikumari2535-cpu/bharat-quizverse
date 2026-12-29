@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Globe, RotateCcw, Search, Send, Sparkles, Trash2, X } from 'lucide-react';
+import {
+  Download,
+  ExternalLink,
+  Globe,
+  ImagePlus,
+  RotateCcw,
+  Search,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Lang } from '../types/bharat';
+import { generateIndependentWebChatReply } from '../utils/webSearchChatbot';
 
 interface ChatSourceLink {
   title: string;
@@ -10,11 +22,21 @@ interface ChatSourceLink {
   domain?: string;
 }
 
+interface ChatImageItem {
+  url: string;
+  alt: string;
+  kind: 'poster' | 'web-photo' | 'gallery';
+  label: string;
+  downloadName?: string;
+  sourceUrl?: string;
+}
+
 interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
   sources?: ChatSourceLink[];
+  images?: ChatImageItem[];
   searchedWeb?: boolean;
 }
 
@@ -27,14 +49,14 @@ interface WebSearchChatbotProps {
 
 const STARTER_PROMPTS: Record<Lang, string[]> = {
   en: [
+    'Create an image of Diwali night skyline',
     'Which Indian festival opens 5 days before its main date next?',
     'Tell me about Konark Sun Temple',
-    'What are India’s 8 classical dances?',
   ],
   hi: [
+    'दिवाली की रात का चित्र बनाओ',
     'अगला कौन सा भारतीय त्योहार मुख्य तिथि से 5 दिन पहले शुरू होता है?',
     'कोणार्क सूर्य मंदिर के बारे में बताएं',
-    'भारत के 8 शास्त्रीय नृत्य कौन से हैं?',
   ],
 };
 
@@ -47,9 +69,63 @@ function isSafeExternalHref(rawUrl: string): boolean {
   }
 }
 
+function isSafeImageSrc(rawUrl: string): boolean {
+  if (rawUrl.startsWith('/') && !rawUrl.startsWith('//')) return true;
+  if (rawUrl.startsWith('data:image/svg+xml;charset=utf-8,')) return true;
+  return isSafeExternalHref(rawUrl);
+}
+
+async function downloadPosterAsPng(imageUrl: string, fileName: string) {
+  try {
+    let svgText = '';
+    if (imageUrl.startsWith('data:image/svg+xml;charset=utf-8,')) {
+      svgText = decodeURIComponent(imageUrl.slice('data:image/svg+xml;charset=utf-8,'.length));
+    } else {
+      const res = await fetch(imageUrl);
+      if (!res.ok) return;
+      svgText = await res.text();
+    }
+    const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(svgBlob);
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('SVG load failed'));
+      img.src = blobUrl;
+    });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(img, 0, 0, 960, 600);
+      const pngUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = pngUrl;
+      link.download = fileName.replace(/\.svg$/i, '.png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    URL.revokeObjectURL(blobUrl);
+  } catch {
+    // Fallback to direct SVG link download
+    const link = document.createElement('a');
+    link.href = imageUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+}
+
 export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: WebSearchChatbotProps) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [imageMode, setImageMode] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -85,9 +161,11 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
             },
           ];
 
+    const requestImage = imageMode;
     setMessages(baseHistory);
     if (!reuseLastUserTurn) {
       setInput('');
+      setImageMode(false);
     }
     setErrorMsg(null);
     setLastFailedPrompt(null);
@@ -99,37 +177,84 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
 
     const modelMsgId = `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
+    const runClientFallback = async () => {
+      const result = await generateIndependentWebChatReply(
+        baseHistory.map((m) => ({ role: m.role, text: m.text })),
+        lang,
+        { pageTitle, quizTitle },
+        {
+          forceImage: requestImage,
+          clientMode: true,
+          inlinePosterDataUri: true,
+        },
+      );
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: modelMsgId,
+          role: 'model',
+          text: result.reply,
+          sources: result.sources,
+          images: result.images ?? [],
+          searchedWeb: result.analyzed.searchedWeb,
+        },
+      ]);
+    };
+
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          lang,
-          stream: true,
-          context: {
-            pageTitle,
-            quizTitle,
-          },
-          messages: baseHistory.map((m) => ({
-            role: m.role,
-            text: m.text,
-          })),
-        }),
-      });
+      let response: Response;
+      try {
+        response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            lang,
+            stream: true,
+            forceImage: requestImage,
+            context: {
+              pageTitle,
+              quizTitle,
+            },
+            messages: baseHistory.map((m) => ({
+              role: m.role,
+              text: m.text,
+            })),
+          }),
+        });
+      } catch (networkErr: unknown) {
+        if ((networkErr as { name?: string })?.name === 'AbortError') {
+          throw networkErr;
+        }
+        await runClientFallback();
+        return;
+      }
 
       const contentType = (response.headers.get('content-type') || '').toLowerCase();
 
+      // Static deployments (e.g. Vercel SPA without serverless /api/chat) return 404/405 or index.html
+      if (
+        response.status === 404 ||
+        response.status === 405 ||
+        response.status === 501 ||
+        contentType.includes('text/html')
+      ) {
+        await runClientFallback();
+        return;
+      }
+
       if (!response.ok) {
         const rawErr = await response.text();
+        if (rawErr.trim().startsWith('<')) {
+          await runClientFallback();
+          return;
+        }
         let parsedError: string | undefined;
-        if (!contentType.includes('text/html') && !rawErr.trim().startsWith('<')) {
-          try {
-            const errJson = JSON.parse(rawErr) as { error?: string };
-            parsedError = errJson.error;
-          } catch {
-            parsedError = undefined;
-          }
+        try {
+          const errJson = JSON.parse(rawErr) as { error?: string };
+          parsedError = errJson.error;
+        } catch {
+          parsedError = undefined;
         }
         throw new Error(
           parsedError ||
@@ -139,20 +264,13 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
         );
       }
 
-      if (contentType.includes('text/html')) {
-        throw new Error(
-          lang === 'hi'
-            ? 'चैट सेवा अभी उपलब्ध नहीं है। कृपया सर्वर स्थिति जांचें।'
-            : 'Chat service endpoint returned an unexpected HTML response.',
-        );
-      }
-
       if (contentType.includes('text/event-stream') && response.body) {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
         let accumulated = '';
         let finalSources: ChatSourceLink[] = [];
+        let finalImages: ChatImageItem[] = [];
         let searchedWeb = false;
 
         setMessages((prev) => [...prev, { id: modelMsgId, role: 'model', text: '' }]);
@@ -176,6 +294,7 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
               error?: string;
               done?: boolean;
               sources?: ChatSourceLink[];
+              images?: ChatImageItem[];
               analyzed?: { searchedWeb?: boolean };
             };
             try {
@@ -197,6 +316,7 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
 
             if (eventPayload.done) {
               finalSources = Array.isArray(eventPayload.sources) ? eventPayload.sources : [];
+              finalImages = Array.isArray(eventPayload.images) ? eventPayload.images : [];
               searchedWeb = Boolean(eventPayload.analyzed?.searchedWeb);
             }
           }
@@ -214,7 +334,13 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
         setMessages((prev) =>
           prev.map((msg) =>
             msg.id === modelMsgId
-              ? { ...msg, text: accumulated, sources: finalSources, searchedWeb }
+              ? {
+                  ...msg,
+                  text: accumulated,
+                  sources: finalSources,
+                  images: finalImages,
+                  searchedWeb,
+                }
               : msg,
           ),
         );
@@ -226,6 +352,7 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
         reply?: string;
         error?: string;
         sources?: ChatSourceLink[];
+        images?: ChatImageItem[];
         analyzed?: { searchedWeb?: boolean };
       }
       const parseJson = (text: string): ChatJsonPayload | null => {
@@ -245,6 +372,7 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
             role: 'model',
             text: data.reply as string,
             sources: Array.isArray(data.sources) ? data.sources : [],
+            images: Array.isArray(data.images) ? data.images : [],
             searchedWeb: Boolean(data.analyzed?.searchedWeb),
           },
         ]);
@@ -284,8 +412,8 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
   const triggerLabel = lang === 'hi' ? 'वेब सर्च चैट' : 'Web Search Chat';
   const welcomeText =
     lang === 'hi'
-      ? 'नमस्ते! मैं Bharat WebBot हूँ — एक स्वतंत्र चैटबॉट। मैं आपके प्रश्न की जाँच करके भारत के ज्ञान भंडार और लाइव वेब सर्च (Wikipedia एवं DuckDuckGo) से तुरंत उत्तर व स्रोत लिंक देता हूँ।'
-      : 'Namaste! I am Bharat WebBot — an independent chatbot. I check your request, search Bharat QuizVerse knowledge & our 5-day festival calendar, and run live web searches (Wikipedia & DuckDuckGo) to reply with verified links.';
+      ? 'नमस्ते! मैं Bharat WebBot हूँ — एक स्वतंत्र चैटबॉट। मैं वेब सर्च (Wikipedia एवं DuckDuckGo) से उत्तर व स्रोत लिंक देता हूँ, और किसी भी विषय पर तुरंत डाउनलोड योग्य चित्र कार्ड (Poster Art) व फ़ोटो भी बनाता हूँ।'
+      : 'Namaste! I am Bharat WebBot — an independent chatbot. I answer with live web search links (Wikipedia & DuckDuckGo) and also create downloadable illustrated poster cards & matching heritage/web photos for any topic.';
 
   return (
     <div className="fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6">
@@ -393,6 +521,66 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
                     </div>
                   ) : null}
                   {msg.text || (loading ? (lang === 'hi' ? 'वेब खोज रहा है...' : 'Searching...') : '')}
+                  {msg.role === 'model' && msg.images && msg.images.length > 0 ? (
+                    <div className="mt-2.5 space-y-2">
+                      {msg.images
+                        .filter((img) => isSafeImageSrc(img.url))
+                        .map((img) => (
+                          <motion.div
+                            key={`${msg.id}-${img.url}`}
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.25 }}
+                            className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-xs"
+                          >
+                            <img
+                              src={img.url}
+                              alt={img.alt}
+                              referrerPolicy="no-referrer"
+                              loading="lazy"
+                              className="w-full aspect-[16/10] object-cover bg-slate-100"
+                            />
+                            <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 text-[10px]">
+                              <span className="font-bold text-[#0F2347]">{img.label}</span>
+                              {img.kind === 'poster' ? (
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void downloadPosterAsPng(
+                                        img.url,
+                                        img.downloadName || 'bharat-webbot-card.svg',
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md bg-[#0D9488] px-2 py-1 font-bold text-white hover:bg-[#0F766E]"
+                                  >
+                                    <Download className="h-3 w-3" aria-hidden="true" />
+                                    <span>PNG</span>
+                                  </button>
+                                  <a
+                                    href={img.url}
+                                    download={img.downloadName || 'bharat-webbot-card.svg'}
+                                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 font-bold text-[#0F2347] hover:bg-slate-100"
+                                  >
+                                    <span>SVG</span>
+                                  </a>
+                                </div>
+                              ) : img.sourceUrl && isSafeExternalHref(img.sourceUrl) ? (
+                                <a
+                                  href={img.sourceUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:underline"
+                                >
+                                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                  <span>{lang === 'hi' ? 'स्रोत' : 'Source'}</span>
+                                </a>
+                              ) : null}
+                            </div>
+                          </motion.div>
+                        ))}
+                    </div>
+                  ) : null}
                   {msg.role === 'model' && msg.sources && msg.sources.length > 0 ? (
                     <div className="mt-2.5 space-y-1 border-t border-slate-100 pt-2">
                       <div className="text-[10px] font-bold text-slate-500 uppercase">
@@ -479,31 +667,70 @@ export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: Web
           {/* Input Composer */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-slate-200 bg-white p-3"
+            className="border-t border-slate-200 bg-white p-3 space-y-2"
           >
-            <label htmlFor="web-search-chat-input" className="sr-only">
-              {lang === 'hi' ? 'वेब पर खोजें और प्रश्न पूछें' : 'Search the web and ask a question'}
-            </label>
-            <input
-              id="web-search-chat-input"
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={
-                lang === 'hi'
-                  ? 'प्रश्न लिखें — वेब व ज्ञान खोजें...'
-                  : 'Ask anything — searches the web...'
-              }
-              className="min-h-10 flex-1 rounded-lg border border-slate-300 bg-[#FAFAF8] px-3 py-2 text-xs text-[#0F2347] placeholder:text-slate-500 focus:border-[#0D9488] focus:bg-white focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || loading}
-              aria-label={lang === 'hi' ? 'खोजें और भेजें' : 'Search and send'}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0D9488] text-white transition-colors hover:bg-[#0F766E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2347] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-            </button>
+            {imageMode ? (
+              <div className="flex items-center justify-between rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-[#9A3412] border border-amber-200">
+                <span className="inline-flex items-center gap-1.5">
+                  <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'hi'
+                      ? 'चित्र कार्ड मोड चालू — विषय लिखें'
+                      : 'Image Card Mode ON — describe your scene'}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setImageMode(false)}
+                  className="text-[#9A3412] hover:underline"
+                >
+                  {lang === 'hi' ? 'बंद करें' : 'Cancel'}
+                </button>
+              </div>
+            ) : null}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setImageMode((prev) => !prev)}
+                aria-pressed={imageMode}
+                title={lang === 'hi' ? 'चित्र कार्ड बनाएं' : 'Create visual card'}
+                aria-label={lang === 'hi' ? 'चित्र कार्ड मोड बदलें' : 'Toggle image card mode'}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2347] ${
+                  imageMode
+                    ? 'border-[#D96B12] bg-[#D96B12] text-white'
+                    : 'border-slate-300 bg-[#FAFAF8] text-[#0F2347] hover:border-[#D96B12] hover:text-[#D96B12]'
+                }`}
+              >
+                <ImagePlus className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <label htmlFor="web-search-chat-input" className="sr-only">
+                {lang === 'hi' ? 'वेब पर खोजें और प्रश्न पूछें' : 'Search the web and ask a question'}
+              </label>
+              <input
+                id="web-search-chat-input"
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  imageMode
+                    ? lang === 'hi'
+                      ? 'जैसे: दिवाली की रात, ताजमहल सूर्यास्त...'
+                      : 'e.g. Diwali skyline, Taj Mahal sunset...'
+                    : lang === 'hi'
+                      ? 'प्रश्न लिखें या चित्र कार्ड बनाएं...'
+                      : 'Ask or create a visual card...'
+                }
+                className="min-h-10 flex-1 rounded-lg border border-slate-300 bg-[#FAFAF8] px-3 py-2 text-xs text-[#0F2347] placeholder:text-slate-500 focus:border-[#0D9488] focus:bg-white focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || loading}
+                aria-label={lang === 'hi' ? 'खोजें और भेजें' : 'Search and send'}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0D9488] text-white transition-colors hover:bg-[#0F766E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2347] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </form>
         </motion.section>
       ) : (

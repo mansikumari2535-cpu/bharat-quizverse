@@ -5,6 +5,12 @@ import {
   generateIndependentWebChatReply,
   isSafeHttpUrl,
 } from './webSearchChatbot.ts';
+import {
+  detectImageIntent,
+  generateChatPosterSvg,
+  matchLocalHeritageAsset,
+  stripImagePromptPrefix,
+} from './chatVisualGenerator.ts';
 
 test('isSafeHttpUrl permits clean public HTTPS URLs and blocks unsafe/private targets', () => {
   assert.equal(isSafeHttpUrl('https://en.wikipedia.org/wiki/India'), true);
@@ -72,4 +78,50 @@ test('generateIndependentWebChatReply answers greetings, 5-day schedules, and lo
   );
   assert.ok(danceRes.reply.includes('Bharat Study Match'));
   assert.ok(danceRes.sources.some((s) => s.kind === 'guide'));
+});
+
+test('image generation helpers detect EN/HI intents, escape XML, and return visual cards + gallery matches', async () => {
+  assert.equal(detectImageIntent('Create an image of Diwali night skyline'), true);
+  assert.equal(detectImageIntent('दिवाली की रात का चित्र बनाओ'), true);
+  assert.equal(detectImageIntent('What is the capital of Kerala?'), false);
+
+  assert.equal(stripImagePromptPrefix('Create an image of Taj Mahal sunset'), 'Taj Mahal sunset');
+  assert.equal(stripImagePromptPrefix('दिवाली की रात का चित्र बनाओ'), 'दिवाली की रात');
+
+  const svg = generateChatPosterSvg('Taj Mahal <script>alert(1)</script>', 'en', '42');
+  assert.ok(svg.startsWith('<svg'));
+  assert.ok(svg.includes('&lt;script&gt;'));
+  assert.equal(svg.includes('<script>'), false);
+
+  const tajMatch = matchLocalHeritageAsset('Taj Mahal sunrise');
+  assert.ok(tajMatch?.url.includes('taj_mahal'));
+
+  const chatImageRes = await generateIndependentWebChatReply(
+    [{ role: 'user', text: 'Generate an image of Diwali night skyline' }],
+    'en',
+    undefined,
+    { disableRemoteFetch: true },
+  );
+  assert.equal(chatImageRes.analyzed.intent, 'image-generation');
+  assert.ok(chatImageRes.images && chatImageRes.images.length >= 2);
+  assert.ok(chatImageRes.images[0].url.startsWith('/api/chat-image?prompt='));
+  assert.equal(chatImageRes.images[0].kind, 'poster');
+  assert.equal(chatImageRes.images[1].kind, 'gallery');
+
+  const clientFallbackRes = await generateIndependentWebChatReply(
+    [{ role: 'user', text: 'Which Indian festival opens 5 days before its main date next?' }],
+    'en',
+    undefined,
+    { todayKey: '2026-12-29', disableRemoteFetch: true, clientMode: true, inlinePosterDataUri: true },
+  );
+  assert.equal(clientFallbackRes.analyzed.intent, 'festival-schedule');
+  assert.ok(clientFallbackRes.reply.includes('New Year Events'));
+
+  const clientImageRes = await generateIndependentWebChatReply(
+    [{ role: 'user', text: 'Create an image of Diwali night skyline' }],
+    'en',
+    undefined,
+    { disableRemoteFetch: true, clientMode: true, inlinePosterDataUri: true },
+  );
+  assert.ok(clientImageRes.images?.[0]?.url.startsWith('data:image/svg+xml;charset=utf-8,'));
 });

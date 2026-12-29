@@ -1,10 +1,14 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { ARTICLES_PART_1 } from '../data/articlesPart1.ts';
 import { ARTICLES_PART_2 } from '../data/articlesPart2.ts';
 import { CULTURE_STUDY_MODULES } from '../data/cultureStudy.ts';
-import { FESTIVALS_AND_EVENTS, type FestivalEventItem } from '../data/festivalsAndEvents.ts';
+import { FESTIVALS_AND_EVENTS } from '../data/festivalsAndEvents.ts';
 import type { KnowledgeArticle, Lang } from '../types/bharat.ts';
+import {
+  detectImageIntent,
+  generateChatPosterSvg,
+  matchLocalHeritageAsset,
+  stripImagePromptPrefix,
+} from './chatVisualGenerator.ts';
 
 export interface ChatTurn {
   role: 'user' | 'model';
@@ -24,6 +28,15 @@ export interface ChatSourceLink {
   domain?: string;
 }
 
+export interface ChatImageItem {
+  url: string;
+  alt: string;
+  kind: 'poster' | 'web-photo' | 'gallery';
+  label: string;
+  downloadName?: string;
+  sourceUrl?: string;
+}
+
 export interface AnalyzedRequest {
   effectiveLang: Lang;
   rawQuery: string;
@@ -33,6 +46,8 @@ export interface AnalyzedRequest {
   isCapabilitiesQuestion: boolean;
   isFestivalScheduleIntent: boolean;
   isHintRequest: boolean;
+  isImageRequest: boolean;
+  imagePrompt: string;
   isFollowUp: boolean;
   tokens: string[];
 }
@@ -40,19 +55,21 @@ export interface AnalyzedRequest {
 export interface WebSearchBotResponse {
   reply: string;
   sources: ChatSourceLink[];
+  images?: ChatImageItem[];
   analyzed: {
     intent:
       | 'greeting'
       | 'capabilities'
       | 'festival-schedule'
       | 'quiz-hint'
+      | 'image-generation'
       | 'knowledge-and-web';
     searchQuery: string;
     searchedWeb: boolean;
   };
 }
 
-interface RawQuizQuestion {
+export interface RawQuizQuestion {
   id: string;
   mode: string;
   prompt: string;
@@ -340,14 +357,17 @@ export function analyzeUserRequest(
   }
 
   const isFestivalScheduleIntent = FESTIVAL_SCHEDULE_PATTERN.test(effectiveText);
+  const isImageRequest = detectImageIntent(latestUser);
+  const imagePrompt = isImageRequest ? stripImagePromptPrefix(latestUser) : '';
   const isHintRequest =
     HINT_PATTERN.test(effectiveText) ||
     (Boolean(context?.quizTitle) && effectiveText.length < 70 && /help|answer|not sure/i.test(effectiveText));
 
-  const cleanedForSearch = effectiveText
+  const queryForKeywords = isImageRequest && imagePrompt ? imagePrompt : effectiveText;
+  const cleanedForSearch = queryForKeywords
     .replace(/['"`?!.,:;()[\]{}]/g, ' ')
     .replace(
-      /\b(hey|hi|hello|please|can you|could you|tell me about|tell me|what is|what are|who is|who was|where is|when is|when does|how many|give me|memory trick for|memory trick|explain|search the web for|search for|search|find out|check|भारत में)\b/gi,
+      /\b(hey|hi|hello|please|can you|could you|tell me about|tell me|what is|what are|who is|who was|where is|when is|when does|how many|give me|memory trick for|memory trick|explain|search the web for|search for|search|find out|check|generate|create|draw|paint|sketch|image|picture|photo|poster|भारत में)\b/gi,
       ' ',
     )
     .replace(/\s+/g, ' ')
@@ -374,26 +394,31 @@ export function analyzeUserRequest(
     isCapabilitiesQuestion,
     isFestivalScheduleIntent,
     isHintRequest,
+    isImageRequest,
+    imagePrompt,
     isFollowUp,
     tokens: rawTokens,
   };
 }
 
-function loadQuestionBank(lang: Lang): RawQuizQuestion[] {
+async function loadBrowserQuestionBank(lang: Lang): Promise<RawQuizQuestion[]> {
   if (QUESTION_BANK_CACHE[lang]) {
     return QUESTION_BANK_CACHE[lang]!;
   }
+  if (typeof window === 'undefined') {
+    return [];
+  }
   try {
-    const filePath = path.resolve(process.cwd(), 'public', 'data', 'questions', `${lang}.json`);
-    if (fs.existsSync(filePath)) {
-      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as RawQuizQuestion[];
+    const res = await fetch(`/data/questions/${lang}.json`);
+    if (res.ok) {
+      const parsed = (await res.json()) as RawQuizQuestion[];
       if (Array.isArray(parsed)) {
         QUESTION_BANK_CACHE[lang] = parsed;
         return parsed;
       }
     }
   } catch {
-    // Graceful fallback if JSON file cannot be read
+    // Graceful fallback if question bank cannot be fetched
   }
   return [];
 }
@@ -428,6 +453,7 @@ interface LocalKnowledgeHit {
 function searchLocalBharatKnowledge(
   analyzed: AnalyzedRequest,
   context?: ChatContextInfo,
+  questions: RawQuizQuestion[] = [],
 ): LocalKnowledgeHit[] {
   const lang = analyzed.effectiveLang;
   const hits: LocalKnowledgeHit[] = [];
@@ -531,7 +557,6 @@ function searchLocalBharatKnowledge(
   }
 
   // 4. Question Bank explanations & clues
-  const questions = loadQuestionBank(lang);
   for (const q of questions) {
     const text = `${q.prompt} ${q.clue ?? ''} ${q.explanation} ${q.factHighlight ?? ''} ${q.options.join(' ')}`;
     const score = scoreMatch(text, analyzed.tokens, analyzed.cleanKeywords);
@@ -563,18 +588,36 @@ interface WebSearchHit {
   extract: string;
   url: string;
   domain: string;
+  thumbnailUrl?: string;
 }
 
-async function fetchWikipediaResults(query: string, wikiLang: 'en' | 'hi'): Promise<WebSearchHit[]> {
+function isBrowserRuntime(): boolean {
+  return typeof window !== 'undefined';
+}
+
+function fetchWithOptionalTimeout(url: string, timeoutMs: number, sendUserAgent: boolean): Promise<Response> {
+  const init: RequestInit = {};
+  if (sendUserAgent) {
+    init.headers = { 'User-Agent': 'BharatQuizVerse-WebSearchBot/1.0 (https://bharatquizverse.in)' };
+  }
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    init.signal = AbortSignal.timeout(timeoutMs);
+  }
+  return fetch(url, init);
+}
+
+async function fetchWikipediaResults(
+  query: string,
+  wikiLang: 'en' | 'hi',
+  clientMode: boolean,
+): Promise<WebSearchHit[]> {
   if (!query.trim()) return [];
   const encodedQuery = encodeURIComponent(query.slice(0, 160));
-  const searchEndpoint = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodedQuery}&format=json&srlimit=3&utf8=1`;
+  const corsParam = clientMode ? '&origin=*' : '';
+  const searchEndpoint = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodedQuery}&format=json&srlimit=3&utf8=1${corsParam}`;
 
   try {
-    const searchRes = await fetch(searchEndpoint, {
-      headers: { 'User-Agent': 'BharatQuizVerse-WebSearchBot/1.0 (https://bharatquizverse.in)' },
-      signal: AbortSignal.timeout(4500),
-    });
+    const searchRes = await fetchWithOptionalTimeout(searchEndpoint, 4500, !clientMode);
     if (!searchRes.ok) return [];
 
     const data = (await searchRes.json()) as {
@@ -591,23 +634,27 @@ async function fetchWikipediaResults(query: string, wikiLang: 'en' | 'hi'): Prom
         const summaryUrl = `https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/\s+/g, '_'))}`;
         let extract = item.snippet ? stripHtmlTags(item.snippet) : '';
         let pageUrl = `https://${wikiLang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/\s+/g, '_'))}`;
+        let thumbnailUrl: string | undefined;
 
         try {
-          const sumRes = await fetch(summaryUrl, {
-            headers: { 'User-Agent': 'BharatQuizVerse-WebSearchBot/1.0 (https://bharatquizverse.in)' },
-            signal: AbortSignal.timeout(3500),
-          });
+          const sumRes = await fetchWithOptionalTimeout(summaryUrl, 3500, !clientMode);
           if (sumRes.ok) {
             const sumData = (await sumRes.json()) as {
               extract?: string;
               type?: string;
               content_urls?: { desktop?: { page?: string } };
+              thumbnail?: { source?: string };
+              originalimage?: { source?: string };
             };
             if (sumData.extract && sumData.type !== 'disambiguation') {
               extract = stripHtmlTags(sumData.extract);
             }
             if (sumData.content_urls?.desktop?.page) {
               pageUrl = sumData.content_urls.desktop.page;
+            }
+            const candidateImg = sumData.thumbnail?.source || sumData.originalimage?.source;
+            if (candidateImg && isSafeHttpUrl(candidateImg)) {
+              thumbnailUrl = candidateImg;
             }
           }
         } catch {
@@ -620,6 +667,7 @@ async function fetchWikipediaResults(query: string, wikiLang: 'en' | 'hi'): Prom
           extract: extract.length > 420 ? `${extract.slice(0, 417).trim()}...` : extract,
           url: pageUrl,
           domain: `${wikiLang}.wikipedia.org`,
+          thumbnailUrl,
         };
       }),
     );
@@ -630,15 +678,12 @@ async function fetchWikipediaResults(query: string, wikiLang: 'en' | 'hi'): Prom
   }
 }
 
-async function fetchDuckDuckGoInstant(query: string): Promise<WebSearchHit[]> {
-  if (!query.trim()) return [];
+async function fetchDuckDuckGoInstant(query: string, clientMode: boolean): Promise<WebSearchHit[]> {
+  if (!query.trim() || clientMode) return [];
   const endpoint = `https://api.duckduckgo.com/?q=${encodeURIComponent(query.slice(0, 140))}&format=json&no_html=1&skip_disambig=1`;
 
   try {
-    const res = await fetch(endpoint, {
-      headers: { 'User-Agent': 'BharatQuizVerse-WebSearchBot/1.0' },
-      signal: AbortSignal.timeout(4000),
-    });
+    const res = await fetchWithOptionalTimeout(endpoint, 4000, !clientMode);
     if (!res.ok) return [];
 
     const data = (await res.json()) as {
@@ -749,13 +794,25 @@ export async function generateIndependentWebChatReply(
   messages: ChatTurn[],
   fallbackLang: Lang,
   context?: ChatContextInfo,
-  options?: { todayKey?: string; disableRemoteFetch?: boolean },
+  options?: {
+    todayKey?: string;
+    disableRemoteFetch?: boolean;
+    forceImage?: boolean;
+    clientMode?: boolean;
+    inlinePosterDataUri?: boolean;
+    questions?: RawQuizQuestion[];
+  },
 ): Promise<WebSearchBotResponse> {
   const analyzed = analyzeUserRequest(messages, fallbackLang, context);
   const lang = analyzed.effectiveLang;
+  const clientMode = options?.clientMode ?? isBrowserRuntime();
+  const wantsImage = Boolean(options?.forceImage || analyzed.isImageRequest);
+  const imagePrompt = (analyzed.imagePrompt || analyzed.rawQuery || analyzed.cleanKeywords)
+    .trim()
+    .slice(0, 120);
 
   // 1. Handle direct greetings / capabilities checks immediately without unneeded web clutter
-  if (analyzed.isGreeting) {
+  if (analyzed.isGreeting && !wantsImage) {
     return {
       reply:
         lang === 'hi'
@@ -809,17 +866,19 @@ export async function generateIndependentWebChatReply(
   }
 
   // 3. Search curated Bharat Knowledge Base + Quiz Clues
-  const localHits = searchLocalBharatKnowledge(analyzed, context);
+  const questionBank =
+    options?.questions ?? (clientMode ? await loadBrowserQuestionBank(lang) : []);
+  const localHits = searchLocalBharatKnowledge(analyzed, context, questionBank);
 
   // 4. Live Web Search across Wikipedia (EN/HI) & DuckDuckGo Instant Answer
   let webHits: WebSearchHit[] = [];
   if (!options?.disableRemoteFetch && analyzed.cleanKeywords.trim().length > 0) {
     const [wikiPrimary, wikiEnglishFallback, ddgEntityHits, ddgFullHits] = await Promise.all([
-      fetchWikipediaResults(analyzed.cleanKeywords, lang),
-      lang === 'hi' ? fetchWikipediaResults(analyzed.cleanKeywords, 'en') : Promise.resolve([]),
-      fetchDuckDuckGoInstant(analyzed.entityQuery),
+      fetchWikipediaResults(analyzed.cleanKeywords, lang, clientMode),
+      lang === 'hi' ? fetchWikipediaResults(analyzed.cleanKeywords, 'en', clientMode) : Promise.resolve([]),
+      fetchDuckDuckGoInstant(analyzed.entityQuery, clientMode),
       analyzed.entityQuery !== analyzed.cleanKeywords
-        ? fetchDuckDuckGoInstant(analyzed.cleanKeywords)
+        ? fetchDuckDuckGoInstant(analyzed.cleanKeywords, clientMode)
         : Promise.resolve([]),
     ]);
 
@@ -880,7 +939,61 @@ export async function generateIndependentWebChatReply(
     }
   }
 
-  if (!festivalScheduleSummary && localHits.length === 0 && webHits.length === 0) {
+  const images: ChatImageItem[] = [];
+  const localHeritageMatch = matchLocalHeritageAsset(wantsImage ? imagePrompt : analyzed.cleanKeywords);
+
+  if (wantsImage && imagePrompt) {
+    const seed = String(Date.now() % 100000);
+    const posterUrl = options?.inlinePosterDataUri
+      ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(generateChatPosterSvg(imagePrompt, lang, seed))}`
+      : `/api/chat-image?prompt=${encodeURIComponent(imagePrompt)}&lang=${lang}&v=${seed}`;
+    const safeFileSlug = imagePrompt
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 36);
+    images.push({
+      url: posterUrl,
+      alt: imagePrompt,
+      kind: 'poster',
+      label: lang === 'hi' ? 'चित्र कार्ड (डाउनलोड योग्य)' : 'Illustrated Poster Card',
+      downloadName: `bharat-webbot-${safeFileSlug || 'card'}.svg`,
+    });
+  }
+
+  if (localHeritageMatch) {
+    images.push({
+      url: localHeritageMatch.url,
+      alt: lang === 'hi' ? localHeritageMatch.altHi : localHeritageMatch.altEn,
+      kind: 'gallery',
+      label: lang === 'hi' ? 'भारत गैलरी फ़ोटो' : 'Bharat Gallery Photo',
+    });
+  }
+
+  const webThumbHit = webHits.find((h) => h.thumbnailUrl);
+  if (webThumbHit?.thumbnailUrl && images.length < 3) {
+    images.push({
+      url: webThumbHit.thumbnailUrl,
+      alt: webThumbHit.title,
+      kind: 'web-photo',
+      label: lang === 'hi' ? 'वेब फ़ोटो (Wikimedia)' : 'Web Photo (Wikimedia)',
+      sourceUrl: webThumbHit.url,
+    });
+  }
+
+  if (wantsImage) {
+    const introMsg =
+      lang === 'hi'
+        ? `"${imagePrompt}" के लिए चित्र कार्ड तैयार है! आप इसे नीचे से PNG या SVG में डाउनलोड कर सकते हैं${
+            images.length > 1 ? ' और साथ में संबंधित फ़ोटो भी देख सकते हैं।' : '।'
+          }`
+        : `Created an illustrated visual card for "${imagePrompt}"! You can download it as PNG or SVG below${
+            images.length > 1 ? ', along with matching reference photos.' : '.'
+          }`;
+    paragraphs.unshift(introMsg);
+  }
+
+  if (!wantsImage && !festivalScheduleSummary && localHits.length === 0 && webHits.length === 0) {
     paragraphs.push(
       lang === 'hi'
         ? `"${analyzed.cleanKeywords}" के लिए वेब सर्च या स्थानीय ज्ञान में सीधा परिणाम नहीं मिला। कृपया मुख्य नाम या विषय लिखकर पुनः पूछें (जैसे: "राजस्थान की राजधानी", "ताजमहल", "होली" या "इसरो")।`
@@ -891,13 +1004,16 @@ export async function generateIndependentWebChatReply(
   return {
     reply: paragraphs.join('\n\n'),
     sources: sources.slice(0, 5),
+    images: images.length > 0 ? images.slice(0, 3) : undefined,
     analyzed: {
-      intent: analyzed.isFestivalScheduleIntent
-        ? 'festival-schedule'
-        : analyzed.isHintRequest
-          ? 'quiz-hint'
-          : 'knowledge-and-web',
-      searchQuery: analyzed.cleanKeywords,
+      intent: wantsImage
+        ? 'image-generation'
+        : analyzed.isFestivalScheduleIntent
+          ? 'festival-schedule'
+          : analyzed.isHintRequest
+            ? 'quiz-hint'
+            : 'knowledge-and-web',
+      searchQuery: wantsImage ? imagePrompt : analyzed.cleanKeywords,
       searchedWeb: !options?.disableRemoteFetch,
     },
   };

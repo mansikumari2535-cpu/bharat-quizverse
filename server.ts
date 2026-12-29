@@ -5,12 +5,35 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { generateOgImageSvg } from './src/utils/ogImage.ts';
 import {
+  generateChatPosterSvg,
+  isAllowedHeritageFilename,
+} from './src/utils/chatVisualGenerator.ts';
+import {
   generateIndependentWebChatReply,
   type ChatTurn,
+  type RawQuizQuestion,
 } from './src/utils/webSearchChatbot.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const QUESTION_BANK_CACHE: Partial<Record<'en' | 'hi', RawQuizQuestion[]>> = {};
+
+function loadServerQuestionBank(lang: 'en' | 'hi'): RawQuizQuestion[] {
+  if (QUESTION_BANK_CACHE[lang]) return QUESTION_BANK_CACHE[lang]!;
+  try {
+    const filePath = path.resolve(__dirname, 'public', 'data', 'questions', `${lang}.json`);
+    if (fs.existsSync(filePath)) {
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as RawQuizQuestion[];
+      if (Array.isArray(parsed)) {
+        QUESTION_BANK_CACHE[lang] = parsed;
+        return parsed;
+      }
+    }
+  } catch {
+    // Graceful fallback if question bank cannot be read
+  }
+  return [];
+}
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -18,6 +41,7 @@ interface ChatRequestBody {
   messages?: unknown;
   lang?: unknown;
   stream?: unknown;
+  forceImage?: unknown;
   context?: {
     pageTitle?: unknown;
     quizTitle?: unknown;
@@ -112,10 +136,16 @@ async function startServer() {
             : undefined,
       };
 
+      const forceImage = body.forceImage === true;
       const result = await generateIndependentWebChatReply(
         sanitizedMessages,
         lang,
         cleanContext,
+        {
+          forceImage,
+          clientMode: false,
+          questions: loadServerQuestionBank(lang),
+        },
       );
 
       if (useStream) {
@@ -132,6 +162,7 @@ async function startServer() {
           `data: ${JSON.stringify({
             done: true,
             sources: result.sources,
+            images: result.images ?? [],
             analyzed: result.analyzed,
           })}\n\n`,
         );
@@ -153,6 +184,47 @@ async function startServer() {
         res.status(500).json({ error: fallbackMessage });
       }
     }
+  });
+
+  // Key-Free Visual Card / Poster Generator for Web Search Chat
+  app.get('/api/chat-image', (req, res) => {
+    try {
+      const rawPrompt = typeof req.query.prompt === 'string' ? req.query.prompt : 'Incredible India';
+      const lang: 'en' | 'hi' = req.query.lang === 'hi' ? 'hi' : 'en';
+      const seed = typeof req.query.v === 'string' ? req.query.v : undefined;
+      const svg = generateChatPosterSvg(rawPrompt, lang, seed);
+
+      res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.status(200).send(svg);
+    } catch (err: unknown) {
+      console.error('Chat image generation error:', err);
+      res
+        .status(500)
+        .send(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600"><rect width="960" height="600" fill="#0F2347"/><text x="480" y="300" font-size="36" fill="#FFFFFF" text-anchor="middle">Bharat QuizVerse</text></svg>',
+        );
+    }
+  });
+
+  // Allowlisted local heritage gallery photos for Web Search Chat (works in both dev and production)
+  const heritageImagesDir = path.resolve(__dirname, 'src', 'assets', 'images');
+  app.get('/api/heritage-image/:filename', (req, res) => {
+    const requested = typeof req.params.filename === 'string' ? path.basename(req.params.filename) : '';
+    if (!isAllowedHeritageFilename(requested)) {
+      res.status(404).json({ error: 'Image not found.' });
+      return;
+    }
+    const targetPath = path.resolve(heritageImagesDir, requested);
+    if (!targetPath.startsWith(heritageImagesDir + path.sep) || !fs.existsSync(targetPath)) {
+      res.status(404).json({ error: 'Image not found.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(targetPath);
   });
 
   // Dynamic Open Graph Image Generation Endpoint
