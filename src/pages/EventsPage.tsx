@@ -12,11 +12,13 @@ import {
   Utensils,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { HeritageVisual } from '../components/HeritageVisual';
 import { SeoHead } from '../components/SeoHead';
 import {
   CALENDAR_SYSTEM_LABELS,
   FESTIVAL_CATEGORY_META,
   FESTIVALS_AND_EVENTS,
+  getFestivalVisual,
   type FestivalEventCategory,
 } from '../data/festivalsAndEvents';
 import { UI_COPY, t } from '../data/translations';
@@ -167,7 +169,7 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
       />
 
       {/* Editorial Header */}
-      <section className="rounded-2xl border border-amber-200 bg-gradient-to-r from-[#0F2347] via-[#1E3A8A] to-[#B45309] p-6 text-white sm:p-8">
+      <section className="rounded-2xl border border-amber-300/70 bg-gradient-to-r from-[#1E1B4B] via-[#7E22CE] via-[#BE185D] to-[#EA580C] p-6 text-white sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold tracking-wide text-amber-300">
@@ -207,7 +209,7 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
       {/* Active 5-Day Pre-Festival Event Window Banner */}
       <section
         aria-labelledby="active-early-events-heading"
-        className="mt-6 rounded-2xl border border-amber-200 bg-gradient-to-r from-[#FFF7ED] via-white to-[#EEF2FF]/60 p-5 sm:p-6"
+        className="mt-6 rounded-2xl border border-amber-300 bg-gradient-to-r from-[#FEF3C7]/70 via-[#FDF2F8]/80 to-[#CCFBF1]/75 p-5 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -231,6 +233,7 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
         {liveEvents.length > 0 ? (
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {liveEvents.map((entry) => {
+              const visual = getFestivalVisual(entry.event);
               const countdownText =
                 entry.status === 'active-today'
                   ? t(UI_COPY.events.happeningToday, lang)
@@ -243,24 +246,35 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
                   key={entry.event.id}
                   className="flex flex-col justify-between rounded-xl border border-amber-300/80 bg-white p-4 shadow-xs"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-bold text-[#D96B12]">
-                        {entry.status === 'active-today'
-                          ? t(UI_COPY.events.happeningToday, lang)
-                          : t(UI_COPY.events.startedEarlyLabel, lang)}
-                      </span>
-                      <span className="font-semibold text-[#0F2347] tabular-nums">
-                        {formatShortEventDate(entry.earlyStartDateKey, lang)} –{' '}
-                        {formatShortEventDate(entry.eventDateKey, lang)}
-                      </span>
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-24 shrink-0 overflow-hidden rounded-lg border border-amber-200/80 sm:w-28">
+                      <HeritageVisual
+                        image={visual.image}
+                        alt={t(visual.alt, lang)}
+                        motif={visual.motif}
+                        caption={t(entry.event.name, lang)}
+                        aspectClass="aspect-[4/3]"
+                      />
                     </div>
-                    <h3 className="mt-1.5 text-lg font-bold text-[#0F2347]">
-                      {t(entry.event.name, lang)}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      {t(entry.event.summary, lang)}
-                    </p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-[#D96B12]">
+                          {entry.status === 'active-today'
+                            ? t(UI_COPY.events.happeningToday, lang)
+                            : t(UI_COPY.events.startedEarlyLabel, lang)}
+                        </span>
+                        <span className="font-semibold text-[#0F2347] tabular-nums">
+                          {formatShortEventDate(entry.earlyStartDateKey, lang)} –{' '}
+                          {formatShortEventDate(entry.eventDateKey, lang)}
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 text-lg font-bold text-[#0F2347]">
+                        {t(entry.event.name, lang)}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-2">
+                        {t(entry.event.summary, lang)}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="mt-3 border-t border-slate-100 pt-3">
@@ -388,7 +402,7 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
                 aria-pressed={active}
                 className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-[#D96B12] bg-[#D96B12] text-white'
+                    ? 'border-[#C2410C] bg-gradient-to-r from-[#F97316] to-[#DB2777] text-white shadow-xs'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-[#D96B12]'
                 }`}
               >
@@ -414,8 +428,8 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
                 aria-pressed={isSelected}
                 className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   isSelected
-                    ? 'border-[#0F2347] bg-[#0F2347] text-white'
-                    : 'border-slate-200 bg-[#FAFAF8] text-slate-700 hover:border-[#0F2347]'
+                    ? 'border-[#4F46E5] bg-gradient-to-r from-[#6D28D9] to-[#2563EB] text-white shadow-xs'
+                    : 'border-slate-200 bg-white/90 text-slate-700 hover:border-[#6D28D9]'
                 }`}
               >
                 {cat.label} ({cat.count})
@@ -472,6 +486,7 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
         <section aria-label={t(UI_COPY.events.title, lang)} className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredEvents.map((entry) => {
             const item = entry.event;
+            const visual = getFestivalVisual(item);
             const catMeta = FESTIVAL_CATEGORY_META[item.category];
             const isExpanded = Boolean(expandedIds[item.id]);
             const quizPath = buildPath(`/quiz/${item.quizMode}`, lang);
@@ -493,6 +508,13 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
                   className={`h-1.5 w-full bg-gradient-to-r ${
                     entry.isLive ? 'from-[#F97316] via-amber-400 to-emerald-500' : catMeta.barGradient
                   }`}
+                />
+                <HeritageVisual
+                  image={visual.image}
+                  alt={t(visual.alt, lang)}
+                  motif={visual.motif}
+                  caption={t(item.name, lang)}
+                  aspectClass="aspect-[4/3]"
                 />
                 <div className="flex flex-1 flex-col p-5">
                   {/* Quiet Unboxed Metadata Line */}

@@ -405,8 +405,8 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
       : 'Privacy Policy – Bharat QuizVerse';
   const desc =
     lang === 'hi'
-      ? 'भारत क्विज़वर्स की विस्तृत गोपनीयता नीति: स्थानीय ब्राउज़र स्टोरेज, Gemini चैटबॉट डेटा और कुकीज़ संबंधी पारदर्शिता।'
-      : 'Detailed Privacy Policy for Bharat QuizVerse explaining browser storage, Gemini Chatbot handling, cookies, and user controls.';
+      ? 'भारत क्विज़वर्स की विस्तृत गोपनीयता नीति: स्थानीय ब्राउज़र स्टोरेज, Bharat WebBot वेब खोज और कुकीज़ संबंधी पारदर्शिता।'
+      : 'Detailed Privacy Policy for Bharat QuizVerse explaining browser storage, Bharat WebBot web search handling, cookies, and user controls.';
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -462,12 +462,12 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
               से एक क्लिक में हटा सकते हैं।
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">3. Gemini चैटबॉट</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">3. Bharat WebBot (स्वतंत्र वेब खोज चैटबॉट)</h2>
             <p>
-              जब आप Gemini चैटबॉट का उपयोग करते हैं, तो आपके द्वारा पूछे गए अध्ययन प्रश्न केवल त्वरित
-              शैक्षिक उत्तर तैयार करने हेतु हमारे सुरक्षित सर्वर एंडपॉइंट के माध्यम से Gemini API को भेजे
-              जाते हैं और स्थायी चैट इतिहास के रूप में हमारे डेटाबेस में संग्रहीत नहीं किए जाते। कृपया चैट
-              में कोई संवेदनशील व्यक्तिगत जानकारी साझा न करें।
+              जब आप Bharat WebBot का उपयोग करते हैं, तो यह स्वतंत्र चैटबॉट आपके प्रश्न का विश्लेषण
+              करके हमारी साइट की मार्गदर्शिका, त्योहार कैलेंडर तथा Wikipedia व DuckDuckGo जैसे सार्वजनिक
+              वेब स्रोतों से तुरंत उत्तर और सत्यापित लिंक लाता है। चैट वार्तालाप किसी उपयोगकर्ता डेटाबेस
+              में संग्रहीत नहीं किए जाते। कृपया चैट में कोई संवेदनशील व्यक्तिगत जानकारी साझा न करें।
             </p>
 
             <h2 className="text-xl font-bold text-[#0F2347]">4. 100% विज्ञापन-मुक्त शैक्षिक मंच</h2>
@@ -503,12 +503,13 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
               .
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">3. Gemini Chatbot</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">3. Bharat WebBot (Independent Web Search Chatbot)</h2>
             <p>
-              When you ask a question in the Gemini Chatbot, the active conversation is sent through
-              our server endpoint with stateless session settings solely to generate an educational
-              response and is not saved in a user database. Conversations remain ephemeral in browser
-              memory. Please avoid entering private personal details in chat prompts.
+              When you ask a question in Bharat WebBot, our independent server checks your request,
+              searches Bharat QuizVerse guides and our 5-day festival calendar, and queries public
+              Wikipedia and DuckDuckGo endpoints statelessly without storing conversation history in a
+              user database. Conversations stay ephemeral in your active browser session. Please avoid
+              entering private personal details in chat prompts.
             </p>
 
             <h2 className="text-xl font-bold text-[#0F2347]">4. 100% Ad-Free Learning Experience</h2>

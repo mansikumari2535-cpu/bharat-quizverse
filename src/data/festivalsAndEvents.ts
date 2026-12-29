@@ -1,4 +1,4 @@
-import type { LocalizedList, LocalizedText, QuizMode } from '../types/bharat';
+import type { LocalizedList, LocalizedText, QuizMode, VisualMotif } from '../types/bharat';
 
 export type FestivalEventCategory =
   | 'new-year'
@@ -1062,3 +1062,271 @@ export const FESTIVALS_AND_EVENTS: FestivalEventItem[] = [
     relatedArticleSlug: 'regional-cuisines-of-india',
   },
 ];
+
+export interface FestivalVisualMeta {
+  image: string;
+  alt: LocalizedText;
+  motif: VisualMotif;
+}
+
+const FESTIVAL_VISUAL_BY_ID: Record<string, FestivalVisualMeta> = {
+  'new-year-events': {
+    image: '/src/assets/images/indian_new_year_utsav_1798475791469.jpg',
+    alt: {
+      en: 'Traditional Indian New Year kalash with marigold garlands and mango leaves',
+      hi: 'गेंदे के फूलों की माला, आम के पत्तों और कलश से सजा भारतीय नववर्ष उत्सव',
+    },
+    motif: 'gk-heritage',
+  },
+  'gudi-padwa': {
+    image: '/src/assets/images/indian_new_year_utsav_1798475791469.jpg',
+    alt: {
+      en: 'Festive New Year courtyard decorated with marigold toran and brass kalash',
+      hi: 'गेंदे के तोरण और पीतल के कलश से सजा पारंपरिक गुड़ी पड़वा नववर्ष उत्सव',
+    },
+    motif: 'state-maharashtra',
+  },
+  ugadi: {
+    image: '/src/assets/images/indian_new_year_utsav_1798475791469.jpg',
+    alt: {
+      en: 'Mango-leaf doorway toran, marigold blooms, and rangoli welcoming Ugadi',
+      hi: 'उगादि नववर्ष के स्वागत में आम के पत्तों का तोरण, गेंदे के फूल और रंगोली',
+    },
+    motif: 'gk-heritage',
+  },
+  vishu: {
+    image: '/src/assets/images/indian_geography_backwaters_1797079774881.jpg',
+    alt: {
+      en: 'Lush palm-fringed Kerala backwaters celebrating solar New Year Vishu',
+      hi: 'विशु सौर नववर्ष के अवसर पर केरल के हरे-भरे बैकवाटर और नारियल के वृक्ष',
+    },
+    motif: 'state-kerala',
+  },
+  'makar-sankranti': {
+    image: '/src/assets/images/indian_spices_thali_1798475791563.jpg',
+    alt: {
+      en: 'Festive Indian brass harvest platter accompanied by regional winter sweets',
+      hi: 'मकर संक्रांति फसल पर्व के पारंपरिक भारतीय पकवान और उत्सव थाली',
+    },
+    motif: 'biryani',
+  },
+  baisakhi: {
+    image: '/src/assets/images/indian_spices_thali_1798475791563.jpg',
+    alt: {
+      en: 'Rich traditional festive harvest thali celebrated during Baisakhi',
+      hi: 'बैसाखी फसल कटाई उत्सव पर सजाई गई पारंपरिक भारतीय थाली',
+    },
+    motif: 'biryani',
+  },
+  'vasant-panchami': {
+    image: '/src/assets/images/indian_culture_dance_1797079776595.jpg',
+    alt: {
+      en: 'Classical music, silk attire, and brass lamp honoring Goddess Saraswati on Vasant Panchami',
+      hi: 'वसंत पंचमी पर माँ सरस्वती की आराधना का प्रतीक शास्त्रीय कला और पीतल का दीप',
+    },
+    motif: 'gk-dance',
+  },
+  'akshaya-tritiya': {
+    image: '/src/assets/images/indian_new_year_utsav_1798475791469.jpg',
+    alt: {
+      en: 'Auspicious brass kalash and fresh marigold blossoms for Akshaya Tritiya',
+      hi: 'अक्षय तृतीया के शुभ अवसर पर पीतल का कलश और गेंदे के पुष्प',
+    },
+    motif: 'gk-heritage',
+  },
+  'republic-day': {
+    image: '/src/assets/images/republic_day_parade_1798475790340.jpg',
+    alt: {
+      en: 'Ceremonial Kartavya Path boulevard in New Delhi adorned for Republic Day',
+      hi: 'गणतंत्र दिवस समारोह के लिए सजा नई दिल्ली का भव्य कर्तव्य पथ मार्ग',
+    },
+    motif: 'gk-constitution',
+  },
+  'independence-day': {
+    image: '/src/assets/images/india_gk_heritage_1797079774812.jpg',
+    alt: {
+      en: 'India Gate monument bathed in golden sunrise light for Independence Day',
+      hi: 'स्वतंत्रता दिवस की सुनहरी सुबह में आलोकित इंडिया गेट स्मारक',
+    },
+    motif: 'gk-constitution',
+  },
+  'gandhi-jayanti': {
+    image: '/src/assets/images/india_gk_heritage_1797079774812.jpg',
+    alt: {
+      en: 'Peaceful morning light at New Delhi memorial honoring Gandhi Jayanti',
+      hi: 'गांधी जयंती पर नई दिल्ली के ऐतिहासिक स्मारक की शांत प्रभात छवि',
+    },
+    motif: 'gk-constitution',
+  },
+  'maha-shivratri': {
+    image: '/src/assets/images/monument_konark_wheel_1795925511377.jpg',
+    alt: {
+      en: 'Intricately carved ancient stone temple heritage glowing softly on Maha Shivratri',
+      hi: 'महाशिवरात्रि पर प्राचीन पत्थर मंदिर की भव्य नक्काशी और आध्यात्मिक आभा',
+    },
+    motif: 'konark',
+  },
+  holi: {
+    image: '/src/assets/images/holi_festival_colors_1798475789468.jpg',
+    alt: {
+      en: 'Vibrant crimson, yellow, and emerald gulal color bowls prepared for Holi',
+      hi: 'होली रंगोत्सव के लिए सजाए गए गुलाल के चटख लाल, पीले और हरे रंग',
+    },
+    motif: 'gk-heritage',
+  },
+  gangaur: {
+    image: '/src/assets/images/monument_hawa_mahal_1795925510269.jpg',
+    alt: {
+      en: 'Jaipur Hawa Mahal facade where Rajasthan hosts royal Gangaur processions',
+      hi: 'जयपुर का हवा महल जहाँ राजस्थान का भव्य गणगौर उत्सव मनाया जाता है',
+    },
+    motif: 'hawa-mahal',
+  },
+  teej: {
+    image: '/src/assets/images/indian_states_rajasthan_1797079775870.jpg',
+    alt: {
+      en: 'Colorful Rajasthani fort hills during lush monsoon Teej celebrations',
+      hi: 'सावन तीज के अवसर पर राजस्थान के हरे-भरे पर्वतीय दुर्ग का दृश्य',
+    },
+    motif: 'state-rajasthan',
+  },
+  navratri: {
+    image: '/src/assets/images/durga_puja_navratri_1798475790273.jpg',
+    alt: {
+      en: 'Glowing Garba earthen lamps, decorated dandiya sticks, and festive marigold petals for Navratri',
+      hi: 'नवरात्रि गरबा के लिए सजाए गए मिट्टी के दीप, डांडिया और गेंदे की पंखुड़ियाँ',
+    },
+    motif: 'gk-heritage',
+  },
+  'durga-puja': {
+    image: '/src/assets/images/durga_puja_navratri_1798475790273.jpg',
+    alt: {
+      en: 'Illuminated ceremonial pandal lamps and marigold flowers for Durga Puja',
+      hi: 'दुर्गा पूजा उत्सव के लिए प्रज्वलित आरती दीप और गेंदे के फूलों की सज्जा',
+    },
+    motif: 'gk-heritage',
+  },
+  dussehra: {
+    image: '/src/assets/images/hero_india_heritage_1795925508911.jpg',
+    alt: {
+      en: 'Grand heritage palace courtyard illuminated for autumn Dussehra celebrations',
+      hi: 'दशहरा विजयादशमी उत्सव के अवसर पर सजा भव्य भारतीय विरासत प्रांगण',
+    },
+    motif: 'india-heritage',
+  },
+  'ram-navami': {
+    image: '/src/assets/images/hero_india_heritage_1795925508911.jpg',
+    alt: {
+      en: 'Warm sandstone Indian temple arches at sunrise on Ram Navami',
+      hi: 'रामनवमी के प्रातःकाल में बलुआ पत्थर के भव्य भारतीय मंदिर मेहराब',
+    },
+    motif: 'india-heritage',
+  },
+  'hanuman-jayanti': {
+    image: '/src/assets/images/indian_monument_qutub_1797079777146.jpg',
+    alt: {
+      en: 'Carved Indian sandstone heritage archways illuminated in morning glow',
+      hi: 'प्रातःकालीन आभा में नक्काशीदार भारतीय विरासत स्थापत्य',
+    },
+    motif: 'monument-qutub',
+  },
+  janmashtami: {
+    image: '/src/assets/images/indian_culture_dance_1797079776595.jpg',
+    alt: {
+      en: 'Classical silk attire and ceremonial lamp celebrating Krishna Janmashtami music and dance',
+      hi: 'कृष्ण जन्माष्टमी के रास-नृत्य और भक्ति संगीत का प्रतीक पारंपरिक वेशभूषा व दीप',
+    },
+    motif: 'gk-dance',
+  },
+  'ganesh-chaturthi': {
+    image: '/src/assets/images/indian_festivals_diwali_1797079774338.jpg',
+    alt: {
+      en: 'Marigold garlands and glowing oil lamps welcoming Ganesh Chaturthi',
+      hi: 'गणेश चतुर्थी के स्वागत में गेंदे की मालाएं और प्रज्वलित मिट्टी के दीये',
+    },
+    motif: 'state-maharashtra',
+  },
+  'raksha-bandhan': {
+    image: '/src/assets/images/holi_festival_colors_1798475789468.jpg',
+    alt: {
+      en: 'Vibrant festive colors and celebration sweets marking Raksha Bandhan',
+      hi: 'रक्षा बंधन के शुभ अवसर पर उत्सव के चटख रंग और पारंपरिक मिठास',
+    },
+    motif: 'gk-heritage',
+  },
+  'hartalika-teej': {
+    image: '/src/assets/images/indian_new_year_utsav_1798475791469.jpg',
+    alt: {
+      en: 'Ceremonial floral rangoli and brass vessels prepared for Hartalika Teej',
+      hi: 'हरतालिका तीज व्रत पूजन के लिए सजी पुष्प रंगोली और पारंपरिक कलश',
+    },
+    motif: 'gk-heritage',
+  },
+  'karwa-chauth': {
+    image: '/src/assets/images/indian_festivals_diwali_1797079774338.jpg',
+    alt: {
+      en: 'Warm glowing earthen lamps and marigold petals during Karwa Chauth twilight',
+      hi: 'करवा चौथ की संध्या में प्रज्वलित दीये और गेंदे की सजावट',
+    },
+    motif: 'gk-heritage',
+  },
+  dhanteras: {
+    image: '/src/assets/images/indian_festivals_diwali_1797079774338.jpg',
+    alt: {
+      en: 'Earthen oil lamps illuminating thresholds for auspicious Dhanteras',
+      hi: 'धनतेरस के शुभ अवसर पर घर की देहरी पर जगमगाते मिट्टी के दीये',
+    },
+    motif: 'gk-heritage',
+  },
+  'naraka-chaturdashi': {
+    image: '/src/assets/images/indian_festivals_diwali_1797079774338.jpg',
+    alt: {
+      en: 'Rows of warm glowing clay diyas for Chhoti Diwali night',
+      hi: 'नरक चतुर्दशी (छोटी दिवाली) पर कतारबद्ध जगमगाते मिट्टी के दीये',
+    },
+    motif: 'gk-heritage',
+  },
+  diwali: {
+    image: '/src/assets/images/indian_festivals_diwali_1797079774338.jpg',
+    alt: {
+      en: 'Traditional Diwali clay diyas glowing over colorful rangoli and marigold flowers',
+      hi: 'रंगोली और गेंदे के फूलों के बीच जगमगाते दीपावली के पारंपरिक मिट्टी के दीये',
+    },
+    motif: 'gk-heritage',
+  },
+  'govardhan-puja': {
+    image: '/src/assets/images/indian_spices_thali_1798475791563.jpg',
+    alt: {
+      en: 'Traditional vegetarian feast platter celebrating Annakut and Govardhan Puja',
+      hi: 'गोवर्धन पूजा और अन्नकूट महाभोज को समर्पित पारंपरिक शाकाहारी थाली',
+    },
+    motif: 'biryani',
+  },
+  'bhai-dooj': {
+    image: '/src/assets/images/indian_spices_thali_1798475791563.jpg',
+    alt: {
+      en: 'Festive home-cooked Indian platter celebrating Bhai Dooj hospitality',
+      hi: 'भाई दूज के पारिवारिक सहभोज के लिए सजा पारंपरिक भारतीय पकवान थाल',
+    },
+    motif: 'biryani',
+  },
+  'chhath-puja': {
+    image: '/src/assets/images/chhath_puja_sunrise_1798475792092.jpg',
+    alt: {
+      en: 'Golden sunrise over tranquil riverbanks with bamboo baskets and lamps during Chhath Puja',
+      hi: 'छठ पूजा पर पावन नदी घाट, सूर्य अर्घ्य, बांस के सूप और सूर्योदय की स्वर्णिम छटा',
+    },
+    motif: 'gk-rivers',
+  },
+};
+
+export function getFestivalVisual(item: FestivalEventItem): FestivalVisualMeta {
+  return (
+    FESTIVAL_VISUAL_BY_ID[item.id] ?? {
+      image: '/src/assets/images/indian_festivals_diwali_1797079774338.jpg',
+      alt: item.name,
+      motif: 'gk-heritage',
+    }
+  );
+}
+

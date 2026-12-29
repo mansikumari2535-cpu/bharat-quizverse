@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   evaluateUserBadges,
+  computeHistoricalStats,
   computeProfileStats,
   BADGE_DEFINITIONS,
 } from './achievementBadges';
@@ -39,6 +40,8 @@ test('first-step and foodie-expert unlock accurately after Indian Food quiz', ()
 
   assert.ok(firstStep?.isUnlocked);
   assert.ok(foodie?.isUnlocked);
+  assert.equal(foodie?.title.en, 'Foodie Explorer');
+  assert.equal(foodie?.title.hi, 'व्यंजन अन्वेषक');
   assert.equal(history?.isUnlocked, false);
   assert.ok(state.unlockedBadges?.['foodie-expert']);
   assert.ok(state.unlockedBadges?.['first-step']);
@@ -109,4 +112,67 @@ test('computeProfileStats calculates accuracy and quizzes accurately', () => {
   assert.equal(stats.totalAnswered, 12);
   assert.equal(stats.totalCorrect, 10);
   assert.equal(stats.averageAccuracy, 83); // 10/12 = 83.33%
+});
+
+test('computeHistoricalStats computes bestAttempt, mostPlayedMode, bandCounts, activeDays, and trend', () => {
+  let state = createEmptyProgress();
+
+  // Older runs (lower scores)
+  state = recordQuizCompletion(state, {
+    mode: 'india-gk',
+    correctCount: 2,
+    totalQuestions: 6, // 33% learner
+    dateKey: '2026-12-10',
+    timestamp: '2026-12-10T10:00:00.000Z',
+  });
+  state = recordQuizCompletion(state, {
+    mode: 'indian-food',
+    correctCount: 3,
+    totalQuestions: 6, // 50% explorer
+    dateKey: '2026-12-11',
+    timestamp: '2026-12-11T10:00:00.000Z',
+  });
+  state = recordQuizCompletion(state, {
+    mode: 'india-gk',
+    correctCount: 4,
+    totalQuestions: 6, // 67% explorer
+    dateKey: '2026-12-12',
+    timestamp: '2026-12-12T10:00:00.000Z',
+  });
+
+  // Recent 3 runs (higher scores)
+  state = recordQuizCompletion(state, {
+    mode: 'india-gk',
+    correctCount: 5,
+    totalQuestions: 6, // 83% master
+    dateKey: '2026-12-13',
+    timestamp: '2026-12-13T10:00:00.000Z',
+  });
+  state = recordQuizCompletion(state, {
+    mode: 'guess-monument',
+    correctCount: 6,
+    totalQuestions: 6, // 100% master
+    dateKey: '2026-12-14',
+    timestamp: '2026-12-14T10:00:00.000Z',
+  });
+  state = recordQuizCompletion(state, {
+    mode: 'indian-food',
+    correctCount: 5,
+    totalQuestions: 6, // 83% master
+    dateKey: '2026-12-14',
+    timestamp: '2026-12-14T11:00:00.000Z',
+  });
+
+  const hist = computeHistoricalStats(state);
+  assert.equal(hist.bestAttempt?.mode, 'guess-monument');
+  assert.equal(hist.bestAttempt?.percentage, 100);
+  assert.equal(hist.mostPlayedMode?.mode, 'india-gk');
+  assert.equal(hist.mostPlayedMode?.attempts, 3);
+  assert.equal(hist.activeDaysCount, 5);
+  assert.deepEqual(hist.bandCounts, { master: 3, explorer: 2, learner: 1 });
+  // Recent avg (83,100,83)=88.67 vs prior avg (67,50,33)=50 -> +39
+  assert.ok(hist.recentTrendDelta !== null && hist.recentTrendDelta > 30);
+  assert.equal(hist.chronologicalTrend.length, 6);
+  assert.equal(hist.chronologicalTrend[0].dateKey, '2026-12-10');
+  assert.equal(hist.chronologicalTrend[5].dateKey, '2026-12-14');
 });

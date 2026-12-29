@@ -484,11 +484,11 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
     categoryLabel: { en: 'Indian Festivals', hi: 'भारतीय त्योहार' },
     publishedDate: '2026-11-14',
     readMinutes: 8,
-    image: '/src/assets/images/indian_festivals_diwali_1797079774338.jpg',
+    image: '/src/assets/images/holi_festival_colors_1798475789468.jpg',
     motif: 'gk-heritage',
     imageAlt: {
-      en: 'Traditional Indian festival clay diyas, marigold garlands, and colorful rangoli',
-      hi: 'पारंपरिक भारतीय उत्सव के मिट्टी के दीये, गेंदे की मालाएं और रंगीन रंगोली',
+      en: 'Vibrant crimson, turmeric, and emerald Holi gulal bowls arranged on marigold petals',
+      hi: 'गेंदे की पंखुड़ियों के साथ सजे होली के लाल, पीले और हरे रंगों के गुलाल कटोरे',
     },
     seoTitle: {
       en: 'Major Festivals of India: Harvest, Solar & Cultural Calendar | Bharat QuizVerse',

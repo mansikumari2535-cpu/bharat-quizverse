@@ -9,9 +9,15 @@ interface FooterProps {
   lang: Lang;
   currentPath: string;
   onNavigate: (path: string) => void;
+  festivalControl?: {
+    lightsEnabled: boolean;
+    bannerDismissed: boolean;
+    onToggleLights: () => void;
+    onShowBanner: () => void;
+  };
 }
 
-export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
+export function Footer({ lang, currentPath, onNavigate, festivalControl }: FooterProps) {
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate(path);
@@ -30,11 +36,8 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
   const altPath = switchLanguagePath(currentPath, altLang);
 
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-gradient-to-b from-[#FAFAF8] to-[#FFF7ED]/50">
-      <div
-        aria-hidden="true"
-        className="h-[3px] w-full bg-gradient-to-r from-[#0D9488] via-[#2563EB] to-[#F97316]"
-      />
+    <footer className="mt-16 border-t border-amber-200/80 bg-gradient-to-br from-[#FFF7ED] via-[#FDF2F8]/75 to-[#E0F2FE]/80">
+      <div aria-hidden="true" className="bg-heritage-rainbow h-[4px] w-full" />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Brand Column */}
@@ -68,7 +71,7 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
 
           {/* Quizzes Links */}
           <div className="md:col-span-3">
-            <h3 className="text-sm font-semibold text-[#0F2347]">
+            <h3 className="text-sm font-bold text-[#C2410C]">
               {t(UI_COPY.footer.quizzesHeading, lang)}
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
@@ -91,7 +94,7 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
 
           {/* Knowledge Hub Links */}
           <div className="md:col-span-3">
-            <h3 className="text-sm font-semibold text-[#0F2347]">
+            <h3 className="text-sm font-bold text-[#6D28D9]">
               {t(UI_COPY.footer.knowledgeHeading, lang)}
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
@@ -141,7 +144,7 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
 
           {/* Policies & Info */}
           <div className="md:col-span-2">
-            <h3 className="text-sm font-semibold text-[#0F2347]">
+            <h3 className="text-sm font-bold text-[#0F766E]">
               {t(UI_COPY.footer.infoHeading, lang)}
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
@@ -162,7 +165,33 @@ export function Footer({ lang, currentPath, onNavigate }: FooterProps) {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
           <p>{t(UI_COPY.footer.copyright, lang)}</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            {festivalControl ? (
+              <>
+                <button
+                  type="button"
+                  onClick={festivalControl.onToggleLights}
+                  className="font-semibold text-[#D96B12] hover:underline"
+                >
+                  {festivalControl.lightsEnabled
+                    ? lang === 'hi'
+                      ? 'उत्सव रोशनी बंद करें'
+                      : 'Festival Lights: On'
+                    : lang === 'hi'
+                      ? 'उत्सव रोशनी चालू करें'
+                      : 'Festival Lights: Off'}
+                </button>
+                {festivalControl.bannerDismissed ? (
+                  <button
+                    type="button"
+                    onClick={festivalControl.onShowBanner}
+                    className="font-semibold text-[#0F766E] hover:underline"
+                  >
+                    {lang === 'hi' ? 'उत्सव शुभकामना दिखाएं' : 'Show Festival Wishes'}
+                  </button>
+                ) : null}
+              </>
+            ) : null}
             <a href="/sitemap.xml" className="hover:text-[#0F2347] hover:underline">
               Sitemap
             </a>

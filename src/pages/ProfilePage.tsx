@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
+  BarChart3,
   BookOpen,
   Calendar,
   Check,
@@ -10,6 +11,7 @@ import {
   Edit3,
   Flame,
   GraduationCap,
+  History,
   Landmark,
   Lock,
   RotateCcw,
@@ -17,10 +19,18 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  TrendingUp,
   Trophy,
   Utensils,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import {
+  AnimatedNumber,
+  MotionReveal,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+} from '../components/MotionPrimitives';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { CULTURE_STUDY_MODULES } from '../data/cultureStudy';
@@ -28,11 +38,13 @@ import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
 import type {
   Lang,
+  QuizMode,
   UserProfileCustomization,
   UserProgressState,
 } from '../types/bharat';
 import {
   BADGE_TIER_COLORS,
+  computeHistoricalStats,
   computeProfileStats,
   evaluateUserBadges,
   USER_AVATARS,
@@ -77,6 +89,7 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
   const [studiedCultureIds] = useState<string[]>(() => loadStudiedCultureIds());
   const [confirmReset, setConfirmReset] = useState(false);
   const [badgeFilter, setBadgeFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
+  const [historyModeFilter, setHistoryModeFilter] = useState<'all' | QuizMode>('all');
 
   // Profile Customization state
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -102,7 +115,15 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
     [progress, dateKey],
   );
   const profileStats = useMemo(() => computeProfileStats(progress), [progress]);
+  const historicalStats = useMemo(() => computeHistoricalStats(progress), [progress]);
   const badgeResults = useMemo(() => evaluateUserBadges(progress), [progress]);
+
+  const filteredHistory = useMemo(() => {
+    if (historyModeFilter === 'all') {
+      return progress.recentHistory;
+    }
+    return progress.recentHistory.filter((entry) => entry.mode === historyModeFilter);
+  }, [progress.recentHistory, historyModeFilter]);
 
   const cultureSummary = useMemo(() => {
     const studiedSet = new Set(studiedCultureIds);
@@ -198,7 +219,7 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
       />
 
       {/* User Identity Banner */}
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+      <section className="mb-6 rounded-2xl border border-pink-200 bg-gradient-to-r from-[#FFF7ED] via-[#FDF2F8]/85 to-[#E0F2FE]/80 p-5 shadow-xs sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200 text-3xl shadow-inner border border-amber-300/40">
@@ -327,7 +348,7 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
       </section>
 
       {/* Colorful Streak & KPI Strip */}
-      <section className="card-3d-elevated overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-r from-[#0F2347] via-[#1E3A8A] to-[#B45309] p-6 text-white sm:p-8">
+      <section className="card-3d-elevated overflow-hidden rounded-2xl border border-fuchsia-300/60 bg-gradient-to-r from-[#1E1B4B] via-[#7E22CE] via-[#BE185D] to-[#EA580C] p-6 text-white sm:p-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-amber-300">
@@ -364,61 +385,68 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
         {/* KPI Metrics Strip: Total Quizzes Taken, Average Score, Streak, Badges */}
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {/* 1. Total Quizzes Taken */}
-          <div className="rounded-xl border border-white/15 bg-white/10 p-4">
+          <div className="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs">
             <div className="flex items-center gap-1.5 text-xs text-amber-200">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t(UI_COPY.progress.completedQuizzes, lang)}</span>
             </div>
             <div className="mt-1 text-2xl font-bold tabular-nums">
-              {progress.totalQuizzesCompleted}
+              <AnimatedNumber value={progress.totalQuizzesCompleted} />
             </div>
             <div className="text-[11px] text-white/70 tabular-nums">
-              {progress.totalQuestionsAnswered} {lang === 'hi' ? 'प्रश्न हल किए' : 'questions answered'}
+              <AnimatedNumber value={progress.totalQuestionsAnswered} />{' '}
+              {lang === 'hi' ? 'प्रश्न हल किए' : 'questions answered'}
             </div>
           </div>
 
           {/* 2. Average Score & Accuracy */}
-          <div className="rounded-xl border border-white/15 bg-white/10 p-4">
+          <div className="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs">
             <div className="flex items-center gap-1.5 text-xs text-amber-200">
               <Award className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t(UI_COPY.progress.averageScoreLabel, lang)}</span>
             </div>
             <div className="mt-1 text-2xl font-bold tabular-nums">
-              {profileStats.averageAccuracy}%
+              <AnimatedNumber value={profileStats.averageAccuracy} suffix="%" />
             </div>
             <div className="text-[11px] text-white/70 tabular-nums">
-              {profileStats.averageScoreOutOfSix} / 6 {lang === 'hi' ? 'औसत सही उत्तर' : 'avg per quiz'}
+              <AnimatedNumber value={profileStats.averageScoreOutOfSix} decimals={1} /> / 6{' '}
+              {lang === 'hi' ? 'औसत सही उत्तर' : 'avg per quiz'}
             </div>
           </div>
 
           {/* 3. Daily Streak */}
-          <div className="rounded-xl border border-white/15 bg-white/10 p-4">
+          <div className="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs">
             <div className="flex items-center gap-1.5 text-xs text-amber-200">
-              <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+              <Flame className="animate-flame-pulse h-3.5 w-3.5" aria-hidden="true" />
               <span>{t(UI_COPY.progress.currentStreak, lang)}</span>
             </div>
             <div className="mt-1 text-2xl font-bold tabular-nums">
-              {streakInfo.activeStreak}{' '}
+              <AnimatedNumber value={streakInfo.activeStreak} />{' '}
               {streakInfo.activeStreak === 1
                 ? t(UI_COPY.progress.oneDayUnit, lang)
                 : t(UI_COPY.progress.dayUnit, lang)}
             </div>
             <div className="text-[11px] text-white/70 tabular-nums">
-              {t(UI_COPY.progress.longestStreak, lang)}: {streakInfo.longestStreak} {t(UI_COPY.progress.dayUnit, lang)}
+              {t(UI_COPY.progress.longestStreak, lang)}: {streakInfo.longestStreak}{' '}
+              {t(UI_COPY.progress.dayUnit, lang)}
             </div>
           </div>
 
           {/* 4. Badges Unlocked */}
-          <div className="rounded-xl border border-white/15 bg-white/10 p-4">
+          <div className="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs">
             <div className="flex items-center gap-1.5 text-xs text-amber-200">
               <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t(UI_COPY.progress.badgesUnlockedCount, lang)}</span>
             </div>
             <div className="mt-1 text-2xl font-bold tabular-nums">
-              {badgeResults.unlockedCount} / {badgeResults.totalCount}
+              <AnimatedNumber value={badgeResults.unlockedCount} /> / {badgeResults.totalCount}
             </div>
             <div className="text-[11px] text-white/70 tabular-nums">
-              {Math.round((badgeResults.unlockedCount / badgeResults.totalCount) * 100)}% {lang === 'hi' ? 'सम्मान अनलॉक' : 'honors earned'}
+              <AnimatedNumber
+                value={Math.round((badgeResults.unlockedCount / badgeResults.totalCount) * 100)}
+                suffix="%"
+              />{' '}
+              {lang === 'hi' ? 'सम्मान अनलॉक' : 'honors earned'}
             </div>
           </div>
         </div>
@@ -532,104 +560,113 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
         </div>
 
         {/* Badges Grid */}
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <MotionStaggerGrid className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredBadges.map((badge) => {
             const tierStyle = BADGE_TIER_COLORS[badge.tier];
             const isUnlocked = badge.isUnlocked;
 
             return (
-              <Tilt3DCard key={badge.id} className="h-full rounded-2xl">
-                <article
-                  className={`card-3d-elevated flex h-full flex-col justify-between overflow-hidden rounded-2xl border ${
-                    isUnlocked ? tierStyle.border : 'border-slate-200'
-                  } ${isUnlocked ? 'bg-white' : 'bg-slate-50/70'} p-5 transition-all`}
-                >
-                  <div>
-                    {/* Header: Tier & Category */}
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
-                          isUnlocked ? tierStyle.badgeBg : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        {t(tierStyle.label, lang)}
-                      </span>
+              <MotionStaggerItem key={badge.id}>
+                <Tilt3DCard className="h-full rounded-2xl">
+                  <article
+                    className={`card-3d-elevated flex h-full flex-col justify-between overflow-hidden rounded-2xl border ${
+                      isUnlocked
+                        ? `${tierStyle.border} ${badge.tier === 'gold' || badge.tier === 'diamond' ? 'card-shine-effect' : ''} bg-white`
+                        : 'border-slate-200 bg-slate-50/70'
+                    } p-5 transition-all`}
+                  >
+                    <div>
+                      {/* Header: Tier & Category */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                            isUnlocked ? tierStyle.badgeBg : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          {t(tierStyle.label, lang)}
+                        </span>
 
+                        {isUnlocked ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            <span>{lang === 'hi' ? 'अनलॉक' : 'Unlocked'}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400">
+                            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{t(UI_COPY.progress.lockedBadge, lang)}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Icon & Title */}
+                      <div className="mt-4 flex items-center gap-3.5">
+                        <motion.div
+                          whileHover={isUnlocked ? { rotate: [0, -8, 8, 0], scale: 1.08 } : undefined}
+                          transition={{ duration: 0.35 }}
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform ${
+                            isUnlocked
+                              ? `bg-gradient-to-br ${tierStyle.bg} ${tierStyle.text} shadow-md`
+                              : 'bg-slate-200/80 text-slate-400'
+                          }`}
+                        >
+                          {renderBadgeIcon(badge.iconName)}
+                        </motion.div>
+                        <div>
+                          <h3 className="text-base font-bold text-[#0F2347]">
+                            {t(badge.title, lang)}
+                          </h3>
+                          <p className="text-xs text-slate-500">{t(badge.requirementText, lang)}</p>
+                        </div>
+                      </div>
+
+                      {/* Description */}
+                      <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                        {t(badge.description, lang)}
+                      </p>
+                    </div>
+
+                    {/* Footer: Progress Meter or Unlock Date */}
+                    <div className="mt-5 border-t border-slate-100 pt-3">
                       {isUnlocked ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                          <span>{lang === 'hi' ? 'अनलॉक' : 'Unlocked'}</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400">
-                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{t(UI_COPY.progress.lockedBadge, lang)}</span>
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Icon & Title */}
-                    <div className="mt-4 flex items-center gap-3.5">
-                      <div
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform ${
-                          isUnlocked
-                            ? `bg-gradient-to-br ${tierStyle.bg} ${tierStyle.text} shadow-md`
-                            : 'bg-slate-200/80 text-slate-400'
-                        }`}
-                      >
-                        {renderBadgeIcon(badge.iconName)}
-                      </div>
-                      <div>
-                        <h3 className="text-base font-bold text-[#0F2347]">
-                          {t(badge.title, lang)}
-                        </h3>
-                        <p className="text-xs text-slate-500">{t(badge.requirementText, lang)}</p>
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <p className="mt-3 text-xs leading-relaxed text-slate-600">
-                      {t(badge.description, lang)}
-                    </p>
-                  </div>
-
-                  {/* Footer: Progress Meter or Unlock Date */}
-                  <div className="mt-5 border-t border-slate-100 pt-3">
-                    {isUnlocked ? (
-                      <div className="flex items-center justify-between text-[11px] text-slate-500">
-                        <span>{t(UI_COPY.progress.unlockedOn, lang)}</span>
-                        <span className="font-semibold text-slate-700 tabular-nums">
-                          {badge.unlockedAt ? badge.unlockedAt.slice(0, 10) : dateKey}
-                        </span>
-                      </div>
-                    ) : (
-                      <div>
                         <div className="flex items-center justify-between text-[11px] text-slate-500">
-                          <span>{t(badge.metricLabel, lang)}</span>
-                          <span className="font-bold text-[#0F2347] tabular-nums">
-                            {badge.currentMetric} / {badge.targetMetric}
+                          <span>{t(UI_COPY.progress.unlockedOn, lang)}</span>
+                          <span className="font-semibold text-slate-700 tabular-nums">
+                            {badge.unlockedAt ? badge.unlockedAt.slice(0, 10) : dateKey}
                           </span>
                         </div>
-                        <div
-                          role="progressbar"
-                          aria-valuenow={badge.progress}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
-                        >
+                      ) : (
+                        <div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-500">
+                            <span>{t(badge.metricLabel, lang)}</span>
+                            <span className="font-bold text-[#0F2347] tabular-nums">
+                              {badge.currentMetric} / {badge.targetMetric}
+                            </span>
+                          </div>
                           <div
-                            className="h-full bg-gradient-to-r from-amber-500 to-[#D96B12] transition-all duration-300"
-                            style={{ width: `${badge.progress}%` }}
-                          />
+                            role="progressbar"
+                            aria-valuenow={badge.progress}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
+                          >
+                            <motion.div
+                              initial={{ width: 0 }}
+                              whileInView={{ width: `${badge.progress}%` }}
+                              viewport={{ once: true }}
+                              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                              className="h-full bg-gradient-to-r from-amber-500 to-[#D96B12]"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                </article>
-              </Tilt3DCard>
+                      )}
+                    </div>
+                  </article>
+                </Tilt3DCard>
+              </MotionStaggerItem>
             );
           })}
-        </div>
+        </MotionStaggerGrid>
       </section>
 
       {/* Indian Culture Study Studio Mastery Card */}
@@ -722,22 +759,35 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
                     </h3>
 
                     {stat ? (
-                      <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs">
-                        <div>
-                          <div className="text-slate-500">
-                            {t(UI_COPY.progress.bestScoreLabel, lang)}
+                      <div className="mt-4 space-y-2 rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <div className="text-slate-500">
+                              {t(UI_COPY.progress.bestScoreLabel, lang)}
+                            </div>
+                            <div className="mt-0.5 text-base font-bold text-[#0F2347] tabular-nums">
+                              {stat.bestScore}/{stat.bestTotal} ({stat.bestPercentage}%)
+                            </div>
                           </div>
-                          <div className="mt-0.5 text-base font-bold text-[#0F2347] tabular-nums">
-                            {stat.bestScore}/{stat.bestTotal} ({stat.bestPercentage}%)
+                          <div>
+                            <div className="text-slate-500">
+                              {t(UI_COPY.progress.attemptsLabel, lang)}
+                            </div>
+                            <div className="mt-0.5 text-base font-bold text-[#0F2347] tabular-nums">
+                              {stat.attempts}
+                            </div>
                           </div>
                         </div>
-                        <div>
-                          <div className="text-slate-500">
-                            {t(UI_COPY.progress.attemptsLabel, lang)}
-                          </div>
-                          <div className="mt-0.5 text-base font-bold text-[#0F2347] tabular-nums">
-                            {stat.attempts}
-                          </div>
+                        <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-[11px] text-slate-600 tabular-nums">
+                          <span>
+                            {t(UI_COPY.progress.lastScoreLabel, lang)}:{' '}
+                            <strong className="text-[#0F2347]">
+                              {stat.lastScore}/{stat.lastTotal}
+                            </strong>
+                          </span>
+                          {stat.lastPlayedAt ? (
+                            <span className="text-slate-400">{stat.lastPlayedAt.slice(0, 10)}</span>
+                          ) : null}
                         </div>
                       </div>
                     ) : (
@@ -768,54 +818,295 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
         </div>
       </section>
 
-      {/* Recent Quiz Activity */}
-      {progress.recentHistory.length > 0 ? (
-        <section aria-labelledby="recent-activity-heading" className="mt-10">
-          <h2
-            id="recent-activity-heading"
-            className="text-xl font-bold text-[#0F2347] sm:text-2xl"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            {t(UI_COPY.progress.recentHistoryTitle, lang)}
-          </h2>
-          <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <ul className="divide-y divide-slate-200">
-              {progress.recentHistory.slice(0, 8).map((entry) => {
-                const modeInfo = QUIZ_MODES.find((m) => m.id === entry.mode);
-                const palette = MODE_PALETTES[entry.mode];
-                return (
-                  <li
-                    key={entry.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-sm"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-r ${palette.barGradient}`}
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <div className="font-semibold text-[#0F2347]">
-                          {modeInfo ? t(modeInfo.title, lang) : entry.mode}
-                        </div>
-                        <div className="flex items-center gap-1.5 text-xs text-slate-500 tabular-nums">
-                          <Calendar className="h-3 w-3" aria-hidden="true" />
-                          <span>{entry.dateKey}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-right font-bold text-[#0F2347] tabular-nums">
-                      {entry.correctCount}/{entry.totalQuestions}{' '}
-                      <span className={`ml-1 text-xs ${palette.accentText}`}>
-                        ({entry.percentage}%)
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+      {/* Historical Performance Analytics, Score Trend & Attempt Log */}
+      <MotionReveal className="mt-10">
+        <section
+          aria-labelledby="historical-stats-heading"
+          className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white via-[#F8FAFC] to-[#FFF7ED]/70 p-5 shadow-xs sm:p-6"
+        >
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8]">
+                <History className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {lang === 'hi' ? 'ऐतिहासिक विश्लेषण एवं स्कोर ग्राफ' : 'Historical Stats & Score Trend'}
+                </span>
+              </div>
+              <h2
+                id="historical-stats-heading"
+                className="mt-1 text-xl font-bold text-[#0F2347] sm:text-2xl"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {lang === 'hi' ? 'आपका ऐतिहासिक प्रदर्शन रिकॉर्ड' : 'Your Historical Quiz Stats'}
+              </h2>
+            </div>
+
+            {progress.recentHistory.length > 0 ? (
+              <div className="flex items-center gap-2">
+                <label htmlFor="history-mode-filter" className="text-xs font-semibold text-slate-600">
+                  {lang === 'hi' ? 'फ़िल्टर:' : 'Arena:'}
+                </label>
+                <select
+                  id="history-mode-filter"
+                  value={historyModeFilter}
+                  onChange={(e) => setHistoryModeFilter(e.target.value as 'all' | QuizMode)}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2347] focus:border-[#D96B12] focus:outline-none"
+                >
+                  <option value="all">{lang === 'hi' ? 'सभी श्रेणियां' : 'All Quiz Arenas'}</option>
+                  {QUIZ_MODES.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {t(m.shortTitle, lang)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
           </div>
+
+          {progress.recentHistory.length > 0 ? (
+            <>
+              {/* Historical Summary KPI Row */}
+              <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#B45309]">
+                    <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'सर्वकालिक सर्वश्रेष्ठ' : 'Best Recorded Run'}</span>
+                  </div>
+                  <div className="mt-1 text-lg font-bold text-[#0F2347] tabular-nums">
+                    {historicalStats.bestAttempt
+                      ? `${historicalStats.bestAttempt.correctCount}/${historicalStats.bestAttempt.totalQuestions} (${historicalStats.bestAttempt.percentage}%)`
+                      : '–'}
+                  </div>
+                  <div className="truncate text-[11px] text-slate-600">
+                    {historicalStats.bestAttempt
+                      ? t(
+                          QUIZ_MODES.find((m) => m.id === historicalStats.bestAttempt?.mode)
+                            ?.shortTitle ?? { en: historicalStats.bestAttempt.mode, hi: historicalStats.bestAttempt.mode },
+                          lang,
+                        )
+                      : ''}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-800">
+                    <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'सबसे अधिक खेला गया' : 'Most Played Arena'}</span>
+                  </div>
+                  <div className="mt-1 truncate text-lg font-bold text-[#0F2347]">
+                    {historicalStats.mostPlayedMode
+                      ? t(
+                          QUIZ_MODES.find((m) => m.id === historicalStats.mostPlayedMode?.mode)
+                            ?.shortTitle ?? { en: historicalStats.mostPlayedMode.mode, hi: historicalStats.mostPlayedMode.mode },
+                          lang,
+                        )
+                      : '–'}
+                  </div>
+                  <div className="text-[11px] text-slate-600 tabular-nums">
+                    {historicalStats.mostPlayedMode
+                      ? `${historicalStats.mostPlayedMode.attempts} ${t(UI_COPY.progress.attemptsLabel, lang)}`
+                      : ''}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800">
+                    <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'मास्टर स्तर (80%+)' : 'Master Runs (80%+)'}</span>
+                  </div>
+                  <div className="mt-1 text-lg font-bold text-[#0F2347] tabular-nums">
+                    <AnimatedNumber value={historicalStats.bandCounts.master} />{' '}
+                    <span className="text-xs font-medium text-slate-600">
+                      / {progress.recentHistory.length}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-600 tabular-nums">
+                    {historicalStats.recentTrendDelta !== null
+                      ? `${lang === 'hi' ? 'हालिया रुझान:' : 'Recent trend:'} ${historicalStats.recentTrendDelta >= 0 ? '+' : ''}${historicalStats.recentTrendDelta}%`
+                      : lang === 'hi'
+                        ? 'सभी ऐतिहासिक प्रयास'
+                        : 'Recorded sessions'}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-violet-200 bg-violet-50/70 p-3.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-violet-800">
+                    <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'सक्रिय अध्ययन दिवस' : 'Active Calendar Days'}</span>
+                  </div>
+                  <div className="mt-1 text-lg font-bold text-[#0F2347] tabular-nums">
+                    <AnimatedNumber value={historicalStats.activeDaysCount} />{' '}
+                    <span className="text-xs font-medium text-slate-600">
+                      {t(UI_COPY.progress.dayUnit, lang)}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-600 tabular-nums">
+                    {progress.totalCorrectAnswers} {lang === 'hi' ? 'कुल सही उत्तर' : 'total correct'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Animated Score History Trend Chart */}
+              {historicalStats.chronologicalTrend.length > 0 ? (
+                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[#0F2347]">
+                      {lang === 'hi'
+                        ? `पिछले ${historicalStats.chronologicalTrend.length} क्विज़ स्कोर का रुझान (%)`
+                        : `Score History Trend (Last ${historicalStats.chronologicalTrend.length} Quizzes)`}
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      {lang === 'hi' ? 'बाएं से दाएं (नवीनतम दाईं ओर)' : 'Oldest → Latest'}
+                    </span>
+                  </div>
+
+                  <div
+                    role="list"
+                    aria-label={lang === 'hi' ? 'स्कोर इतिहास चार्ट' : 'Score history bar chart'}
+                    className="mt-4 flex h-36 items-end gap-2 border-b border-slate-200 px-1 pb-1"
+                  >
+                    {historicalStats.chronologicalTrend.map((point, idx) => {
+                      const modeInfo = QUIZ_MODES.find((m) => m.id === point.mode);
+                      const barColor =
+                        point.percentage >= 80
+                          ? 'from-emerald-500 to-teal-600'
+                          : point.percentage >= 50
+                            ? 'from-amber-400 to-orange-500'
+                            : 'from-rose-400 to-red-500';
+                      const heightPct = Math.max(12, point.percentage);
+
+                      return (
+                        <div
+                          key={point.id}
+                          role="listitem"
+                          title={`${modeInfo ? t(modeInfo.shortTitle, lang) : point.mode} (${point.dateKey}): ${point.correctCount}/${point.totalQuestions} (${point.percentage}%)`}
+                          className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
+                        >
+                          <span className="text-[10px] font-bold text-[#0F2347] tabular-nums">
+                            {point.percentage}%
+                          </span>
+                          <div className="flex w-full max-w-[34px] flex-1 items-end">
+                            <motion.div
+                              initial={{ height: '0%' }}
+                              whileInView={{ height: `${heightPct}%` }}
+                              viewport={{ once: true }}
+                              transition={{
+                                duration: 0.55,
+                                delay: idx * 0.04,
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                              className={`w-full rounded-t-md bg-gradient-to-t ${barColor} shadow-xs`}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-1.5 flex gap-2 px-1 text-center text-[10px] text-slate-500">
+                    {historicalStats.chronologicalTrend.map((point) => (
+                      <div key={`${point.id}-lbl`} className="min-w-0 flex-1 truncate tabular-nums">
+                        {point.dateKey.slice(5)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Filterable Complete Quiz History Log */}
+              <div className="mt-6">
+                <h3 className="text-sm font-bold text-[#0F2347]">
+                  {t(UI_COPY.progress.recentHistoryTitle, lang)} ({filteredHistory.length})
+                </h3>
+                {filteredHistory.length > 0 ? (
+                  <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                    <ul className="divide-y divide-slate-200">
+                      {filteredHistory.slice(0, 20).map((entry) => {
+                        const modeInfo = QUIZ_MODES.find((m) => m.id === entry.mode);
+                        const palette = MODE_PALETTES[entry.mode];
+                        const bandBadge =
+                          entry.band === 'master'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : entry.band === 'explorer'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-slate-100 text-slate-700 border-slate-200';
+                        const bandText =
+                          entry.band === 'master'
+                            ? lang === 'hi'
+                              ? 'मास्टर'
+                              : 'Master'
+                            : entry.band === 'explorer'
+                              ? lang === 'hi'
+                                ? 'एक्सप्लोरर'
+                                : 'Explorer'
+                              : lang === 'hi'
+                                ? 'लर्नर'
+                                : 'Learner';
+
+                        return (
+                          <li
+                            key={entry.id}
+                            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-slate-50/70"
+                          >
+                            <div className="flex items-center gap-3">
+                              <span
+                                className={`h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-r ${palette.barGradient}`}
+                                aria-hidden="true"
+                              />
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-semibold text-[#0F2347]">
+                                    {modeInfo ? t(modeInfo.title, lang) : entry.mode}
+                                  </span>
+                                  <span
+                                    className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase ${bandBadge}`}
+                                  >
+                                    {bandText}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-xs text-slate-500 tabular-nums">
+                                  <Calendar className="h-3 w-3" aria-hidden="true" />
+                                  <span>{entry.dateKey}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-right font-bold text-[#0F2347] tabular-nums">
+                              {entry.correctCount}/{entry.totalQuestions}{' '}
+                              <span className={`ml-1 text-xs ${palette.accentText}`}>
+                                ({entry.percentage}%)
+                              </span>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="mt-3 rounded-xl border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-600">
+                    {lang === 'hi'
+                      ? 'इस श्रेणी में अभी तक कोई क्विज़ प्रयास दर्ज नहीं है।'
+                      : 'No historical attempts recorded yet for this quiz arena.'}
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
+              <p className="text-sm font-semibold text-[#0F2347]">
+                {t(UI_COPY.progress.emptyTitle, lang)}
+              </p>
+              <p className="mt-1 text-xs text-slate-600">{t(UI_COPY.progress.emptyDesc, lang)}</p>
+              <a
+                href={buildPath('/quiz', lang)}
+                onClick={(e) => handleNav(e, buildPath('/quiz', lang))}
+                className="btn-3d-saffron mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold text-white"
+              >
+                <span>{t(UI_COPY.home.playQuiz, lang)}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          )}
         </section>
-      ) : null}
+      </MotionReveal>
 
       {/* Reset Local Progress */}
       <section className="mt-10 rounded-2xl border border-slate-200 bg-[#FAFAF8] p-5 sm:p-6">

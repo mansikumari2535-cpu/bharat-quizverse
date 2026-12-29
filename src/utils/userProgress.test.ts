@@ -221,3 +221,24 @@ test('recordCompletionWithHighlights detects first high score, improvements, and
   assert.equal(run3.newlyUnlockedBadgeIds.includes('first-step'), false);
 });
 
+test('retains up to 50 quiz history records and normalizes historical fields on reload', () => {
+  const storage = createMemoryStorage();
+  for (let i = 1; i <= 55; i += 1) {
+    recordAndSaveQuizCompletion(
+      {
+        mode: i % 2 === 0 ? 'india-gk' : 'indian-food',
+        correctCount: (i % 6) + 1,
+        totalQuestions: 6,
+        dateKey: `2026-12-${String((i % 28) + 1).padStart(2, '0')}`,
+      },
+      storage,
+    );
+  }
+
+  const loaded = loadUserProgress(storage);
+  assert.equal(loaded.totalQuizzesCompleted, 55);
+  assert.equal(loaded.recentHistory.length, 50);
+  assert.equal(typeof loaded.recentHistory[0].percentage, 'number');
+  assert.ok(['master', 'explorer', 'learner'].includes(loaded.recentHistory[0].band));
+});
+

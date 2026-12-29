@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import {
+  FestivalAmbientBackdrop,
+  FestivalLightsGarland,
+  FestivalWishBanner,
+} from './components/FestivalAtmosphere';
 import { Footer } from './components/Footer';
-import { GeminiChatbot } from './components/GeminiChatbot';
 import { Header } from './components/Header';
+import { MotionPageTransition } from './components/MotionPrimitives';
+import { WebSearchChatbot } from './components/WebSearchChatbot';
 import { KNOWLEDGE_ARTICLES } from './data/articles';
 import { QUIZ_MODES } from './data/quizzes';
 import { UI_COPY, t } from './data/translations';
@@ -20,7 +27,31 @@ import {
   PrivacyPolicyPage,
   TermsPage,
 } from './pages/TrustPages';
+import { resolveFestivalAtmosphere } from './utils/festivalAtmosphere';
+import { getLocalDateKey } from './utils/quizEngine';
 import { parseRoute } from './utils/routing';
+
+const FESTIVAL_LIGHTS_PREF_KEY = 'bharat_festival_lights_v1';
+
+interface StoredFestivalPrefs {
+  lightsEnabled: boolean;
+}
+
+function loadFestivalPrefs(): StoredFestivalPrefs {
+  if (typeof window === 'undefined') {
+    return { lightsEnabled: true };
+  }
+  try {
+    const raw = window.localStorage.getItem(FESTIVAL_LIGHTS_PREF_KEY);
+    if (!raw) return { lightsEnabled: true };
+    const parsed = JSON.parse(raw) as Partial<StoredFestivalPrefs>;
+    return {
+      lightsEnabled: typeof parsed.lightsEnabled === 'boolean' ? parsed.lightsEnabled : true,
+    };
+  } catch {
+    return { lightsEnabled: true };
+  }
+}
 
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => {
@@ -29,6 +60,22 @@ export default function App() {
     }
     return '/';
   });
+
+  const [initialPrefs] = useState<StoredFestivalPrefs>(() => loadFestivalPrefs());
+  const [lightsEnabled, setLightsEnabled] = useState<boolean>(initialPrefs.lightsEnabled);
+  const [bannerDismissed, setBannerDismissed] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        FESTIVAL_LIGHTS_PREF_KEY,
+        JSON.stringify({ lightsEnabled }),
+      );
+    } catch {
+      // Ignore storage quota restrictions
+    }
+  }, [lightsEnabled]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -48,6 +95,12 @@ export default function App() {
   }, []);
 
   const route = parseRoute(pathname);
+
+  const todayKey = getLocalDateKey();
+  const festivalAtmosphere = useMemo(
+    () => resolveFestivalAtmosphere(todayKey),
+    [todayKey],
+  );
 
   const assistantContext = useMemo(() => {
     if (route.page === 'quiz-play') {
@@ -141,17 +194,43 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#0F2347]">
-      <Header lang={route.lang} currentPath={pathname} onNavigate={navigate} />
-      <main id="main-content" className="flex-1">
-        {renderPage()}
-      </main>
-      <Footer lang={route.lang} currentPath={pathname} onNavigate={navigate} />
-      <GeminiChatbot
-        lang={route.lang}
-        pageTitle={assistantContext.pageTitle}
-        quizTitle={assistantContext.quizTitle}
-      />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="bg-canvas-utsav relative flex min-h-screen flex-col text-[#0F2347]">
+        <FestivalAmbientBackdrop atmosphere={festivalAtmosphere} lightsEnabled={lightsEnabled} />
+        <Header lang={route.lang} currentPath={pathname} onNavigate={navigate} />
+        <FestivalLightsGarland atmosphere={festivalAtmosphere} lightsEnabled={lightsEnabled} />
+        <main id="main-content" className="relative z-10 flex-1">
+          <FestivalWishBanner
+            lang={route.lang}
+            atmosphere={festivalAtmosphere}
+            lightsEnabled={lightsEnabled}
+            dismissed={bannerDismissed}
+            onToggleLights={() => setLightsEnabled((prev) => !prev)}
+            onDismiss={() => setBannerDismissed(true)}
+            onNavigate={navigate}
+          />
+          <MotionPageTransition pageKey={pathname}>{renderPage()}</MotionPageTransition>
+        </main>
+        <div className="relative z-10">
+          <Footer
+            lang={route.lang}
+            currentPath={pathname}
+            onNavigate={navigate}
+            festivalControl={{
+              lightsEnabled,
+              bannerDismissed,
+              onToggleLights: () => setLightsEnabled((prev) => !prev),
+              onShowBanner: () => setBannerDismissed(false),
+            }}
+          />
+        </div>
+        <WebSearchChatbot
+          lang={route.lang}
+          pageTitle={assistantContext.pageTitle}
+          quizTitle={assistantContext.quizTitle}
+          onNavigate={navigate}
+        />
+      </div>
+    </MotionConfig>
   );
 }

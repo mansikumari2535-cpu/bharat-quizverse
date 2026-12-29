@@ -312,11 +312,11 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
     categoryLabel: { en: 'Regional Foods', hi: 'क्षेत्रीय व्यंजन' },
     publishedDate: '2026-11-24',
     readMinutes: 8,
-    image: '/src/assets/images/food_hyderabadi_biryani_1795925512561.jpg',
+    image: '/src/assets/images/indian_spices_thali_1798475791563.jpg',
     motif: 'biryani',
     imageAlt: {
-      en: 'Traditional Hyderabadi Dum Biryani served in a copper handi with spices',
-      hi: 'पारंपरिक तांबे की हांडी में मसालों के साथ परोसी गई हैदराबादी दम बिरयानी',
+      en: 'Royal brass Indian thali surrounded by aromatic whole spices, curries, and saffron desserts',
+      hi: 'सुगंधित साबुत मसालों, व्यंजनों और मिठाइयों से सजी पारंपरिक पीतल की भारतीय थाली',
     },
     seoTitle: {
       en: 'Regional Cuisines of India: Famous Dishes by State | Bharat QuizVerse',
@@ -455,11 +455,11 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
     categoryLabel: { en: 'Constitution & Science', hi: 'संविधान एवं विज्ञान' },
     publishedDate: '2026-11-28',
     readMinutes: 9,
-    image: '/src/assets/images/hero_india_heritage_1795925508911.jpg',
+    image: '/src/assets/images/republic_day_parade_1798475790340.jpg',
     motif: 'gk-space',
     imageAlt: {
-      en: 'Classical Indian heritage arches symbolizing constitutional republic and modern progress',
-      hi: 'भारत के संवैधानिक गणराज्य और आधुनिक प्रगति का प्रतीक भारतीय विरासत स्थापत्य',
+      en: 'Grand Kartavya Path ceremonial avenue in New Delhi symbolizing India’s democratic Republic',
+      hi: 'भारतीय गणराज्य की भव्यता का प्रतीक नई दिल्ली का कर्तव्य पथ समारोह मार्ग',
     },
     seoTitle: {
       en: 'Indian Constitution, National Symbols & ISRO Space Milestones | Bharat QuizVerse',

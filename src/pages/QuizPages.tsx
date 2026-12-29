@@ -2,6 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ArrowRight, Check, Flame, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { HeritageVisual } from '../components/HeritageVisual';
+import {
+  MotionReveal,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+} from '../components/MotionPrimitives';
 import { QuizRunner } from '../components/QuizRunner';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
@@ -63,89 +68,93 @@ export function QuizHubPage({ lang, currentPath, onNavigate }: QuizHubPageProps)
         onNavigate={onNavigate}
       />
 
-      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-[#FFF7ED] via-white to-[#EEF2FF] p-6 sm:p-8">
-        <div className="max-w-3xl">
-          <h1
-            className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            {t(UI_COPY.home.interactiveTitle, lang)}
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-slate-600">
-            {t(UI_COPY.home.interactiveSubtitle, lang)}
-          </p>
-        </div>
+      <MotionReveal>
+        <div className="rounded-2xl border border-amber-300/80 bg-gradient-to-r from-[#FFEDD5] via-[#FCE7F3]/75 to-[#E0F2FE]/80 bg-festive-rangoli p-6 sm:p-8">
+          <div className="max-w-3xl">
+            <h1
+              className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t(UI_COPY.home.interactiveTitle, lang)}
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-slate-600">
+              {t(UI_COPY.home.interactiveSubtitle, lang)}
+            </p>
+          </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          {(['beginner', 'intermediate', 'advanced'] as const).map((lvl) => {
-            const accent = LEVEL_ACCENTS[lvl];
-            return (
-              <div key={lvl} className={`rounded-xl border p-4 ${accent.surface}`}>
-                <div className={`text-xs font-bold ${accent.text}`}>
-                  {t(UI_COPY.levels[lvl], lang)}
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {(['beginner', 'intermediate', 'advanced'] as const).map((lvl) => {
+              const accent = LEVEL_ACCENTS[lvl];
+              return (
+                <div key={lvl} className={`rounded-xl border p-4 ${accent.surface}`}>
+                  <div className={`text-xs font-bold ${accent.text}`}>
+                    {t(UI_COPY.levels[lvl], lang)}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    {t(UI_COPY.levels.descriptions[lvl], lang)}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  {t(UI_COPY.levels.descriptions[lvl], lang)}
-                </p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </MotionReveal>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <MotionStaggerGrid className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {QUIZ_MODES.map((mode) => {
           const path = buildPath(`/quiz/${mode.id}`, lang);
           const palette = MODE_PALETTES[mode.id];
           const stat = userProgress.modeStats[mode.id];
 
           return (
-            <Tilt3DCard key={mode.id} className="h-full rounded-2xl">
-              <article
-                className={`card-3d-elevated group flex h-full flex-col overflow-hidden rounded-2xl border ${palette.border} ${palette.softBg} transition-colors ${palette.hoverBorder}`}
-              >
-                <div className={`h-1.5 w-full bg-gradient-to-r ${palette.barGradient}`} />
-                <HeritageVisual
-                  image={mode.image}
-                  alt={mode.imageAlt ? t(mode.imageAlt, lang) : t(mode.title, lang)}
-                  motif={mode.motif}
-                  caption={t(mode.shortTitle, lang)}
-                  aspectClass="aspect-[4/3]"
-                />
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-                    <span className={palette.accentText}>{t(mode.shortTitle, lang)}</span>
-                    {stat ? (
-                      <span className="text-slate-600 tabular-nums">
-                        {t(UI_COPY.progress.bestScoreLabel, lang)}: {stat.bestScore}/{stat.bestTotal} ({stat.bestPercentage}%) · {stat.attempts} {t(UI_COPY.progress.attemptsLabel, lang)}
-                      </span>
-                    ) : null}
+            <MotionStaggerItem key={mode.id} className="h-full">
+              <Tilt3DCard className="h-full rounded-2xl">
+                <article
+                  className={`card-3d-elevated group flex h-full flex-col overflow-hidden rounded-2xl border ${palette.border} ${palette.softBg} transition-colors ${palette.hoverBorder}`}
+                >
+                  <div className={`h-1.5 w-full bg-gradient-to-r ${palette.barGradient}`} />
+                  <HeritageVisual
+                    image={mode.image}
+                    alt={mode.imageAlt ? t(mode.imageAlt, lang) : t(mode.title, lang)}
+                    motif={mode.motif}
+                    caption={t(mode.shortTitle, lang)}
+                    aspectClass="aspect-[4/3]"
+                  />
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                      <span className={palette.accentText}>{t(mode.shortTitle, lang)}</span>
+                      {stat ? (
+                        <span className="text-slate-600 tabular-nums">
+                          {t(UI_COPY.progress.bestScoreLabel, lang)}: {stat.bestScore}/{stat.bestTotal} ({stat.bestPercentage}%) · {stat.attempts} {t(UI_COPY.progress.attemptsLabel, lang)}
+                        </span>
+                      ) : null}
+                    </div>
+                    <h2 className="mt-1.5 text-lg font-bold text-[#0F2347]">
+                      {t(mode.title, lang)}
+                    </h2>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                      {t(mode.description, lang)}
+                    </p>
+                    <div className="mt-5">
+                      <a
+                        href={path}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(path);
+                        }}
+                        className={`${palette.buttonClass} inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold`}
+                      >
+                        <span>{t(UI_COPY.home.playQuiz, lang)}</span>
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
-                  <h2 className="mt-1.5 text-lg font-bold text-[#0F2347]">
-                    {t(mode.title, lang)}
-                  </h2>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-                    {t(mode.description, lang)}
-                  </p>
-                  <div className="mt-5">
-                    <a
-                      href={path}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(path);
-                      }}
-                      className={`${palette.buttonClass} inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold`}
-                    >
-                      <span>{t(UI_COPY.home.playQuiz, lang)}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-              </article>
-            </Tilt3DCard>
+                </article>
+              </Tilt3DCard>
+            </MotionStaggerItem>
           );
         })}
-      </div>
+      </MotionStaggerGrid>
     </div>
   );
 }

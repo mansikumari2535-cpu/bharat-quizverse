@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Flame, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { UI_COPY, t } from '../data/translations';
 import type { Lang, UserProgressState } from '../types/bharat';
 import { getLocalDateKey } from '../utils/quizEngine';
@@ -54,12 +55,9 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
   const hiPath = switchLanguagePath(currentPath, 'hi');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      {/* Festive Indian Heritage Gradient Accent Bar */}
-      <div
-        aria-hidden="true"
-        className="h-[3px] w-full bg-gradient-to-r from-[#F97316] via-[#EC4899] to-[#0D9488]"
-      />
+    <header className="sticky top-0 z-40 border-b border-amber-200/80 bg-gradient-to-r from-[#FFF7ED]/95 via-white/95 to-[#ECFEFF]/95 backdrop-blur-sm">
+      {/* Vibrant 5-Hue Indian Heritage Ribbon */}
+      <div aria-hidden="true" className="bg-heritage-rainbow h-[4px] w-full" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         {/* Zone 1: Single-line brand mark */}
         <a
@@ -103,7 +101,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                     title={t(UI_COPY.progress.currentStreak, lang)}
                     className="inline-flex items-center gap-0.5 text-xs font-bold text-[#D96B12] tabular-nums"
                   >
-                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Flame className="animate-flame-pulse h-3.5 w-3.5" aria-hidden="true" />
                     <span>{streakInfo.activeStreak}</span>
                   </span>
                 ) : null}
@@ -117,7 +115,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
           <div
             role="group"
             aria-label={lang === 'hi' ? 'भाषा चुनें' : 'Select language'}
-            className="inline-flex items-center rounded-lg border border-slate-200 bg-[#FAFAF8] p-0.5"
+            className="inline-flex items-center rounded-lg border border-amber-200 bg-white/90 p-0.5 shadow-xs"
           >
             <a
               href={enPath}
@@ -126,7 +124,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
               aria-current={lang === 'en' ? 'true' : undefined}
               className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
                 lang === 'en'
-                  ? 'bg-[#0F2347] text-white'
+                  ? 'bg-gradient-to-r from-[#1D4ED8] to-[#0D9488] text-white shadow-xs'
                   : 'text-slate-700 hover:text-[#0F2347]'
               }`}
             >
@@ -139,7 +137,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
               aria-current={lang === 'hi' ? 'true' : undefined}
               className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
                 lang === 'hi'
-                  ? 'bg-[#D96B12] text-white'
+                  ? 'bg-gradient-to-r from-[#F97316] to-[#DB2777] text-white shadow-xs'
                   : 'text-slate-700 hover:text-[#0F2347]'
               }`}
             >
@@ -168,32 +166,38 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
       </div>
 
       {/* Mobile navigation drawer */}
-      {mobileOpen ? (
-        <nav
-          aria-label={lang === 'hi' ? 'मोबाइल नेविगेशन' : 'Mobile navigation'}
-          className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
-        >
-          <ul className="flex flex-col gap-1">
-            {mobileNavItems.map((item) => (
-              <li key={item.path}>
-                <a
-                  href={item.path}
-                  onClick={(e) => handleLinkClick(e, item.path)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#0F2347] hover:bg-slate-50"
-                >
-                  <span>{item.label}</span>
-                  {item.path === progressPath && streakInfo.activeStreak > 0 ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D96B12] tabular-nums">
-                      <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{streakInfo.activeStreak}</span>
-                    </span>
-                  ) : null}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
+      <AnimatePresence>
+        {mobileOpen ? (
+          <motion.nav
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            aria-label={lang === 'hi' ? 'मोबाइल नेविगेशन' : 'Mobile navigation'}
+            className="overflow-hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden"
+          >
+            <ul className="flex flex-col gap-1">
+              {mobileNavItems.map((item) => (
+                <li key={item.path}>
+                  <a
+                    href={item.path}
+                    onClick={(e) => handleLinkClick(e, item.path)}
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#0F2347] hover:bg-slate-50"
+                  >
+                    <span>{item.label}</span>
+                    {item.path === progressPath && streakInfo.activeStreak > 0 ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D96B12] tabular-nums">
+                        <Flame className="animate-flame-pulse h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{streakInfo.activeStreak}</span>
+                      </span>
+                    ) : null}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

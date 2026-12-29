@@ -125,7 +125,7 @@ export function CultureStudyPage({ lang, currentPath, onNavigate }: CultureStudy
       />
 
       {/* Vibrant Culture Study Header */}
-      <section className="card-3d-elevated overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-r from-[#0F2347] via-[#4C1D95] to-[#B45309] p-6 text-white sm:p-8">
+      <section className="card-3d-elevated overflow-hidden rounded-2xl border border-fuchsia-300/60 bg-gradient-to-r from-[#1E1B4B] via-[#7E22CE] via-[#BE185D] to-[#EA580C] p-6 text-white sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-wide text-amber-300">
@@ -245,8 +245,10 @@ export function CultureStudyPage({ lang, currentPath, onNavigate }: CultureStudy
 
           return (
             <Tilt3DCard key={mod.id} className="h-full rounded-2xl">
-              <article className="card-3d-elevated flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <div className={`h-1.5 w-full bg-gradient-to-r ${levelAccent.bar}`} />
+              <article
+                className={`card-3d-elevated flex h-full flex-col overflow-hidden rounded-2xl border ${levelAccent.surface}`}
+              >
+                <div className={`h-2 w-full bg-gradient-to-r ${levelAccent.bar}`} />
                 <HeritageVisual
                   image={mod.image}
                   alt={t(mod.imageAlt, lang)}

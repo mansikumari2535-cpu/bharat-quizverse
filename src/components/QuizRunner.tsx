@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   Award,
@@ -9,6 +10,7 @@ import {
   RotateCcw,
   RotateCw,
   Share2,
+  Sparkles,
   Trophy,
   XCircle,
 } from 'lucide-react';
@@ -29,7 +31,7 @@ import {
 } from '../utils/quizEngine';
 import { buildPath } from '../utils/routing';
 import { LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
-import { evaluateUserBadges } from '../utils/achievementBadges';
+import { BADGE_TIER_COLORS, evaluateUserBadges } from '../utils/achievementBadges';
 import {
   getDisplayStreak,
   loadUserProgress,
@@ -37,6 +39,7 @@ import {
 } from '../utils/userProgress';
 import { triggerFestiveCelebration } from '../utils/festiveConfetti';
 import { HeritageVisual } from './HeritageVisual';
+import { AnimatedNumber } from './MotionPrimitives';
 import { ScoreCardGenerator } from './ScoreCardGenerator';
 
 interface QuizRunnerProps {
@@ -70,6 +73,7 @@ export function QuizRunner({
 }: QuizRunnerProps) {
   const modeMeta = useMemo(() => QUIZ_MODES.find((m) => m.id === mode)!, [mode]);
   const palette = MODE_PALETTES[mode];
+  const prefersReduced = useReducedMotion();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
@@ -221,6 +225,22 @@ export function QuizRunner({
       badgeEval.badges.find((b) => b.isUnlocked) ??
       null;
 
+    const modeToBadgeId: Record<QuizMode, string> = {
+      'india-gk': 'history-buff',
+      'indian-food': 'foodie-expert',
+      'guess-monument': 'monument-explorer',
+      'guess-state': 'state-navigator',
+      'indian-culture': 'culture-connoisseur',
+      daily: 'daily-devotee',
+    };
+    const newlyUnlockedBadges = badgeEval.badges.filter((b) =>
+      runHighlights?.newlyUnlockedBadgeIds.includes(b.id),
+    );
+    const arenaBadge =
+      badgeEval.badges.find((b) => b.id === modeToBadgeId[mode]) ??
+      badgeEval.badges.find((b) => !b.isUnlocked) ??
+      null;
+
     const relatedArticles = Array.from(
       new Set(questions.map((q) => q.relatedArticleSlug).filter(Boolean) as string[]),
     )
@@ -234,16 +254,19 @@ export function QuizRunner({
         : t(UI_COPY.progress.dayUnit, lang);
 
     return (
-      <section
+      <motion.section
         aria-label={t(UI_COPY.quiz.resultsTitle, lang)}
-        className={`card-3d-elevated festive-card-glow overflow-hidden rounded-2xl border-2 border-amber-300/80 bg-white`}
+        initial={prefersReduced ? false : { opacity: 0, scale: 0.97, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        className="card-3d-elevated festive-card-glow overflow-hidden rounded-2xl border-2 border-amber-300/80 bg-white"
       >
         {/* Festive Results Banner */}
         <div className={`bg-gradient-to-r ${palette.gradientBg} px-6 py-6 text-white sm:px-10`}>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-xs font-semibold tracking-wide text-amber-200">
-                🪔 {t(modeMeta.title, lang)}
+                ✨ {t(modeMeta.title, lang)}
               </p>
               <h2
                 className="mt-1 text-2xl font-bold sm:text-3xl"
@@ -278,13 +301,19 @@ export function QuizRunner({
         </div>
 
         <div className="p-6 sm:p-10">
-          {/* Personal High Score & Newly Earned Badges Banner */}
-          {runHighlights &&
-          (runHighlights.isNewHighScore || runHighlights.newlyUnlockedBadgeIds.length > 0) ? (
-            <div className="mb-6 rounded-2xl border border-amber-300 bg-gradient-to-r from-[#FFF7ED] via-amber-50/80 to-emerald-50/60 p-4 sm:p-5">
+          {/* Personal High Score, Newly Earned Badges & Arena Badge Progress */}
+          {(runHighlights &&
+            (runHighlights.isNewHighScore || newlyUnlockedBadges.length > 0)) ||
+          arenaBadge ? (
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.08 }}
+              className="mb-6 rounded-2xl border border-amber-300 bg-gradient-to-r from-[#FFF7ED] via-amber-50/80 to-emerald-50/60 p-4 sm:p-5"
+            >
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div className="space-y-1.5">
-                  {runHighlights.isNewHighScore ? (
+                <div className="space-y-2.5 flex-1">
+                  {runHighlights?.isNewHighScore ? (
                     <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#9A3412]">
                       <Trophy className="h-4 w-4 text-[#D96B12]" aria-hidden="true" />
                       <span>
@@ -299,16 +328,66 @@ export function QuizRunner({
                     </div>
                   ) : null}
 
-                  {runHighlights.newlyUnlockedBadgeIds.length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-900">
-                      <Award className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                      <span>
-                        {lang === 'hi' ? 'नया अर्जित पदक:' : 'Badge Earned:'}{' '}
-                        {badgeEval.badges
-                          .filter((b) => runHighlights.newlyUnlockedBadgeIds.includes(b.id))
-                          .map((b) => t(b.title, lang))
-                          .join(' · ')}
-                      </span>
+                  {newlyUnlockedBadges.length > 0 ? (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900">
+                        <Sparkles className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                        <span>
+                          {lang === 'hi' ? 'नया उपलब्धि पदक अनलॉक हुआ!' : 'Achievement Badge Unlocked!'}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {newlyUnlockedBadges.map((badge, idx) => {
+                          const tierStyle = BADGE_TIER_COLORS[badge.tier];
+                          return (
+                            <motion.div
+                              key={badge.id}
+                              initial={prefersReduced ? false : { opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ type: 'spring', stiffness: 320, damping: 20, delay: idx * 0.08 }}
+                              className={`card-shine-effect inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold shadow-xs ${tierStyle.border} bg-gradient-to-r ${tierStyle.bg} ${tierStyle.text}`}
+                            >
+                              <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>{t(badge.title, lang)}</span>
+                              <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${tierStyle.badgeBg}`}>
+                                {t(tierStyle.label, lang)}
+                              </span>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : arenaBadge ? (
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#0F2347]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Award className="h-4 w-4 text-[#D96B12]" aria-hidden="true" />
+                          <span>
+                            {arenaBadge.isUnlocked
+                              ? lang === 'hi'
+                                ? `अर्जित श्रेणी पदक: ${t(arenaBadge.title, lang)}`
+                                : `Arena Badge Active: ${t(arenaBadge.title, lang)}`
+                              : lang === 'hi'
+                                ? `अगला लक्ष्य पदक: ${t(arenaBadge.title, lang)} (${t(arenaBadge.requirementText, lang)})`
+                                : `Next Badge Goal: ${t(arenaBadge.title, lang)} (${t(arenaBadge.requirementText, lang)})`}
+                          </span>
+                        </span>
+                        <span className="font-bold text-[#D96B12] tabular-nums">
+                          {arenaBadge.progress}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-amber-200/70">
+                        <motion.div
+                          initial={prefersReduced ? false : { width: 0 }}
+                          animate={{ width: `${arenaBadge.progress}%` }}
+                          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                          className={`h-full rounded-full ${
+                            arenaBadge.isUnlocked
+                              ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                              : 'bg-gradient-to-r from-[#D96B12] to-[#EC4899]'
+                          }`}
+                        />
+                      </div>
                     </div>
                   ) : null}
                 </div>
@@ -322,12 +401,14 @@ export function QuizRunner({
                   className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#0F2347] hover:text-[#D96B12] hover:underline"
                 >
                   <span>
-                    {lang === 'hi' ? 'सभी पदक एवं रिकॉर्ड देखें' : 'View All Badges & High Scores'}
+                    {lang === 'hi'
+                      ? 'सभी पदक एवं ऐतिहासिक आँकड़े देखें'
+                      : 'View All Badges & Historical Stats'}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
-            </div>
+            </motion.div>
           ) : null}
 
           {/* Interactive 3D Flip Trophy Medallion + Score Metrics */}
@@ -414,13 +495,13 @@ export function QuizRunner({
                 <div className="p-4 sm:p-5">
                   <div className="text-xs text-slate-500">{t(UI_COPY.quiz.scoreLabel, lang)}</div>
                   <div className="mt-1 text-2xl font-bold text-[#0F2347] tabular-nums">
-                    {summary.correctCount} / {summary.totalQuestions}
+                    <AnimatedNumber value={summary.correctCount} /> / {summary.totalQuestions}
                   </div>
                 </div>
                 <div className="p-4 sm:p-5">
                   <div className="text-xs text-slate-500">{t(UI_COPY.quiz.accuracyLabel, lang)}</div>
                   <div className={`mt-1 text-2xl font-bold tabular-nums ${palette.accentText}`}>
-                    {summary.percentage}%
+                    <AnimatedNumber value={summary.percentage} suffix="%" />
                   </div>
                 </div>
                 <div className="col-span-2 p-4 sm:col-span-1 sm:p-5">
@@ -428,9 +509,9 @@ export function QuizRunner({
                     {t(UI_COPY.progress.currentStreak, lang)}
                   </div>
                   <div className="mt-1 flex items-center gap-1.5 text-xl font-bold text-[#D96B12] tabular-nums">
-                    <Flame className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <Flame className="h-5 w-5 shrink-0 animate-flame-pulse" aria-hidden="true" />
                     <span>
-                      {streakInfo.activeStreak} {streakUnit}
+                      <AnimatedNumber value={streakInfo.activeStreak} /> {streakUnit}
                     </span>
                   </div>
                 </div>
@@ -549,7 +630,7 @@ export function QuizRunner({
             </div>
           ) : null}
         </div>
-      </section>
+      </motion.section>
     );
   }
 
@@ -597,155 +678,182 @@ export function QuizRunner({
       </div>
 
       {/* Question Stage */}
-      <div className="p-5 sm:p-8">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
-            <HeritageVisual
-              image={currentQuestion.image}
-              alt={currentQuestion.imageAlt || currentQuestion.prompt}
-              motif={currentQuestion.motif}
-              caption={currentQuestion.metaLabel}
-              className={`rounded-xl border ${palette.border} shadow-md`}
-            />
-          </div>
-
-          <div className="lg:col-span-7">
-            {currentQuestion.clue ? (
-              <div className="mb-4 rounded-xl border border-amber-200 bg-gradient-to-r from-[#FFF7ED] to-[#FEF3C7]/60 p-4 text-sm leading-relaxed text-[#7C2D12]">
-                <span className="font-bold text-[#B85408]">
-                  {t(UI_COPY.quiz.clueLabel, lang)}:{' '}
-                </span>
-                {currentQuestion.clue}
-              </div>
-            ) : null}
-
-            <h2
-              className="text-xl font-bold leading-snug text-[#0F2347] sm:text-2xl"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {currentQuestion.prompt}
-            </h2>
-
-            {/* Four Colorful Tactile 3D Options */}
-            <div className="mt-5 grid gap-3">
-              {options.map((optionText, idx) => {
-                const isSelected = selectedOption === idx;
-                const isOptionCorrect = idx === currentQuestion.correctIndex;
-
-                let buttonStyle =
-                  'border-slate-200 bg-white text-[#0F2347] shadow-[0_3px_0_0_#E2E8F0] hover:-translate-y-0.5 hover:border-[#1E3A8A] hover:bg-indigo-50/40 hover:shadow-[0_4px_0_0_#CBD5E1] active:translate-y-0.5';
-                let letterBadgeStyle = OPTION_BADGE_COLORS[idx % OPTION_BADGE_COLORS.length];
-
-                if (hasAnswered) {
-                  if (isOptionCorrect) {
-                    buttonStyle =
-                      'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-[0_3px_0_0_#059669]';
-                    letterBadgeStyle = 'bg-emerald-600 text-white border-emerald-600';
-                  } else if (isSelected && !isOptionCorrect) {
-                    buttonStyle =
-                      'border-red-600 bg-red-50 text-red-950 shadow-[0_3px_0_0_#DC2626]';
-                    letterBadgeStyle = 'bg-red-600 text-white border-red-600';
-                  } else {
-                    buttonStyle = 'border-slate-200 bg-slate-50/70 text-slate-500 shadow-none';
-                    letterBadgeStyle = 'bg-slate-100 text-slate-500 border-slate-200';
-                  }
-                }
-
-                return (
-                  <button
-                    key={`${currentQuestion.id}-opt-${idx}`}
-                    type="button"
-                    disabled={hasAnswered}
-                    onClick={() => handleSelectOption(idx)}
-                    className={`flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B12] ${buttonStyle}`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span
-                        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${letterBadgeStyle}`}
-                      >
-                        {letters[idx]}
-                      </span>
-                      <span>{optionText}</span>
-                    </span>
-                    {hasAnswered && isOptionCorrect ? (
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
-                    ) : null}
-                    {hasAnswered && isSelected && !isOptionCorrect ? (
-                      <XCircle className="h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
-                    ) : null}
-                  </button>
-                );
-              })}
+      <div className="p-5 sm:p-8 overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQuestion.id}
+            initial={prefersReduced ? false : { opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, x: -24 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="grid gap-6 lg:grid-cols-12 lg:items-start"
+          >
+            <div className="lg:col-span-5">
+              <HeritageVisual
+                image={currentQuestion.image}
+                alt={currentQuestion.imageAlt || currentQuestion.prompt}
+                motif={currentQuestion.motif}
+                caption={currentQuestion.metaLabel}
+                className={`rounded-xl border ${palette.border} shadow-md`}
+              />
             </div>
 
-            {/* Instant Feedback & Explanation */}
-            {hasAnswered ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className={`mt-5 rounded-xl border p-4 sm:p-5 ${
-                  isCorrect
-                    ? 'border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50/60 text-emerald-950'
-                    : 'border-red-300 bg-gradient-to-br from-red-50 to-orange-50/50 text-red-950'
-                }`}
+            <div className="lg:col-span-7">
+              {currentQuestion.clue ? (
+                <div className="mb-4 rounded-xl border border-amber-200 bg-gradient-to-r from-[#FFF7ED] to-[#FEF3C7]/60 p-4 text-sm leading-relaxed text-[#7C2D12]">
+                  <span className="font-bold text-[#B85408]">
+                    {t(UI_COPY.quiz.clueLabel, lang)}:{' '}
+                  </span>
+                  {currentQuestion.clue}
+                </div>
+              ) : null}
+
+              <h2
+                className="text-xl font-bold leading-snug text-[#0F2347] sm:text-2xl"
+                style={{ fontFamily: 'var(--font-display)' }}
               >
-                <div className="flex items-center gap-2 text-sm font-bold">
-                  {isCorrect ? (
-                    <>
-                      <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                      <span>{t(UI_COPY.quiz.correctLabel, lang)}</span>
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="h-4 w-4 text-red-700" aria-hidden="true" />
-                      <span>{t(UI_COPY.quiz.incorrectLabel, lang)}</span>
-                    </>
-                  )}
-                </div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-800">
-                  {currentQuestion.explanation}
-                </p>
-                {currentQuestion.factHighlight ? (
-                  <p className="mt-2 text-xs font-semibold text-[#0F2347]">
-                    {currentQuestion.factHighlight}
-                  </p>
-                ) : null}
+                {currentQuestion.prompt}
+              </h2>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  {currentQuestion.relatedArticleSlug ? (
-                    <a
-                      href={buildPath(`/knowledge/${currentQuestion.relatedArticleSlug}`, lang)}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(
-                          buildPath(`/knowledge/${currentQuestion.relatedArticleSlug}`, lang),
-                        );
-                      }}
-                      className="text-xs font-semibold text-[#0F2347] underline hover:text-[#D96B12]"
+              {/* Four Colorful Tactile 3D Options */}
+              <div className="mt-5 grid gap-3">
+                {options.map((optionText, idx) => {
+                  const isSelected = selectedOption === idx;
+                  const isOptionCorrect = idx === currentQuestion.correctIndex;
+
+                  let buttonStyle =
+                    'border-slate-200 bg-white text-[#0F2347] shadow-[0_3px_0_0_#E2E8F0] hover:border-[#1E3A8A] hover:bg-indigo-50/40 hover:shadow-[0_4px_0_0_#CBD5E1] active:translate-y-0.5';
+                  let letterBadgeStyle = OPTION_BADGE_COLORS[idx % OPTION_BADGE_COLORS.length];
+
+                  if (hasAnswered) {
+                    if (isOptionCorrect) {
+                      buttonStyle =
+                        'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-[0_3px_0_0_#059669]';
+                      letterBadgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                    } else if (isSelected && !isOptionCorrect) {
+                      buttonStyle =
+                        'border-red-600 bg-red-50 text-red-950 shadow-[0_3px_0_0_#DC2626]';
+                      letterBadgeStyle = 'bg-red-600 text-white border-red-600';
+                    } else {
+                      buttonStyle = 'border-slate-200 bg-slate-50/70 text-slate-500 shadow-none';
+                      letterBadgeStyle = 'bg-slate-100 text-slate-500 border-slate-200';
+                    }
+                  }
+
+                  return (
+                    <motion.button
+                      key={`${currentQuestion.id}-opt-${idx}`}
+                      type="button"
+                      disabled={hasAnswered}
+                      onClick={() => handleSelectOption(idx)}
+                      whileHover={hasAnswered || prefersReduced ? undefined : { x: 4, y: -1 }}
+                      whileTap={hasAnswered || prefersReduced ? undefined : { scale: 0.985 }}
+                      animate={
+                        hasAnswered && isSelected && !isOptionCorrect && !prefersReduced
+                          ? { x: [0, -6, 6, -4, 0] }
+                          : hasAnswered && isSelected && isOptionCorrect && !prefersReduced
+                            ? { scale: [1, 1.025, 1] }
+                            : undefined
+                      }
+                      transition={{ duration: 0.3 }}
+                      className={`flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B12] ${buttonStyle}`}
                     >
-                      {t(UI_COPY.quiz.relatedGuide, lang)}
-                    </a>
-                  ) : (
-                    <span />
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    className={`${palette.buttonClass} inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold`}
-                  >
-                    <span>
-                      {currentIndex + 1 < questions.length
-                        ? t(UI_COPY.quiz.nextQuestion, lang)
-                        : t(UI_COPY.quiz.seeResults, lang)}
-                    </span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+                      <span className="flex items-center gap-3">
+                        <span
+                          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${letterBadgeStyle}`}
+                        >
+                          {letters[idx]}
+                        </span>
+                        <span>{optionText}</span>
+                      </span>
+                      {hasAnswered && isOptionCorrect ? (
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+                      ) : null}
+                      {hasAnswered && isSelected && !isOptionCorrect ? (
+                        <XCircle className="h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
+                      ) : null}
+                    </motion.button>
+                  );
+                })}
               </div>
-            ) : null}
-          </div>
-        </div>
+
+              {/* Instant Feedback & Explanation */}
+              <AnimatePresence>
+                {hasAnswered ? (
+                  <motion.div
+                    key={`${currentQuestion.id}-feedback`}
+                    role="status"
+                    aria-live="polite"
+                    initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className={`mt-5 rounded-xl border p-4 sm:p-5 ${
+                      isCorrect
+                        ? 'border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50/60 text-emerald-950'
+                        : 'border-red-300 bg-gradient-to-br from-red-50 to-orange-50/50 text-red-950'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 text-sm font-bold">
+                      {isCorrect ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                          <span>{t(UI_COPY.quiz.correctLabel, lang)}</span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-4 w-4 text-red-700" aria-hidden="true" />
+                          <span>{t(UI_COPY.quiz.incorrectLabel, lang)}</span>
+                        </>
+                      )}
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-800">
+                      {currentQuestion.explanation}
+                    </p>
+                    {currentQuestion.factHighlight ? (
+                      <p className="mt-2 text-xs font-semibold text-[#0F2347]">
+                        {currentQuestion.factHighlight}
+                      </p>
+                    ) : null}
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                      {currentQuestion.relatedArticleSlug ? (
+                        <a
+                          href={buildPath(`/knowledge/${currentQuestion.relatedArticleSlug}`, lang)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(
+                              buildPath(`/knowledge/${currentQuestion.relatedArticleSlug}`, lang),
+                            );
+                          }}
+                          className="text-xs font-semibold text-[#0F2347] underline hover:text-[#D96B12]"
+                        >
+                          {t(UI_COPY.quiz.relatedGuide, lang)}
+                        </a>
+                      ) : (
+                        <span />
+                      )}
+
+                      <motion.button
+                        type="button"
+                        onClick={handleNext}
+                        whileHover={prefersReduced ? undefined : { scale: 1.02 }}
+                        whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+                        className={`${palette.buttonClass} inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold`}
+                      >
+                        <span>
+                          {currentIndex + 1 < questions.length
+                            ? t(UI_COPY.quiz.nextQuestion, lang)
+                            : t(UI_COPY.quiz.seeResults, lang)}
+                        </span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </motion.button>
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -3,6 +3,8 @@ import type {
   BadgeCategory,
   BadgeTier,
   LocalizedText,
+  QuizAttemptRecord,
+  QuizMode,
   UserProgressState,
 } from '../types/bharat';
 
@@ -125,7 +127,7 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
   },
   {
     id: 'foodie-expert',
-    title: { en: 'Foodie Expert', hi: 'व्यंजन विशेषज्ञ' },
+    title: { en: 'Foodie Explorer', hi: 'व्यंजन अन्वेषक' },
     description: {
       en: 'Uncovered the diverse flavors and regional culinary heritage of India.',
       hi: 'भारत की समृद्ध पाक परंपराओं और क्षेत्रीय व्यंजनों की गहरी समझ।',
@@ -434,6 +436,82 @@ export function computeProfileStats(state: UserProgressState): {
     totalAnswered,
     totalCorrect,
     averageScoreOutOfSix,
+  };
+}
+
+export interface HistoricalStatsSummary {
+  bestAttempt: QuizAttemptRecord | null;
+  mostPlayedMode: { mode: QuizMode; attempts: number } | null;
+  activeDaysCount: number;
+  bandCounts: {
+    master: number;
+    explorer: number;
+    learner: number;
+  };
+  recentTrendDelta: number | null;
+  chronologicalTrend: QuizAttemptRecord[];
+}
+
+/**
+ * Computes rich historical quiz performance stats, band counts, active calendar days,
+ * and chronological score trend from local storage progress.
+ */
+export function computeHistoricalStats(state: UserProgressState): HistoricalStatsSummary {
+  const history = state.recentHistory ?? [];
+  let bestAttempt: QuizAttemptRecord | null = null;
+  const bandCounts = { master: 0, explorer: 0, learner: 0 };
+
+  for (const record of history) {
+    if (record.band === 'master') bandCounts.master += 1;
+    else if (record.band === 'explorer') bandCounts.explorer += 1;
+    else bandCounts.learner += 1;
+
+    if (
+      !bestAttempt ||
+      record.percentage > bestAttempt.percentage ||
+      (record.percentage === bestAttempt.percentage &&
+        record.correctCount > bestAttempt.correctCount)
+    ) {
+      bestAttempt = record;
+    }
+  }
+
+  let mostPlayedMode: { mode: QuizMode; attempts: number } | null = null;
+  for (const [mode, stat] of Object.entries(state.modeStats ?? {})) {
+    if (stat && stat.attempts > 0) {
+      if (!mostPlayedMode || stat.attempts > mostPlayedMode.attempts) {
+        mostPlayedMode = { mode: mode as QuizMode, attempts: stat.attempts };
+      }
+    }
+  }
+
+  const activeDaySet = new Set<string>(state.dailyStreak?.completedDates ?? []);
+  for (const record of history) {
+    if (record.dateKey) {
+      activeDaySet.add(record.dateKey);
+    }
+  }
+
+  let recentTrendDelta: number | null = null;
+  if (history.length >= 4) {
+    const recentSlice = history.slice(0, 3);
+    const priorSlice = history.slice(3, 6);
+    const recentAvg =
+      recentSlice.reduce((sum, item) => sum + item.percentage, 0) / recentSlice.length;
+    const priorAvg =
+      priorSlice.reduce((sum, item) => sum + item.percentage, 0) / priorSlice.length;
+    recentTrendDelta = Math.round(recentAvg - priorAvg);
+  }
+
+  const chronologicalTrend = [...history.slice(0, 12)].reverse();
+
+  return {
+    bestAttempt,
+    mostPlayedMode,
+    activeDaysCount: activeDaySet.size,
+    bandCounts,
+    recentTrendDelta,
+    chronologicalTrend,
   };
 }
 

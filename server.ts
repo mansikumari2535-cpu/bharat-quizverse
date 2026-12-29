@@ -3,18 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { GoogleGenAI } from '@google/genai';
 import { generateOgImageSvg } from './src/utils/ogImage.ts';
+import {
+  generateIndependentWebChatReply,
+  type ChatTurn,
+} from './src/utils/webSearchChatbot.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
-
-interface ChatTurn {
-  role: 'user' | 'model';
-  text: string;
-}
 
 interface ChatRequestBody {
   messages?: unknown;
@@ -27,122 +25,21 @@ interface ChatRequestBody {
   };
 }
 
-function getConfiguredApiKey(): string | null {
-  const key =
-    process.env.GEMINI_API_KEY?.trim() ||
-    process.env.GOOGLE_API_KEY?.trim() ||
-    process.env.API_KEY?.trim();
-  return key || null;
-}
-
-function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = getConfiguredApiKey();
-  if (!apiKey) {
-    return null;
-  }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-}
-
-function extractErrorStatus(err: unknown): number {
-  const status = (err as { status?: unknown; code?: unknown })?.status;
-  if (typeof status === 'number' && status >= 400 && status < 600) {
-    return status;
-  }
-  const msg = err instanceof Error ? err.message : '';
-  if (/PERMISSION_DENIED|403/.test(msg)) return 403;
-  if (/API_KEY_INVALID|INVALID_ARGUMENT|400/.test(msg)) return 400;
-  if (/RESOURCE_EXHAUSTED|429/.test(msg)) return 429;
-  if (/NOT_FOUND|404/.test(msg)) return 404;
-  return 500;
-}
-
-function mapGeminiErrorMessage(err: unknown, lang: 'en' | 'hi'): string {
-  const status = extractErrorStatus(err);
-  const raw = err instanceof Error ? err.message : '';
-
-  if (status === 400 || status === 403 || /API_KEY_INVALID|PERMISSION_DENIED/i.test(raw)) {
-    return lang === 'hi'
-      ? 'Gemini चैटबॉट सेवा अभी अनुपलब्ध है। कृपया थोड़ी देर बाद पुनः प्रयास करें।'
-      : 'Gemini Chatbot service is currently unavailable. Please try again later.';
-  }
-  if (status === 429 || /RESOURCE_EXHAUSTED/i.test(raw)) {
-    return lang === 'hi'
-      ? 'अभी बहुत अधिक अनुरोध प्राप्त हो रहे हैं। कृपया थोड़ी देर बाद पुनः प्रयास करें।'
-      : 'Gemini Chatbot is receiving too many requests right now. Please try again shortly.';
-  }
-  if (status === 404) {
-    return lang === 'hi'
-      ? 'Gemini मॉडल अभी उपलब्ध नहीं है। कृपया पुनः प्रयास करें।'
-      : 'The requested Gemini model was not found. Please try again.';
-  }
-  return (
-    raw ||
-    (lang === 'hi'
-      ? 'Gemini चैटबॉट से उत्तर प्राप्त करने में त्रुटि हुई।'
-      : 'Unexpected error communicating with Gemini Chatbot.')
-  );
-}
-
-async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
-  let attempt = 0;
-  while (true) {
-    try {
-      return await fn();
-    } catch (err) {
-      const status = extractErrorStatus(err);
-      const isTransient = status === 429 || status >= 500;
-      if (!isTransient || attempt >= maxRetries) {
-        throw err;
-      }
-      attempt += 1;
-      await new Promise((resolve) => setTimeout(resolve, 350 * 2 ** (attempt - 1)));
+function splitForStreaming(text: string): string[] {
+  const chunks: string[] = [];
+  const words = text.split(/(\s+)/);
+  let current = '';
+  for (const token of words) {
+    current += token;
+    if (current.length >= 24) {
+      chunks.push(current);
+      current = '';
     }
   }
-}
-
-function buildConversationInput(messages: ChatTurn[]): string {
-  if (messages.length === 1) {
-    return messages[0].text;
+  if (current) {
+    chunks.push(current);
   }
-  return messages
-    .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`)
-    .join('\n\n');
-}
-
-function buildSystemInstruction(
-  lang: 'en' | 'hi',
-  context?: { pageTitle?: string; quizTitle?: string; topic?: string },
-): string {
-  const contextLine = context?.quizTitle
-    ? `Current user screen: Quiz "${context.quizTitle}".`
-    : context?.pageTitle
-      ? `Current user screen: "${context.pageTitle}".`
-      : 'Current user screen: Bharat QuizVerse.';
-
-  if (lang === 'hi') {
-    return [
-      'आप "Gemini चैटबॉट" हैं — Bharat QuizVerse का आधिकारिक द्विभाषी AI चैटबॉट।',
-      'आप भारतीय राज्यों व राजधानियों, UNESCO स्मारकों, भूगोल, इतिहास, संस्कृति, 31 भारतीय त्योहारों व उत्सवों (जो मुख्य तिथि से 5 दिन पहले सक्रिय होते हैं) और क्षेत्रीय व्यंजनों को समझने में सहायता करते हैं।',
-      'यदि उपयोगकर्ता किसी सक्रिय क्विज़ के बीच में है, तो पहले रोचक संकेत (hint) और संदर्भ समझाएं; जब तक उपयोगकर्ता सीधे उत्तर न पूछे, तब तक उत्तर तुरंत उजागर न करें।',
-      'उत्तर स्पष्ट, सटीक, हिंदी में (या उपयोगकर्ता द्वारा चुनी भाषा में) और संक्षिप्त (3-5 वाक्यों या छोटे बिंदुओं में) रखें।',
-      contextLine,
-    ].join(' ');
-  }
-
-  return [
-    'You are the "Gemini Chatbot", the official bilingual assistant for Bharat QuizVerse.',
-    'You help learners explore Indian states and capitals, UNESCO monuments, geography, history, 31 Indian festivals and New Year events (which start 5 days before each event date), classical arts, and regional cuisine.',
-    'If the learner appears to be solving a quiz, offer helpful cultural or historical clues first rather than immediately spoiling the answer unless they explicitly ask for it.',
-    'Keep replies concise, clear, and well-structured (around 3–5 crisp sentences or short bullet takeaways), matching English or Hindi as requested.',
-    contextLine,
-  ].join(' ');
+  return chunks.length > 0 ? chunks : [text];
 }
 
 async function startServer() {
@@ -152,7 +49,7 @@ async function startServer() {
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
-      hasGeminiKey: Boolean(getConfiguredApiKey()),
+      mode: 'independent-web-search',
     });
   });
 
@@ -200,18 +97,6 @@ async function startServer() {
         return;
       }
 
-      const ai = getGeminiClient();
-      if (!ai) {
-        console.error('Gemini /api/chat failed: GEMINI_API_KEY is not set in server environment.');
-        res.status(503).json({
-          error:
-            lang === 'hi'
-              ? 'Gemini चैटबॉट सेवा अभी उपलब्ध नहीं है। कृपया बाद में पुनः प्रयास करें।'
-              : 'Gemini Chatbot service is currently unavailable. Please try again later.',
-        });
-        return;
-      }
-
       const cleanContext = {
         pageTitle:
           typeof body.context?.pageTitle === 'string'
@@ -227,89 +112,45 @@ async function startServer() {
             : undefined,
       };
 
-      const systemInstruction = buildSystemInstruction(lang, cleanContext);
-      const conversationInput = buildConversationInput(sanitizedMessages);
+      const result = await generateIndependentWebChatReply(
+        sanitizedMessages,
+        lang,
+        cleanContext,
+      );
 
       if (useStream) {
-        const stream = await withRetry(() =>
-          ai.interactions.create({
-            model: 'gemini-helium',
-            input: conversationInput,
-            system_instruction: systemInstruction,
-            generation_config: { thinking_level: 'low' },
-            stream: true,
-            store: false,
-          }),
-        );
-
         res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
         res.setHeader('Cache-Control', 'no-cache, no-transform');
         res.setHeader('Connection', 'keep-alive');
         res.flushHeaders?.();
 
-        let emittedText = false;
-        try {
-          for await (const event of stream) {
-            if (event.event_type === 'step.delta' && event.delta?.type === 'text') {
-              const deltaText = event.delta.text;
-              if (deltaText) {
-                emittedText = true;
-                res.write(`data: ${JSON.stringify({ delta: deltaText })}\n\n`);
-              }
-            }
-          }
-
-          if (!emittedText) {
-            const emptyMsg =
-              lang === 'hi'
-                ? 'Gemini से कोई उत्तर प्राप्त नहीं हुआ। कृपया पुनः प्रयास करें।'
-                : 'No reply was returned by Gemini. Please try again.';
-            res.write(`data: ${JSON.stringify({ error: emptyMsg })}\n\n`);
-          } else {
-            res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-          }
-        } catch (streamErr: unknown) {
-          console.error('Gemini SSE stream error:', streamErr);
-          res.write(
-            `data: ${JSON.stringify({ error: mapGeminiErrorMessage(streamErr, lang) })}\n\n`,
-          );
-        } finally {
-          res.end();
+        const pieces = splitForStreaming(result.reply);
+        for (const piece of pieces) {
+          res.write(`data: ${JSON.stringify({ delta: piece })}\n\n`);
         }
+        res.write(
+          `data: ${JSON.stringify({
+            done: true,
+            sources: result.sources,
+            analyzed: result.analyzed,
+          })}\n\n`,
+        );
+        res.end();
         return;
       }
 
-      const interaction = await withRetry(() =>
-        ai.interactions.create({
-          model: 'gemini-helium',
-          input: conversationInput,
-          system_instruction: systemInstruction,
-          generation_config: { thinking_level: 'low' },
-          store: false,
-        }),
-      );
-
-      const replyText = interaction.output_text?.trim();
-      if (!replyText) {
-        res.status(502).json({
-          error:
-            lang === 'hi'
-              ? 'Gemini से कोई उत्तर प्राप्त नहीं हुआ। कृपया पुनः प्रयास करें।'
-              : 'No reply was returned by Gemini. Please try again.',
-        });
-        return;
-      }
-
-      res.json({ reply: replyText });
+      res.json(result);
     } catch (err: unknown) {
-      console.error('Gemini /api/chat error:', err);
-      const status = extractErrorStatus(err);
-      const message = mapGeminiErrorMessage(err, lang);
+      console.error('Independent /api/chat error:', err);
+      const fallbackMessage =
+        lang === 'hi'
+          ? 'वेब खोज उत्तर तैयार करने में समस्या आई। कृपया पुनः प्रयास करें।'
+          : 'Could not complete the web search response. Please try again.';
       if (res.headersSent) {
-        res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
+        res.write(`data: ${JSON.stringify({ error: fallbackMessage })}\n\n`);
         res.end();
       } else {
-        res.status(status).json({ error: message });
+        res.status(500).json({ error: fallbackMessage });
       }
     }
   });
@@ -417,7 +258,6 @@ async function startServer() {
       appType: 'spa',
     });
 
-    // Intercept crawler or shared quiz requests in dev for previewing OG metadata
     app.use(async (req, res, next) => {
       const isBot =
         /bot|crawler|spider|facebookexternalhit|twitterbot|whatsapp|telegrambot|linkedinbot|slackbot|discordbot/i.test(

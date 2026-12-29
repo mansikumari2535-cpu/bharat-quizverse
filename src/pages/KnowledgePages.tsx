@@ -81,7 +81,7 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
         onNavigate={onNavigate}
       />
 
-      <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-[#FFF7ED] via-white to-[#ECFEFF] p-6 sm:p-8">
+      <div className="rounded-2xl border border-amber-300/80 bg-gradient-to-r from-[#FFEDD5] via-[#FDF2F8]/80 to-[#CCFBF1]/70 bg-festive-rangoli p-6 sm:p-8">
         <div className="max-w-3xl">
           <h1
             className="text-3xl font-bold tracking-tight text-[#0F2347] sm:text-4xl"
@@ -130,7 +130,7 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
       {/* Dedicated Indian Culture Study Studio Spotlight */}
       <section
         aria-labelledby="culture-studio-heading"
-        className="card-3d-elevated mt-8 overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-r from-[#0F2347] via-[#4C1D95] to-[#B45309] p-6 text-white sm:p-8"
+        className="card-3d-elevated mt-8 overflow-hidden rounded-2xl border border-fuchsia-300/60 bg-gradient-to-r from-[#1E1B4B] via-[#7E22CE] via-[#BE185D] to-[#EA580C] p-6 text-white sm:p-8"
       >
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
@@ -295,8 +295,10 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
             const levelAccent = LEVEL_ACCENTS[article.level];
             return (
               <Tilt3DCard key={article.slug} className="h-full rounded-2xl">
-                <article className="card-3d-elevated group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-[#0F2347]">
-                  <div className={`h-1.5 w-full bg-gradient-to-r ${accent.bar}`} />
+                <article
+                  className={`card-3d-elevated group flex h-full flex-col overflow-hidden rounded-2xl border transition-colors ${accent.surface}`}
+                >
+                  <div className={`h-2 w-full bg-gradient-to-r ${accent.bar}`} />
                   <a
                     href={path}
                     onClick={(e) => {

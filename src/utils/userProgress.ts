@@ -11,7 +11,7 @@ import { getLocalDateKey } from './quizEngine';
 
 export const USER_PROGRESS_STORAGE_KEY = 'bharat_quizverse_progress_v1';
 export const USER_PROGRESS_EVENT = 'bharat-progress-updated';
-const MAX_HISTORY_RECORDS = 20;
+const MAX_HISTORY_RECORDS = 50;
 
 function emitProgressUpdated(): void {
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
@@ -152,6 +152,31 @@ function normalizeProgress(raw: unknown): UserProgressState {
             typeof item.correctCount === 'number' &&
             typeof item.totalQuestions === 'number',
         )
+        .map((item) => {
+          const total = Math.max(0, item.totalQuestions);
+          const correct = Math.max(0, Math.min(item.correctCount, total));
+          const pct =
+            typeof item.percentage === 'number' && Number.isFinite(item.percentage)
+              ? Math.max(0, Math.min(100, Math.round(item.percentage)))
+              : total > 0
+                ? Math.round((correct / total) * 100)
+                : 0;
+          const band: QuizAttemptRecord['band'] =
+            item.band === 'master' || item.band === 'explorer' || item.band === 'learner'
+              ? item.band
+              : pct >= 80
+                ? 'master'
+                : pct >= 50
+                  ? 'explorer'
+                  : 'learner';
+          return {
+            ...item,
+            correctCount: correct,
+            totalQuestions: total,
+            percentage: pct,
+            band,
+          };
+        })
         .slice(0, MAX_HISTORY_RECORDS)
     : [];
 
