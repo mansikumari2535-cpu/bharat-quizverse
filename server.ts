@@ -107,6 +107,37 @@ async function startServer() {
     res.status(200).send(fs.readFileSync(target, 'utf-8'));
   });
 
+  app.get('/sitemap.xml', (_req, res) => {
+    const candidates = [
+      path.resolve(__dirname, 'public', 'sitemap.xml'),
+      path.resolve(__dirname, 'dist', 'sitemap.xml'),
+    ];
+    const target = candidates.find((p) => fs.existsSync(p));
+    if (!target) {
+      res.status(404).type('text/plain; charset=utf-8').send('sitemap.xml not found');
+      return;
+    }
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.status(200).send(fs.readFileSync(target, 'utf-8').replace(/^\uFEFF/, '').trimStart());
+  });
+
+  app.get('/robots.txt', (_req, res) => {
+    const candidates = [
+      path.resolve(__dirname, 'public', 'robots.txt'),
+      path.resolve(__dirname, 'dist', 'robots.txt'),
+    ];
+    const target = candidates.find((p) => fs.existsSync(p));
+    if (!target) {
+      res.status(404).type('text/plain; charset=utf-8').send('robots.txt not found');
+      return;
+    }
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.status(200).send(fs.readFileSync(target, 'utf-8'));
+  });
+
   app.post('/api/chat', async (req, res) => {
     const body = (req.body ?? {}) as ChatRequestBody;
     const lang: 'en' | 'hi' = body.lang === 'hi' ? 'hi' : 'en';

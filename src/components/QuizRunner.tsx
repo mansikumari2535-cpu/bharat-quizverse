@@ -34,6 +34,7 @@ import { buildPath } from '../utils/routing';
 import { LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
 import { BADGE_TIER_COLORS, evaluateUserBadges } from '../utils/achievementBadges';
 import { emitBadgeCelebration, type BadgeCelebrationItem } from '../utils/dailyCheckIn';
+import { openGlobalLeaderboard } from '../utils/leaderboard';
 import {
   playCorrectSound,
   playVictorySound,
@@ -643,6 +644,15 @@ export function QuizRunner({
               <span>
                 {shareCopied ? t(UI_COPY.quiz.copiedMessage, lang) : t(UI_COPY.quiz.shareResult, lang)}
               </span>
+            </button>
+            <button
+              type="button"
+              data-sound="custom"
+              onClick={() => openGlobalLeaderboard('score')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-900 hover:bg-indigo-100"
+            >
+              <Trophy className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+              <span>{lang === 'hi' ? 'लीडरबोर्ड देखें' : 'Leaderboard'}</span>
             </button>
             <a
               href={buildPath('/quiz', lang)}

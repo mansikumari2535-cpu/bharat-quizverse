@@ -35,6 +35,7 @@ import {
   loadCheckInState,
   subscribeToCheckIn,
 } from '../utils/dailyCheckIn';
+import { openGlobalLeaderboard } from '../utils/leaderboard';
 import { BrandMark } from './BrandMark';
 import { DailyCheckInWidget } from './DailyCheckInWidget';
 
@@ -212,13 +213,13 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
           <a
             href={homePath}
             onClick={(e) => handleLinkClick(e, homePath)}
-            className="flex min-w-0 shrink-0 items-center gap-2 text-[#0F2347] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12] sm:gap-2.5"
+            className="flex min-w-0 shrink-0 items-center gap-1.5 text-[#0F2347] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12] sm:gap-2.5"
           >
             <motion.div whileHover={{ rotate: 12, scale: 1.06 }} transition={{ duration: 0.2 }}>
-              <BrandMark className="h-7 w-7 shrink-0" />
+              <BrandMark className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
             </motion.div>
             <span
-              className="text-lg font-bold tracking-tight"
+              className="text-[15px] font-bold tracking-tight sm:text-lg"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {t(UI_COPY.brandName, lang)}
@@ -492,7 +493,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                 onClick={(e) => handleLinkClick(e, enPath)}
                 lang="en"
                 aria-current={lang === 'en' ? 'true' : undefined}
-                className={`relative z-10 shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
+                className={`relative z-10 shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold transition-colors duration-150 sm:px-2.5 sm:text-xs ${
                   lang === 'en' ? 'text-white' : 'text-slate-700 hover:text-[#0F2347]'
                 }`}
               >
@@ -510,7 +511,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                 onClick={(e) => handleLinkClick(e, hiPath)}
                 lang="hi"
                 aria-current={lang === 'hi' ? 'true' : undefined}
-                className={`relative z-10 shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
+                className={`relative z-10 shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold transition-colors duration-150 sm:px-2.5 sm:text-xs ${
                   lang === 'hi' ? 'text-white' : 'text-slate-700 hover:text-[#0F2347]'
                 }`}
               >
@@ -524,6 +525,18 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                 हिंदी
               </a>
             </div>
+
+            <button
+              type="button"
+              data-sound="custom"
+              onClick={() => openGlobalLeaderboard('score')}
+              aria-haspopup="dialog"
+              aria-label={lang === 'hi' ? 'वैश्विक लीडरबोर्ड खोलें' : 'Open global leaderboard'}
+              title={lang === 'hi' ? 'ग्लोबल लीडरबोर्ड' : 'Global Leaderboard'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50/80 text-indigo-700 transition-colors hover:bg-indigo-100 sm:h-10 sm:w-10"
+            >
+              <Trophy className="h-4 w-4" aria-hidden="true" />
+            </button>
 
             <button
               type="button"
@@ -756,10 +769,30 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                 </motion.div>
 
                 {/* Direct Links */}
+                <motion.button
+                  type="button"
+                  data-sound="custom"
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.22, delay: 0.1 }}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    openGlobalLeaderboard('score');
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-left text-sm font-semibold text-[#0F2347] transition-colors hover:bg-indigo-100/70"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Trophy className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'ग्लोबल लीडरबोर्ड' : 'Global Leaderboard'}</span>
+                  </span>
+                  <span className="text-xs font-semibold text-indigo-600" aria-hidden="true">
+                    →
+                  </span>
+                </motion.button>
                 <motion.a
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.22, delay: 0.11 }}
+                  transition={{ duration: 0.22, delay: 0.12 }}
                   href={progressPath}
                   onClick={(e) => handleLinkClick(e, progressPath)}
                   className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0F2347] hover:bg-slate-50"
@@ -775,7 +808,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                 <motion.a
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.22, delay: 0.14 }}
+                  transition={{ duration: 0.22, delay: 0.15 }}
                   href={aboutPath}
                   onClick={(e) => handleLinkClick(e, aboutPath)}
                   className="block rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0F2347] hover:bg-slate-50"

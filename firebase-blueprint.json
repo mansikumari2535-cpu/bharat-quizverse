@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public player profile summary on the Bharat QuizVerse global leaderboard containing non-PII display metrics only.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the player who owns this leaderboard entry."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Public player nickname shown on the leaderboard."
+        },
+        "avatarEmoji": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Selected avatar emoji symbol shown beside the player's name."
+        },
+        "bestPercentage": {
+          "type": "number",
+          "description": "Highest quiz accuracy percentage achieved (0-100)."
+        },
+        "totalQuizzes": {
+          "type": "number",
+          "description": "Total completed quizzes count (0-100000)."
+        },
+        "totalCorrect": {
+          "type": "number",
+          "description": "Total correct quiz answers accumulated (0-1000000)."
+        },
+        "currentStreak": {
+          "type": "number",
+          "description": "Active daily quiz streak in days (0-10000)."
+        },
+        "longestStreak": {
+          "type": "number",
+          "description": "Longest daily quiz streak in days (0-10000)."
+        },
+        "checkInStreak": {
+          "type": "number",
+          "description": "Active daily check-in reward streak in days (0-10000)."
+        },
+        "totalXp": {
+          "type": "number",
+          "description": "Total XP earned from daily check-ins and quizzes (0-10000000)."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the player opts to appear on the public global leaderboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest synced stats update."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarEmoji",
+        "bestPercentage",
+        "totalQuizzes",
+        "totalCorrect",
+        "currentStreak",
+        "longestStreak",
+        "checkInStreak",
+        "totalXp",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public leaderboard entries keyed by Firebase Auth UID with strict owner-only writes and public opt-in reads."
+    }
+  }
+}

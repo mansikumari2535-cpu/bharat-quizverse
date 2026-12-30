@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // Validation blueprint for /leaderboard/{userId}
+    function isValidLeaderboardEntry(data, targetUserId) {
+      return data.keys().hasAll([
+          'userId',
+          'displayName',
+          'avatarEmoji',
+          'bestPercentage',
+          'totalQuizzes',
+          'totalCorrect',
+          'currentStreak',
+          'longestStreak',
+          'checkInStreak',
+          'totalXp',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'displayName',
+          'avatarEmoji',
+          'bestPercentage',
+          'totalQuizzes',
+          'totalCorrect',
+          'currentStreak',
+          'longestStreak',
+          'checkInStreak',
+          'totalXp',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == targetUserId
+        && data.userId == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 40
+        && data.avatarEmoji is string
+        && data.avatarEmoji.size() >= 1
+        && data.avatarEmoji.size() <= 16
+        && isIntInRange(data.bestPercentage, 0, 100)
+        && isIntInRange(data.totalQuizzes, 0, 100000)
+        && isIntInRange(data.totalCorrect, 0, 1000000)
+        && isIntInRange(data.currentStreak, 0, 10000)
+        && isIntInRange(data.longestStreak, 0, 10000)
+        && isIntInRange(data.checkInStreak, 0, 10000)
+        && isIntInRange(data.totalXp, 0, 10000000)
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /leaderboard/{userId} {
+      // Single-document read: public entries or the owner's own entry
+      allow get: if isValidId(userId) && (
+        existing().isPublic == true ||
+        (isSignedIn() && request.auth.uid == userId)
+      );
+
+      // List queries strictly enforced to public opt-in entries (no client delegation)
+      allow list: if existing().isPublic == true;
+
+      // Create: verified owner only, strict blueprint + server timestamps
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Update: verified owner only, action-based allowlist + immutable fields
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'avatarEmoji',
+          'bestPercentage',
+          'totalQuizzes',
+          'totalCorrect',
+          'currentStreak',
+          'longestStreak',
+          'checkInStreak',
+          'totalXp',
+          'isPublic',
+          'updatedAt'
+        ]);
+
+      // Delete: verified owner only (allows users to remove themselves from the leaderboard)
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+    }
+  }
+}

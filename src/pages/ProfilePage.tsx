@@ -26,6 +26,7 @@ import {
 import { motion } from 'motion/react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DailyCheckInWidget } from '../components/DailyCheckInWidget';
+import { openGlobalLeaderboard } from '../utils/leaderboard';
 import {
   AnimatedNumber,
   MotionReveal,
@@ -503,6 +504,49 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
 
       <MotionReveal className="mt-8">
         <DailyCheckInWidget lang={lang} />
+      </MotionReveal>
+
+      <MotionReveal className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-200 bg-gradient-to-r from-[#EEF2FF] via-white to-[#ECFEFF] p-5 shadow-xs sm:p-6">
+          <div className="flex items-center gap-3.5">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2347] to-[#1E3A8A] text-amber-300 shadow-sm">
+              <Trophy className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <div>
+              <h2
+                className="text-lg font-bold text-[#0F2347]"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {lang === 'hi' ? 'वैश्विक लीडरबोर्ड' : 'Global Leaderboard'}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
+                {lang === 'hi'
+                  ? 'अन्य खिलाड़ियों के साथ अपने क्विज़ स्कोर, दैनिक स्ट्रीक और XP की तुलना करें।'
+                  : 'Compare your quiz scores, daily streaks, and XP with players worldwide.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-sound="custom"
+              onClick={() => openGlobalLeaderboard('streak')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-[#9A3412] hover:bg-amber-100"
+            >
+              <Flame className="h-4 w-4 text-[#D96B12]" aria-hidden="true" />
+              <span>{lang === 'hi' ? 'स्ट्रीक रैंक' : 'Streak Ranks'}</span>
+            </button>
+            <button
+              type="button"
+              data-sound="custom"
+              onClick={() => openGlobalLeaderboard('score')}
+              className="btn-3d-navy inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white"
+            >
+              <Trophy className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              <span>{lang === 'hi' ? 'लीडरबोर्ड खोलें' : 'Open Leaderboard'}</span>
+            </button>
+          </div>
+        </div>
       </MotionReveal>
 
       {/* Achievement Badges Showcase Section */}
