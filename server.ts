@@ -77,6 +77,21 @@ async function startServer() {
     });
   });
 
+  app.get('/ads.txt', (_req, res) => {
+    const candidates = [
+      path.resolve(__dirname, 'public', 'ads.txt'),
+      path.resolve(__dirname, 'dist', 'ads.txt'),
+    ];
+    const target = candidates.find((p) => fs.existsSync(p));
+    if (!target) {
+      res.status(404).type('text/plain; charset=utf-8').send('ads.txt not found');
+      return;
+    }
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.status(200).send(fs.readFileSync(target, 'utf-8'));
+  });
+
   app.post('/api/chat', async (req, res) => {
     const body = (req.body ?? {}) as ChatRequestBody;
     const lang: 'en' | 'hi' = body.lang === 'hi' ? 'hi' : 'en';

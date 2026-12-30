@@ -184,6 +184,147 @@ export function buildShareSummary(
   return `Bharat QuizVerse (${dateKey})\n${quizTitle}: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)\nTest your knowledge of India's states, monuments, heritage, and cuisine!`;
 }
 
+export type ShareSnippetStyle = 'compact' | 'detailed';
+
+export interface ShareSnippetOptions {
+  quizTitle: string;
+  summary: QuizScoreSummary;
+  lang: Lang;
+  dateKey: string;
+  style?: ShareSnippetStyle;
+  questionOutcomes?: boolean[];
+  streakDays?: number;
+  unlockedBadgeTitle?: string;
+  shareUrl?: string;
+}
+
+function buildOutcomeRow(summary: QuizScoreSummary, questionOutcomes?: boolean[]): string {
+  if (questionOutcomes && questionOutcomes.length > 0 && questionOutcomes.length <= 12) {
+    return questionOutcomes.map((ok) => (ok ? '🟩' : '🟥')).join('');
+  }
+  const slots = 10;
+  const filled = Math.max(0, Math.min(slots, Math.round((summary.percentage / 100) * slots)));
+  return `${'🟩'.repeat(filled)}${'⬜'.repeat(slots - filled)}`;
+}
+
+/**
+ * Formats a neat, ready-to-share text snippet containing the quiz title,
+ * score, visual result row, optional streak/badge details, and link.
+ */
+export function buildShareSnippet({
+  quizTitle,
+  summary,
+  lang,
+  dateKey,
+  style = 'detailed',
+  questionOutcomes,
+  streakDays,
+  unlockedBadgeTitle,
+  shareUrl,
+}: ShareSnippetOptions): string {
+  const bandLabel =
+    lang === 'hi'
+      ? summary.band === 'master'
+        ? 'मास्टर'
+        : summary.band === 'explorer'
+          ? 'अन्वेषक'
+          : 'शिक्षार्थी'
+      : summary.band === 'master'
+        ? 'Master'
+        : summary.band === 'explorer'
+          ? 'Explorer'
+          : 'Learner';
+
+  if (style === 'compact') {
+    const scoreLine =
+      lang === 'hi'
+        ? `🏆 मैंने भारत क्विज़वर्स के "${quizTitle}" में ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) स्कोर किया!`
+        : `🏆 I scored ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) on "${quizTitle}" in Bharat QuizVerse!`;
+    const row = buildOutcomeRow(summary, questionOutcomes);
+    return shareUrl ? `${scoreLine}\n${row}\n${shareUrl}` : `${scoreLine}\n${row}`;
+  }
+
+  const lines: string[] = [];
+  if (lang === 'hi') {
+    lines.push(`🏆 भारत क्विज़वर्स · ${dateKey}`);
+    lines.push(`🎯 क्विज़: ${quizTitle}`);
+    lines.push(
+      `📊 स्कोर: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) · ${bandLabel}`,
+    );
+    lines.push(buildOutcomeRow(summary, questionOutcomes));
+    if (streakDays && streakDays > 0) {
+      lines.push(`🔥 स्ट्रीक: ${streakDays} दिन`);
+    }
+    if (unlockedBadgeTitle) {
+      lines.push(`🏅 पदक: ${unlockedBadgeTitle}`);
+    }
+    lines.push('');
+    lines.push('क्या आप मेरा स्कोर तोड़ सकते हैं?');
+  } else {
+    lines.push(`🏆 Bharat QuizVerse · ${dateKey}`);
+    lines.push(`🎯 Quiz: ${quizTitle}`);
+    lines.push(
+      `📊 Score: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) · ${bandLabel}`,
+    );
+    lines.push(buildOutcomeRow(summary, questionOutcomes));
+    if (streakDays && streakDays > 0) {
+      lines.push(`🔥 Streak: ${streakDays} ${streakDays === 1 ? 'day' : 'days'}`);
+    }
+    if (unlockedBadgeTitle) {
+      lines.push(`🏅 Badge: ${unlockedBadgeTitle}`);
+    }
+    lines.push('');
+    lines.push('Can you beat my score?');
+  }
+
+  if (shareUrl) {
+    lines.push(shareUrl);
+  }
+
+  return lines.join('\n');
+}
+
+/**
+ * Copies text to the clipboard using the async Clipboard API with a legacy
+ * textarea fallback for iframes or non-secure contexts.
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy fallback
+    }
+  }
+
+  if (typeof document === 'undefined') {
+    return false;
+  }
+
+  let textarea: HTMLTextAreaElement | null = null;
+  try {
+    textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    if (textarea && textarea.parentNode) {
+      textarea.parentNode.removeChild(textarea);
+    }
+  }
+}
+
 export type StepStatus = 'correct' | 'incorrect' | 'current' | 'upcoming';
 
 export interface QuizSessionStep {

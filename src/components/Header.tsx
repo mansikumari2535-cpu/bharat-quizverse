@@ -13,8 +13,6 @@ import {
   Sparkles,
   Trophy,
   UtensilsCrossed,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -24,11 +22,8 @@ import type { Lang, UserProgressState } from '../types/bharat';
 import { getLocalDateKey } from '../utils/quizEngine';
 import { buildPath, switchLanguagePath } from '../utils/routing';
 import {
-  loadSoundEnabled,
   playMenuCloseSound,
   playMenuOpenSound,
-  setSoundEnabled,
-  subscribeToSoundPref,
 } from '../utils/soundEffects';
 import {
   getDisplayStreak,
@@ -73,7 +68,6 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
   const [openDesktopMenu, setOpenDesktopMenu] = useState<DesktopMenuKey>(null);
   const [openMobileSection, setOpenMobileSection] = useState<DesktopMenuKey>('quizzes');
   const [userProgress, setUserProgress] = useState<UserProgressState>(() => loadUserProgress());
-  const [soundOn, setSoundOn] = useState<boolean>(() => loadSoundEnabled());
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [canCheckInToday, setCanCheckInToday] = useState<boolean>(
     () => getCheckInSummary(loadCheckInState(), getLocalDateKey()).canCheckInToday,
@@ -84,12 +78,6 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
   useEffect(() => {
     return subscribeToUserProgress(() => {
       setUserProgress(loadUserProgress());
-    });
-  }, []);
-
-  useEffect(() => {
-    return subscribeToSoundPref(() => {
-      setSoundOn(loadSoundEnabled());
     });
   }, []);
 
@@ -219,12 +207,12 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
       >
         {/* Vibrant 5-Hue Indian Heritage Ribbon */}
         <div aria-hidden="true" className="bg-heritage-rainbow h-[4px] w-full" />
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
           {/* Zone 1: Single-line brand mark */}
           <a
             href={homePath}
             onClick={(e) => handleLinkClick(e, homePath)}
-            className="flex shrink-0 items-center gap-2.5 text-[#0F2347] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12]"
+            className="flex min-w-0 shrink-0 items-center gap-2 text-[#0F2347] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B12] sm:gap-2.5"
           >
             <motion.div whileHover={{ rotate: 12, scale: 1.06 }} transition={{ duration: 0.2 }}>
               <BrandMark className="h-7 w-7 shrink-0" />
@@ -492,8 +480,8 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
             </a>
           </nav>
 
-          {/* Zone 3: Animated Language Switch + mobile menu button */}
-          <div className="flex shrink-0 items-center gap-2">
+          {/* Zone 3: Animated Language Switch + daily check-in + mobile menu button */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <div
               role="group"
               aria-label={lang === 'hi' ? 'भाषा चुनें' : 'Select language'}
@@ -560,7 +548,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                     ? 'दैनिक चेक-इन'
                     : 'Daily Check-In'
               }
-              className={`relative inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${
+              className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors sm:h-10 sm:w-10 ${
                 canCheckInToday
                   ? 'border-amber-300 bg-gradient-to-br from-amber-50 to-orange-100 text-[#D96B12] hover:from-amber-100 hover:to-orange-100'
                   : 'border-slate-200 bg-white/90 text-slate-600 hover:bg-amber-50 hover:text-[#D96B12]'
@@ -576,42 +564,6 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-white" />
                 </span>
               ) : null}
-            </button>
-
-            <button
-              type="button"
-              data-sound="custom"
-              onClick={() => setSoundEnabled(!soundOn)}
-              aria-pressed={soundOn}
-              aria-label={
-                soundOn
-                  ? lang === 'hi'
-                    ? 'ध्वनि बंद करें'
-                    : 'Mute sound effects'
-                  : lang === 'hi'
-                    ? 'ध्वनि चालू करें'
-                    : 'Enable sound effects'
-              }
-              title={
-                soundOn
-                  ? lang === 'hi'
-                    ? 'ध्वनि चालू है'
-                    : 'Sound On'
-                  : lang === 'hi'
-                    ? 'ध्वनि बंद है'
-                    : 'Sound Off'
-              }
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${
-                soundOn
-                  ? 'border-amber-200 bg-amber-50/90 text-[#D96B12] hover:bg-amber-100'
-                  : 'border-slate-200 bg-white/90 text-slate-500 hover:bg-slate-50'
-              }`}
-            >
-              {soundOn ? (
-                <Volume2 className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <VolumeX className="h-4 w-4" aria-hidden="true" />
-              )}
             </button>
 
             <button
@@ -635,7 +587,7 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                     ? 'मेनू खोलें'
                     : 'Open navigation menu'
               }
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/90 text-[#0F2347] hover:bg-slate-50 md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white/90 text-[#0F2347] hover:bg-slate-50 sm:h-10 sm:w-10 md:hidden"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {mobileOpen ? (

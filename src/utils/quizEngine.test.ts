@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  buildShareSnippet,
   buildShareSummary,
   evaluateQuizAnswers,
   filterQuestionsByLevel,
@@ -141,6 +142,41 @@ test('buildShareSummary renders bilingual share text', () => {
   const hi = buildShareSummary('दैनिक चैलेंज', summary, 'hi', '2026-11-28');
   assert.match(en, /5\/6 \(83%\)/);
   assert.match(hi, /भारत क्विज़वर्स/);
+});
+
+test('buildShareSnippet formats neat detailed and compact bilingual snippets', () => {
+  const summary = { correctCount: 4, totalQuestions: 5, percentage: 80, band: 'master' as const };
+  const detailedEn = buildShareSnippet({
+    quizTitle: 'India GK Quiz',
+    summary,
+    lang: 'en',
+    dateKey: '2026-12-30',
+    style: 'detailed',
+    questionOutcomes: [true, true, false, true, true],
+    streakDays: 4,
+    unlockedBadgeTitle: 'History Buff',
+    shareUrl: 'https://bharatquizverse.in/quiz/india-gk',
+  });
+  assert.match(detailedEn, /Bharat QuizVerse · 2026-12-30/);
+  assert.match(detailedEn, /Quiz: India GK Quiz/);
+  assert.match(detailedEn, /Score: 4\/5 \(80%\) · Master/);
+  assert.match(detailedEn, /🟩🟩🟥🟩🟩/);
+  assert.match(detailedEn, /Streak: 4 days/);
+  assert.match(detailedEn, /Badge: History Buff/);
+  assert.match(detailedEn, /https:\/\/bharatquizverse\.in\/quiz\/india-gk/);
+
+  const compactHi = buildShareSnippet({
+    quizTitle: 'दैनिक चैलेंज',
+    summary,
+    lang: 'hi',
+    dateKey: '2026-12-30',
+    style: 'compact',
+    questionOutcomes: [true, true, false, true, true],
+  });
+  assert.match(compactHi, /भारत क्विज़वर्स/);
+  assert.match(compactHi, /"दैनिक चैलेंज"/);
+  assert.match(compactHi, /4\/5 \(80%\)/);
+  assert.match(compactHi, /🟩🟩🟥🟩🟩/);
 });
 
 test('routing helpers parse and switch English and Hindi URLs including /culture-study and /profile', () => {

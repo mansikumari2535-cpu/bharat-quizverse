@@ -24,7 +24,8 @@ import type {
   UserProgressState,
 } from '../types/bharat';
 import {
-  buildShareSummary,
+  buildShareSnippet,
+  copyTextToClipboard,
   evaluateQuizAnswers,
   getQuizSessionProgress,
   type QuizSessionProgress,
@@ -47,6 +48,7 @@ import { triggerFestiveCelebration } from '../utils/festiveConfetti';
 import { HeritageVisual } from './HeritageVisual';
 import { AnimatedNumber } from './MotionPrimitives';
 import { ScoreCardGenerator } from './ScoreCardGenerator';
+import { ShareResultSnippet } from './ShareResultSnippet';
 
 interface QuizRunnerProps {
   mode: QuizMode;
@@ -226,25 +228,39 @@ export function QuizRunner({
     setUserProgress(loadUserProgress());
   };
 
+  const questionOutcomes = useMemo(
+    () => questions.map((q) => selectedAnswers[q.id] === q.correctIndex),
+    [questions, selectedAnswers],
+  );
+
   const handleShare = async () => {
-    const shareText = buildShareSummary(t(modeMeta.title, lang), summary, lang, dateKey);
-    if (navigator.share) {
+    const shareUrl = typeof window !== 'undefined' ? window.location.href : undefined;
+    const shareText = buildShareSnippet({
+      quizTitle: t(modeMeta.title, lang),
+      summary,
+      lang,
+      dateKey,
+      style: 'detailed',
+      questionOutcomes,
+      streakDays: getDisplayStreak(userProgress, dateKey).activeStreak,
+      shareUrl,
+    });
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: t(modeMeta.title, lang),
+          title: `${t(modeMeta.title, lang)} — Bharat QuizVerse`,
           text: shareText,
-          url: window.location.href,
         });
         return;
-      } catch {
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
         // Fall through to clipboard copy
       }
     }
-    try {
-      await navigator.clipboard.writeText(shareText);
-      setShareCopied(true);
-      setTimeout(() => setShareCopied(false), 2600);
-    } catch {
+    const ok = await copyTextToClipboard(shareText);
+    if (ok) {
       setShareCopied(true);
       setTimeout(() => setShareCopied(false), 2600);
     }
@@ -639,6 +655,22 @@ export function QuizRunner({
               <span>{t(UI_COPY.quiz.allQuizzes, lang)}</span>
             </a>
           </div>
+
+          {/* Neat Social Sharing Snippet Card with Copy & Web Share API */}
+          <ShareResultSnippet
+            quizTitle={t(modeMeta.title, lang)}
+            summary={summary}
+            lang={lang}
+            dateKey={dateKey}
+            questionOutcomes={questionOutcomes}
+            streakDays={streakInfo.activeStreak}
+            unlockedBadgeTitle={newlyUnlockedBadges[0] ? t(newlyUnlockedBadges[0].title, lang) : undefined}
+            shareUrl={
+              typeof window !== 'undefined'
+                ? `${window.location.origin}${buildPath(`/quiz/${mode}`, lang)}`
+                : undefined
+            }
+          />
 
           {/* Dynamic Score Card & Social Sharing */}
           <ScoreCardGenerator

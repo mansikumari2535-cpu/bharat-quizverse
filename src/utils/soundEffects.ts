@@ -1,5 +1,3 @@
-const SOUND_PREF_KEY = 'bharat_sound_enabled_v1';
-
 type SoundListener = () => void;
 const listeners = new Set<SoundListener>();
 
@@ -28,28 +26,13 @@ function getAudioContext(): AudioContext | null {
 }
 
 export function loadSoundEnabled(): boolean {
-  if (typeof window === 'undefined') return true;
-  try {
-    const raw = window.localStorage.getItem(SOUND_PREF_KEY);
-    if (raw === null) return true;
-    return raw === 'true';
-  } catch {
-    return true;
-  }
+  return true;
 }
 
-export function setSoundEnabled(enabled: boolean): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(SOUND_PREF_KEY, String(enabled));
-  } catch {
-    // Ignore storage quota errors
-  }
+export function setSoundEnabled(_enabled: boolean): void {
+  // Sound mute toggle removed by request; sound effects remain always enabled.
   for (const listener of listeners) {
     listener();
-  }
-  if (enabled) {
-    playClickSound();
   }
 }
 
