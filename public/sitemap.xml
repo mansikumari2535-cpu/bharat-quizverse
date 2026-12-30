@@ -2,7 +2,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
-  <!-- Homepage -->
   <url>
     <loc>https://bharat-quizverse.vercel.app/</loc>
     <changefreq>daily</changefreq>
@@ -38,52 +37,35 @@
   <url><loc>https://bharat-quizverse.vercel.app/events</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/events</loc></url>
 
-  <!-- Knowledge Articles -->
+  <!-- Articles -->
   <url><loc>https://bharat-quizverse.vercel.app/knowledge/indian-states-and-capitals</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-states-and-capitals</loc></url>
-
   <url><loc>https://bharat-quizverse.vercel.app/knowledge/famous-monuments-of-india</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/famous-monuments-of-india</loc></url>
-
   <url><loc>https://bharat-quizverse.vercel.app/knowledge/major-indian-festivals</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/major-indian-festivals</loc></url>
-
   <url><loc>https://bharat-quizverse.vercel.app/knowledge/indian-culture-and-traditions</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-culture-and-traditions</loc></url>
-
   <url><loc>https://bharat-quizverse.vercel.app/knowledge/geography-of-india</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/geography-of-india</loc></url>
-
   <url><loc>https://bharat-quizverse.vercel.app/knowledge/milestones-of-indian-history</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/milestones-of-indian-history</loc></url>
-
   <url><loc>https://bharat-quizverse.vercel.app/knowledge/regional-cuisines-of-india</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/regional-cuisines-of-india</loc></url>
-
   <url><loc>https://bharat-quizverse.vercel.app/knowledge/indian-constitution-and-science</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-constitution-and-science</loc></url>
 
-  <!-- Categories -->
+  <!-- Other Pages -->
   <url><loc>https://bharat-quizverse.vercel.app/categories</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/categories</loc></url>
-
-  <!-- About -->
   <url><loc>https://bharat-quizverse.vercel.app/about</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/about</loc></url>
-
-  <!-- Contact -->
   <url><loc>https://bharat-quizverse.vercel.app/contact</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/contact</loc></url>
-
-  <!-- Privacy Policy -->
   <url><loc>https://bharat-quizverse.vercel.app/privacy-policy</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/privacy-policy</loc></url>
-
-  <!-- Disclaimer -->
   <url><loc>https://bharat-quizverse.vercel.app/disclaimer</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/disclaimer</loc></url>
-
-  <!-- Terms -->
   <url><loc>https://bharat-quizverse.vercel.app/terms</loc></url>
   <url><loc>https://bharat-quizverse.vercel.app/hi/terms</loc></url>
 
