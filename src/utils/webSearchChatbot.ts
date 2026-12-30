@@ -603,7 +603,7 @@ function isBrowserRuntime(): boolean {
 function fetchWithOptionalTimeout(url: string, timeoutMs: number, sendUserAgent: boolean): Promise<Response> {
   const init: RequestInit = {};
   if (sendUserAgent) {
-    init.headers = { 'User-Agent': 'BharatQuizVerse-WebSearchBot/1.0 (https://bharatquizverse.in)' };
+    init.headers = { 'User-Agent': 'BharatQuizVerse-WebSearchBot/1.0 (https://bharat-quizverse.vercel.app)' };
   }
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
     init.signal = AbortSignal.timeout(timeoutMs);

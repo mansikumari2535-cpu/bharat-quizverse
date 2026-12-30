@@ -198,6 +198,9 @@ export function Footer({ lang, currentPath, onNavigate, festivalControl }: Foote
             <a href="/robots.txt" className="hover:text-[#0F2347] hover:underline">
               Robots.txt
             </a>
+            <a href="/ads.txt" className="hover:text-[#0F2347] hover:underline">
+              Ads.txt
+            </a>
           </div>
         </div>
       </div>

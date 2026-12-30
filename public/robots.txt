@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /ads.txt
 
-Sitemap: /sitemap.xml
+User-agent: Mediapartners-Google
+Allow: /
+
+Sitemap: https://bharat-quizverse.vercel.app/sitemap.xml

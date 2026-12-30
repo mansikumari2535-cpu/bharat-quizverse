@@ -114,7 +114,7 @@ export function ScoreCardGenerator({
 
   const theme = THEME_CONFIGS[selectedTheme];
   const bandLabel = t(UI_COPY.scoreCard.bandLabels[summary.band], lang);
-  const appUrl = typeof window !== 'undefined' ? window.location.origin : 'https://bharatquizverse.in';
+  const appUrl = typeof window !== 'undefined' ? window.location.origin : 'https://bharat-quizverse.vercel.app';
 
   // Dynamic shared URL containing quiz score and challenge params
   const sharePath = lang === 'hi' ? `/hi/quiz/${mode}` : `/quiz/${mode}`;
@@ -301,7 +301,7 @@ export function ScoreCardGenerator({
     // 11. Footer Watermark & URL
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.font = '600 20px system-ui, -apple-system, sans-serif';
-    ctx.fillText('Test your knowledge at bharatquizverse.in', 80, height - 70);
+    ctx.fillText('Test your knowledge at bharat-quizverse.vercel.app', 80, height - 70);
 
     ctx.fillStyle = theme.canvasGold;
     ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
@@ -542,7 +542,7 @@ export function ScoreCardGenerator({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 text-[11px] text-white/75">
-          <span>bharatquizverse.in</span>
+          <span>bharat-quizverse.vercel.app</span>
           <span>{lang === 'hi' ? 'द्विभाषी ज्ञान एवं प्रश्नोत्तरी मंच' : 'Bilingual Knowledge & Quiz Arena'}</span>
         </div>
       </div>

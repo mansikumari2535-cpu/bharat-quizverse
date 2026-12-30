@@ -209,6 +209,12 @@ export function ContactPage({ lang, currentPath, onNavigate }: PageProps) {
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length === 0) {
+      const selectedTopic = UI_COPY.contact.topics[lang][topicIndex] ?? 'General';
+      const subject = encodeURIComponent(`[Bharat QuizVerse] ${selectedTopic} — ${name.trim()}`);
+      const body = encodeURIComponent(
+        `Name: ${name.trim()}\nEmail: ${email.trim()}\nTopic: ${selectedTopic}\n\n${message.trim()}`,
+      );
+      window.location.href = `mailto:mansikumari2535@gmail.com?subject=${subject}&body=${body}`;
       setSubmitted(true);
     }
   };
@@ -364,9 +370,37 @@ export function ContactPage({ lang, currentPath, onNavigate }: PageProps) {
               </h2>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              {lang === 'hi' ? (
+                <>
+                  यदि आपको किसी राज्य राजधानी, ऐतिहासिक तिथि, यूनेस्को विरासत या हिंदी अनुवाद में सुधार
+                  का सुझाव देना हो, तो कृपया प्रश्न आईडी या लेख शीर्षक का उल्लेख करते हुए{' '}
+                  <a
+                    href="mailto:mansikumari2535@gmail.com"
+                    className="font-semibold text-[#D96B12] underline"
+                  >
+                    mansikumari2535@gmail.com
+                  </a>{' '}
+                  पर ईमेल भेजें।
+                </>
+              ) : (
+                <>
+                  For factual clarifications, bilingual translation improvements, copyright
+                  inquiries, or classroom topic requests, include the article title or quiz
+                  question ID and write directly to{' '}
+                  <a
+                    href="mailto:mansikumari2535@gmail.com"
+                    className="font-semibold text-[#D96B12] underline"
+                  >
+                    mansikumari2535@gmail.com
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+            <p className="mt-2 text-xs text-slate-500">
               {lang === 'hi'
-                ? 'यदि आपको किसी राज्य राजधानी, ऐतिहासिक तिथि, यूनेस्को विरासत या हिंदी अनुवाद में सुधार का सुझाव देना हो, तो कृपया प्रश्न आईडी या लेख शीर्षक का उल्लेख करते हुए संदेश भेजें।'
-                : 'For factual clarifications, bilingual translation improvements, or classroom topic requests, include the article title or quiz question ID in your note or write to editorial@bharatquizverse.in.'}
+                ? 'हम सामान्यतः 2–3 कार्यदिवसों में उत्तर देने का प्रयास करते हैं।'
+                : 'We typically respond within 2–3 business days.'}
             </p>
           </div>
 
@@ -470,11 +504,53 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
               में संग्रहीत नहीं किए जाते। कृपया चैट में कोई संवेदनशील व्यक्तिगत जानकारी साझा न करें।
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">4. 100% विज्ञापन-मुक्त शैक्षिक मंच</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">4. Google AdSense, विज्ञापन और कुकीज़ नीति</h2>
             <p>
-              भारत क्विज़वर्स एक पूर्णतः विज्ञापन-मुक्त और व्यवधान-रहित मंच है। वेबसाइट पर कोई तृतीय-पक्ष
-              बैनर विज्ञापन या ट्रैकिंग विज्ञापन नेटवर्क सक्रिय नहीं हैं, जिससे आपको भारतीय विरासत और
-              संस्कृति सीखने का एक शुद्ध और केंद्रित अनुभव मिलता है।
+              इस निःशुल्क शैक्षिक मंच को संचालित रखने के लिए भारत क्विज़वर्स <strong>Google AdSense</strong>{' '}
+              जैसे तृतीय-पक्ष विज्ञापन साझेदारों का उपयोग कर सकता है। Google सहित तृतीय-पक्ष विक्रेता इस
+              वेबसाइट या अन्य वेबसाइटों पर आपकी पिछली विज़िट के आधार पर विज्ञापन दिखाने के लिए{' '}
+              <strong>कुकीज़ (cookies)</strong> का उपयोग करते हैं। Google द्वारा विज्ञापन कुकीज़ का
+              उपयोग उसे और उसके साझेदारों को आपकी इंटरनेट विज़िट के आधार पर प्रासंगिक विज्ञापन दिखाने
+              में सक्षम बनाता है।
+            </p>
+            <p>
+              आप कभी भी{' '}
+              <a
+                href="https://myadcenter.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#D96B12] underline"
+              >
+                Google Ads Settings (My Ad Center)
+              </a>{' '}
+              या{' '}
+              <a
+                href="https://www.aboutads.info/choices/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#D96B12] underline"
+              >
+                www.aboutads.info
+              </a>{' '}
+              पर जाकर व्यक्तिगत विज्ञापन (personalized advertising) से ऑप्ट-आउट कर सकते हैं। हमारी
+              अधिकृत विक्रेता सूची{' '}
+              <a href="/ads.txt" className="font-semibold text-[#D96B12] underline">
+                /ads.txt
+              </a>{' '}
+              पर सार्वजनिक रूप से उपलब्ध है।
+            </p>
+
+            <h2 className="text-xl font-bold text-[#0F2347]">5. बच्चों की निजता एवं नीति अद्यतन</h2>
+            <p>
+              भारत क्विज़वर्स जानबूझकर 13 वर्ष से कम आयु के बच्चों से कोई व्यक्तिगत पहचान डेटा एकत्र
+              नहीं करता। यदि आपको गोपनीयता से संबंधित कोई प्रश्न या अनुरोध है, तो कृपया{' '}
+              <a
+                href="mailto:mansikumari2535@gmail.com"
+                className="font-semibold text-[#D96B12] underline"
+              >
+                mansikumari2535@gmail.com
+              </a>{' '}
+              पर संपर्क करें। हम इस नीति को समय-समय पर अद्यतन कर सकते हैं।
             </p>
           </>
         ) : (
@@ -488,11 +564,12 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
 
             <h2 className="text-xl font-bold text-[#0F2347]">2. Local Browser Storage (localStorage)</h2>
             <p>
-              Your quiz history, personal best scores, Daily Challenge streaks, and completed Indian
-              Culture study modules are stored strictly inside your own browser’s{' '}
-              <code>localStorage</code> (<code>bharat_quizverse_progress_v1</code> and{' '}
-              <code>bharat_culture_studied_v1</code>). This data never leaves your device for user
-              profiling and can be cleared anytime from your{' '}
+              Your quiz history, personal best scores, Daily Challenge streaks, check-in rewards, and
+              completed Indian Culture study modules are stored strictly inside your own browser’s{' '}
+              <code>localStorage</code> (including <code>bharat_quizverse_progress_v1</code>,{' '}
+              <code>bharat_quizverse_check_in_v1</code>, and{' '}
+              <code>bharat_culture_studied_v1</code>). This progress data can be cleared anytime from
+              your{' '}
               <a
                 href={buildPath('/profile', lang)}
                 onClick={(e) => handleNav(e, buildPath('/profile', lang))}
@@ -503,20 +580,71 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
               .
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">3. Bharat WebBot (Independent Web Search Chatbot)</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">3. Bharat WebBot &amp; External Lookups</h2>
             <p>
-              When you ask a question in Bharat WebBot, our independent server checks your request,
-              searches Bharat QuizVerse guides and our 5-day festival calendar, and queries public
-              Wikipedia and DuckDuckGo endpoints statelessly without storing conversation history in a
-              user database. Conversations stay ephemeral in your active browser session. Please avoid
-              entering private personal details in chat prompts.
+              When you ask a question in Bharat WebBot, our assistant searches Bharat QuizVerse
+              guides, our festival calendar, and public reference endpoints (such as Wikipedia,
+              Wikidata, Open-Meteo, Frankfurter, and Free Dictionary API) statelessly without
+              storing conversation history in a user database. Conversations remain in your active
+              browser session. Please avoid entering private personal details in chat prompts.
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">4. 100% Ad-Free Learning Experience</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">4. Google AdSense, Advertising &amp; Cookies</h2>
             <p>
-              Bharat QuizVerse is entirely ad-free. There are no third-party banner ads, sponsored
-              popups, or ad network tracking scripts across the platform, providing learners and culture
-              enthusiasts with an uncluttered, fast, and respectful learning environment.
+              To keep Bharat QuizVerse free and accessible to learners, we use or may display ads
+              served by <strong>Google AdSense</strong> and approved third-party advertising
+              vendors. Third-party vendors, including Google, use <strong>cookies</strong> to serve
+              ads based on a user’s prior visits to this website or other websites. Google’s use of
+              advertising cookies enables it and its partners to serve ads to users based on their
+              visit to Bharat QuizVerse and/or other sites on the Internet.
+            </p>
+            <p>
+              You may opt out of personalized advertising at any time by visiting{' '}
+              <a
+                href="https://myadcenter.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#D96B12] underline"
+              >
+                Google Ads Settings (My Ad Center)
+              </a>
+              , reviewing{' '}
+              <a
+                href="https://policies.google.com/technologies/ads"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#D96B12] underline"
+              >
+                Google Advertising Technologies
+              </a>
+              , or opting out of third-party vendor cookies via{' '}
+              <a
+                href="https://www.aboutads.info/choices/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#D96B12] underline"
+              >
+                www.aboutads.info
+              </a>
+              . Our authorized sellers file is published publicly at{' '}
+              <a href="/ads.txt" className="font-semibold text-[#D96B12] underline">
+                /ads.txt
+              </a>
+              .
+            </p>
+
+            <h2 className="text-xl font-bold text-[#0F2347]">5. Children’s Privacy &amp; Contact</h2>
+            <p>
+              Bharat QuizVerse does not knowingly collect personally identifiable information from
+              children under 13. If you have questions about this Privacy Policy, cookie choices, or
+              content on this site, please contact us at{' '}
+              <a
+                href="mailto:mansikumari2535@gmail.com"
+                className="font-semibold text-[#D96B12] underline"
+              >
+                mansikumari2535@gmail.com
+              </a>
+              . We may update this policy as our platform evolves.
             </p>
           </>
         )}
@@ -576,6 +704,13 @@ export function DisclaimerPage({ lang, currentPath, onNavigate }: PageProps) {
               रूपों में मनाए और पकाए जाते हैं। हमारे लेखों में प्रस्तुत विवरण प्रमुख प्रतिनिधि परंपराओं को
               दर्शाते हैं और किसी क्षेत्रीय भिन्नता को कमतर नहीं करते।
             </p>
+
+            <h2 className="text-xl font-bold text-[#0F2347]">4. बाहरी लिंक एवं विज्ञापन</h2>
+            <p>
+              वेबसाइट पर संदर्भ हेतु बाहरी शैक्षिक वेबसाइटों के लिंक (जैसे Wikipedia) और Google AdSense
+              द्वारा प्रस्तुत विज्ञापन दिखाई दे सकते हैं। हम किसी भी बाहरी तृतीय-पक्ष वेबसाइट की सामग्री
+              या नीतियों को नियंत्रित नहीं करते।
+            </p>
           </>
         ) : (
           <>
@@ -586,7 +721,7 @@ export function DisclaimerPage({ lang, currentPath, onNavigate }: PageProps) {
               educational enrichment and interactive self-assessment.
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">2. Official Exam & Statutory Verification</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">2. Official Exam &amp; Statutory Verification</h2>
             <p>
               While our editorial team carefully cross-checks state capitals, constitutional dates,
               UNESCO listings, and scientific milestones, administrative notifications and geographical
@@ -595,11 +730,19 @@ export function DisclaimerPage({ lang, currentPath, onNavigate }: PageProps) {
               Government of India gazettes, NCERT textbooks, and ASI publications.
             </p>
 
-            <h2 className="text-xl font-bold text-[#0F2347]">3. Regional & Cultural Variations</h2>
+            <h2 className="text-xl font-bold text-[#0F2347]">3. Regional &amp; Cultural Variations</h2>
             <p>
               India’s festivals, folk art styles, and regional cuisines vary lovingly across districts
               and households. Our guides highlight widely documented representative traditions and are
               never intended to exclude local variations.
+            </p>
+
+            <h2 className="text-xl font-bold text-[#0F2347]">4. External Links &amp; Advertising</h2>
+            <p>
+              Bharat QuizVerse may include reference links to third-party educational websites (such
+              as Wikipedia and Wikidata) and display advertisements served through Google AdSense. We
+              do not control or endorse the independent content or privacy practices of external
+              websites.
             </p>
           </>
         )}

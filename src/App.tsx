@@ -14,6 +14,7 @@ import {
   RouteProgressBar,
 } from './components/MotionPrimitives';
 import { BadgeUnlockPopup } from './components/BadgeUnlockPopup';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { WebSearchChatbot } from './components/WebSearchChatbot';
 import { KNOWLEDGE_ARTICLES } from './data/articles';
 import { QUIZ_MODES } from './data/quizzes';
@@ -240,6 +241,7 @@ export default function App() {
           onNavigate={navigate}
         />
         <BadgeUnlockPopup lang={route.lang} />
+        <CookieConsentBanner lang={route.lang} onNavigate={navigate} />
       </div>
     </MotionConfig>
   );

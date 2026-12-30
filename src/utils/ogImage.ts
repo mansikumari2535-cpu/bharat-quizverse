@@ -222,7 +222,7 @@ export function generateOgImageSvg(options: OgImageOptions = {}): string {
   <!-- Footer Watermark & Motto -->
   <g transform="translate(80, 545)">
     <text x="0" y="0" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" fill-opacity="0.9">
-      bharatquizverse.in
+      bharat-quizverse.vercel.app
     </text>
     <text x="1040" y="0" text-anchor="end" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="18" font-weight="600" fill="${accentGold}">
       सत्यमेव जयते · Incredible India
