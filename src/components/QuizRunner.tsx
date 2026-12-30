@@ -36,7 +36,9 @@ import { BADGE_TIER_COLORS, evaluateUserBadges } from '../utils/achievementBadge
 import { emitBadgeCelebration, type BadgeCelebrationItem } from '../utils/dailyCheckIn';
 import { openGlobalLeaderboard } from '../utils/leaderboard';
 import {
+  isStreakMilestoneCount,
   playCorrectSound,
+  playStreakMilestoneSound,
   playVictorySound,
   playWrongSound,
 } from '../utils/soundEffects';
@@ -123,8 +125,13 @@ export function QuizRunner({
   } | null>(null);
 
   const recordedRunRef = useRef(false);
+  const answerStreakRef = useRef(0);
   const onProgressChangeRef = useRef(onProgressChange);
   onProgressChangeRef.current = onProgressChange;
+
+  useEffect(() => {
+    answerStreakRef.current = 0;
+  }, [mode, questions]);
 
   const currentQuestion = questions[currentIndex];
   const selectedOption = currentQuestion ? selectedAnswers[currentQuestion.id] : undefined;
@@ -159,8 +166,15 @@ export function QuizRunner({
       return;
     }
     if (optionIndex === currentQuestion.correctIndex) {
-      playCorrectSound();
+      const nextStreak = answerStreakRef.current + 1;
+      answerStreakRef.current = nextStreak;
+      if (isStreakMilestoneCount(nextStreak)) {
+        playStreakMilestoneSound();
+      } else {
+        playCorrectSound(nextStreak);
+      }
     } else {
+      answerStreakRef.current = 0;
       playWrongSound();
     }
     setSelectedAnswers((prev) => ({
@@ -176,8 +190,10 @@ export function QuizRunner({
       setShowResults(true);
       const finalSummary = evaluateQuizAnswers(questions, selectedAnswers);
       let unlockedBadgeCount = 0;
+      let hitDailyStreakMilestone = false;
       if (!recordedRunRef.current) {
         recordedRunRef.current = true;
+        const previousDailyStreak = userProgress.dailyStreak.current;
         const result = recordCompletionWithHighlights({
           mode,
           correctCount: finalSummary.correctCount,
@@ -185,6 +201,9 @@ export function QuizRunner({
           dateKey,
         });
         setUserProgress(result.state);
+        hitDailyStreakMilestone =
+          result.state.dailyStreak.current > previousDailyStreak &&
+          isStreakMilestoneCount(result.state.dailyStreak.current);
         setRunHighlights({
           isNewHighScore: result.isNewHighScore,
           previousBestPercentage: result.previousBestPercentage,
@@ -210,7 +229,11 @@ export function QuizRunner({
         }
       }
       if (unlockedBadgeCount === 0) {
-        playVictorySound();
+        if (hitDailyStreakMilestone) {
+          playStreakMilestoneSound();
+        } else {
+          playVictorySound();
+        }
         if (finalSummary.percentage >= 50) {
           triggerFestiveCelebration(0.5, 0.35, finalSummary.percentage >= 80 ? 85 : 55);
         }
@@ -220,6 +243,7 @@ export function QuizRunner({
 
   const handleReset = () => {
     recordedRunRef.current = false;
+    answerStreakRef.current = 0;
     setCurrentIndex(0);
     setSelectedAnswers({});
     setShowResults(false);
@@ -934,6 +958,7 @@ export function QuizRunner({
 
                       <motion.button
                         type="button"
+                        data-sound={currentIndex + 1 < questions.length ? undefined : 'custom'}
                         onClick={handleNext}
                         whileHover={prefersReduced ? undefined : { scale: 1.02 }}
                         whileTap={prefersReduced ? undefined : { scale: 0.97 }}

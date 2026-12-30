@@ -111,6 +111,14 @@ export function GlobalButtonFeedback() {
     if (typeof window === 'undefined') return;
     let nextId = 1;
 
+    const triggerInteractiveSound = (interactive: HTMLElement | null) => {
+      if (!interactive) return;
+      const soundMode = interactive.dataset.sound;
+      if (soundMode !== 'none' && soundMode !== 'custom') {
+        playClickSound();
+      }
+    };
+
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -119,10 +127,7 @@ export function GlobalButtonFeedback() {
       ) as HTMLElement | null;
       if (!interactive) return;
 
-      const soundMode = interactive.dataset.sound;
-      if (soundMode !== 'none' && soundMode !== 'custom') {
-        playClickSound();
-      }
+      triggerInteractiveSound(interactive);
 
       if (prefersReduced) return;
       const id = nextId++;
@@ -133,8 +138,23 @@ export function GlobalButtonFeedback() {
       }, 560);
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const interactive = target.closest(
+        'button:not(:disabled), [role="button"], a[href]',
+      ) as HTMLElement | null;
+      triggerInteractiveSound(interactive);
+    };
+
     document.addEventListener('pointerdown', handlePointerDown, { passive: true });
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [prefersReduced]);
 
   if (prefersReduced || ripples.length === 0) return null;

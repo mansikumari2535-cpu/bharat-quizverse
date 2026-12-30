@@ -9,10 +9,28 @@ import {
   type BadgeCelebrationItem,
 } from '../utils/dailyCheckIn';
 import { triggerFestiveCelebration } from '../utils/festiveConfetti';
-import { playBadgeUnlockSound, playCheckInSound } from '../utils/soundEffects';
+import {
+  isStreakMilestoneCount,
+  playBadgeUnlockSound,
+  playCheckInSound,
+  playStreakMilestoneSound,
+} from '../utils/soundEffects';
 
 interface BadgeUnlockPopupProps {
   lang: Lang;
+}
+
+function playCelebrationAudioForItem(item: BadgeCelebrationItem | undefined): void {
+  if (!item) return;
+  if (item.kind === 'badge') {
+    playBadgeUnlockSound();
+  } else if (item.kind === 'check-in') {
+    if (typeof item.streakCount === 'number' && isStreakMilestoneCount(item.streakCount)) {
+      playStreakMilestoneSound();
+    } else {
+      playCheckInSound();
+    }
+  }
 }
 
 export function BadgeUnlockPopup({ lang }: BadgeUnlockPopupProps) {
@@ -25,11 +43,10 @@ export function BadgeUnlockPopup({ lang }: BadgeUnlockPopupProps) {
       setQueue(items);
       setIndex(0);
       const first = items[0];
+      playCelebrationAudioForItem(first);
       if (first?.kind === 'badge') {
-        playBadgeUnlockSound();
         triggerFestiveCelebration(0.5, 0.38, 85);
       } else if (first?.kind === 'check-in') {
-        playCheckInSound();
         triggerFestiveCelebration(0.5, 0.4, 60);
       }
     });
@@ -58,11 +75,10 @@ export function BadgeUnlockPopup({ lang }: BadgeUnlockPopupProps) {
     if (index + 1 < queue.length) {
       const nextItem = queue[index + 1];
       setIndex(index + 1);
+      playCelebrationAudioForItem(nextItem);
       if (nextItem.kind === 'badge') {
-        playBadgeUnlockSound();
         triggerFestiveCelebration(0.5, 0.38, 80);
       } else if (nextItem.kind === 'check-in') {
-        playCheckInSound();
         triggerFestiveCelebration(0.5, 0.4, 55);
       }
     } else {
@@ -72,8 +88,8 @@ export function BadgeUnlockPopup({ lang }: BadgeUnlockPopupProps) {
 
   const handleReplay = () => {
     if (!active) return;
-    if (active.kind === 'check-in') {
-      playCheckInSound();
+    if (active.kind === 'check-in' || active.kind === 'badge') {
+      playCelebrationAudioForItem(active);
     } else {
       playBadgeUnlockSound();
     }
