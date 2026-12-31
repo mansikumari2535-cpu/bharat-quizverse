@@ -41,6 +41,11 @@ export function AboutPage({ lang, currentPath, onNavigate }: PageProps) {
         description={desc}
         lang={lang}
         pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'भारत क्विज़वर्स के बारे में, भारतीय ज्ञान मंच, द्विभाषी क्विज़, UPSC SSC अध्ययन'
+            : 'about Bharat QuizVerse, Indian knowledge platform, bilingual India quiz, educational quiz mission'
+        }
         breadcrumbs={[{ name: t(UI_COPY.footer.links.about, lang), path: buildPath('/about', lang) }]}
         schema={{
           '@context': 'https://schema.org',
@@ -207,6 +212,10 @@ export function ContactPage({ lang, currentPath, onNavigate }: PageProps) {
       ? 'संपर्क करें – भारत क्विज़वर्स'
       : 'Contact Us – Bharat QuizVerse';
   const desc = t(UI_COPY.contact.subtitle, lang);
+  const seoDesc =
+    lang === 'hi'
+      ? 'भारत क्विज़वर्स से क्विज़ सुझाव, तथ्य सुधार, हिंदी अनुवाद, कॉपीराइट प्रश्नों या नए भारतीय GK अध्ययन विषयों के लिए सीधे संपर्क करें।'
+      : 'Contact Bharat QuizVerse for quiz feedback, factual corrections, Hindi translation notes, copyright queries, or new India GK topic ideas.';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -237,15 +246,20 @@ export function ContactPage({ lang, currentPath, onNavigate }: PageProps) {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       <SeoHead
         title={title}
-        description={desc}
+        description={seoDesc}
         lang={lang}
         pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'भारत क्विज़वर्स संपर्क, सुझाव, प्रश्नोत्तरी सहायता, संपादकीय ईमेल'
+            : 'contact Bharat QuizVerse, quiz feedback, editorial desk, suggest India GK topics'
+        }
         breadcrumbs={[{ name: t(UI_COPY.footer.links.contact, lang), path: buildPath('/contact', lang) }]}
         schema={{
           '@context': 'https://schema.org',
           '@type': 'ContactPage',
           name: title,
-          description: desc,
+          description: seoDesc,
           inLanguage: lang,
           url: `https://bharat-quizverse.vercel.app${buildPath('/contact', lang)}`,
         }}
@@ -467,7 +481,7 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
       : 'Privacy Policy – Bharat QuizVerse';
   const desc =
     lang === 'hi'
-      ? 'भारत क्विज़वर्स की विस्तृत गोपनीयता नीति: स्थानीय ब्राउज़र स्टोरेज, Bharat WebBot वेब खोज और कुकीज़ संबंधी पारदर्शिता।'
+      ? 'भारत क्विज़वर्स की विस्तृत गोपनीयता नीति: स्थानीय ब्राउज़र स्टोरेज, Bharat WebBot खोज, विज्ञापन कुकीज़ और उपयोगकर्ता डेटा नियंत्रण।'
       : 'Detailed Privacy Policy for Bharat QuizVerse explaining browser storage, Bharat WebBot web search handling, cookies, and user controls.';
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -482,6 +496,11 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
         description={desc}
         lang={lang}
         pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'गोपनीयता नीति, भारत क्विज़वर्स, कुकीज़ नीति, स्थानीय स्टोरेज'
+            : 'Bharat QuizVerse privacy policy, localStorage privacy, cookies policy, Google AdSense notice'
+        }
         breadcrumbs={[{ name: t(UI_COPY.footer.links.privacy, lang), path: buildPath('/privacy-policy', lang) }]}
       />
       <Breadcrumbs
@@ -694,7 +713,7 @@ export function DisclaimerPage({ lang, currentPath, onNavigate }: PageProps) {
       : 'Disclaimer – Bharat QuizVerse';
   const desc =
     lang === 'hi'
-      ? 'भारत क्विज़वर्स पर प्रकाशित शैक्षिक सामग्री, संदर्भ स्रोतों और सामान्य ज्ञान क्विज़ के लिए विस्तृत अस्वीकरण।'
+      ? 'भारत क्विज़वर्स पर प्रकाशित शैक्षिक सामग्री, आधिकारिक संदर्भ स्रोतों, सांस्कृतिक विविधता और सामान्य ज्ञान क्विज़ हेतु अस्वीकरण।'
       : 'Detailed editorial and educational disclaimer covering factual references, competitive exam guidance, and cultural materials on Bharat QuizVerse.';
 
   return (
@@ -704,6 +723,11 @@ export function DisclaimerPage({ lang, currentPath, onNavigate }: PageProps) {
         description={desc}
         lang={lang}
         pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'अस्वीकरण, भारत क्विज़वर्स, शैक्षिक संदर्भ, परीक्षा तैयारी सूचना'
+            : 'Bharat QuizVerse disclaimer, educational disclaimer, India GK reference sources'
+        }
         breadcrumbs={[{ name: t(UI_COPY.footer.links.disclaimer, lang), path: buildPath('/disclaimer', lang) }]}
       />
       <Breadcrumbs
@@ -798,8 +822,8 @@ export function TermsPage({ lang, currentPath, onNavigate }: PageProps) {
       : 'Terms of Use – Bharat QuizVerse';
   const desc =
     lang === 'hi'
-      ? 'भारत क्विज़वर्स वेबसाइट, क्विज़ प्रश्न बैंक और ज्ञान केंद्र सामग्री के उपयोग की शर्तें।'
-      : 'Terms of Use governing access to Bharat QuizVerse quizzes, Indian Culture study modules, and Knowledge Hub articles.';
+      ? 'भारत क्विज़वर्स की उपयोग शर्तें जानें—निःशुल्क शैक्षिक व कक्षा उपयोग, बौद्धिक संपदा सुरक्षा, सामग्री अद्यतन और प्लेटफ़ॉर्म नीतियां।'
+      : 'Terms of Use governing access to Bharat QuizVerse quizzes, Indian Culture study modules, Knowledge Hub guides, and fair classroom use.';
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
@@ -808,6 +832,11 @@ export function TermsPage({ lang, currentPath, onNavigate }: PageProps) {
         description={desc}
         lang={lang}
         pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'उपयोग की शर्तें, भारत क्विज़वर्स, शैक्षिक उपयोग नीति'
+            : 'Bharat QuizVerse terms of use, educational quiz terms, fair classroom use'
+        }
         breadcrumbs={[{ name: t(UI_COPY.footer.links.terms, lang), path: buildPath('/terms', lang) }]}
       />
       <Breadcrumbs

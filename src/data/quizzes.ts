@@ -20,8 +20,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'दैनिक भारत चैलेंज क्विज़ – भारत क्विज़वर्स',
     },
     seoDescription: {
-      en: 'Play today’s 6-question Daily India Challenge covering Indian states, monuments, food, and general knowledge.',
-      hi: 'भारतीय राज्यों, स्मारकों, व्यंजनों और सामान्य ज्ञान पर आधारित आज का 6-प्रश्नीय दैनिक भारत चैलेंज खेलें।',
+      en: 'Play today’s free 6-question Daily India Challenge quiz on Indian states, monuments, food, history, and general knowledge in English and Hindi.',
+      hi: 'भारतीय राज्यों, प्रसिद्ध स्मारकों, व्यंजनों, इतिहास और सामान्य ज्ञान पर आधारित आज का निःशुल्क 6-प्रश्नीय दैनिक भारत चैलेंज क्विज़ खेलें और अपनी स्ट्रीक बढ़ाएं।',
     },
     motif: 'india-heritage',
     image: '/src/assets/images/hero_india_heritage_1795925508911.jpg',
@@ -46,11 +46,11 @@ export const QUIZ_MODES: QuizModeMeta[] = [
     },
     seoTitle: {
       en: 'India GK Quiz (English & Hindi) – Bharat QuizVerse',
-      hi: 'भारत सामान्य ज्ञान क्विज़ (हिंदी और अंग्रेजी) – भारत क्विज़वर्स',
+      hi: 'भारत सामान्य ज्ञान (GK) क्विज़ – भारत क्विज़वर्स',
     },
     seoDescription: {
-      en: 'Answer multiple-choice India GK questions with instant explanations in English and Hindi.',
-      hi: 'हिंदी और अंग्रेजी में तुरंत व्याख्या के साथ भारत सामान्य ज्ञान के बहुविकल्पीय प्रश्न हल करें।',
+      en: 'Practice free India GK multiple-choice questions on the Constitution, ISRO, rivers, history, and awards with instant answers in English and Hindi.',
+      hi: 'भारतीय संविधान, इसरो मिशन, नदियों, इतिहास और राष्ट्रीय सम्मानों पर हिंदी और अंग्रेजी में तुरंत व्याख्या के साथ भारत सामान्य ज्ञान (GK) क्विज़ खेलें।',
     },
     motif: 'gk-constitution',
     image: '/src/assets/images/india_gk_heritage_1797079774812.jpg',
@@ -78,8 +78,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'भारतीय राज्य पहचानो क्विज़ – भारत क्विज़वर्स',
     },
     seoDescription: {
-      en: 'Identify Indian states using regional clues and discover fascinating state facts in English and Hindi.',
-      hi: 'क्षेत्रीय संकेतों की मदद से भारतीय राज्यों को पहचानें और रोचक तथ्य जानें।',
+      en: 'Guess all 28 Indian states and 8 UTs from capitals, rivers, festivals, and cultural clues. Play free bilingual geography quizzes with instant facts.',
+      hi: 'राजधानियों, नदियों, त्योहारों और सांस्कृतिक संकेतों की मदद से भारत के 28 राज्यों व 8 केंद्र शासित प्रदेशों को पहचानें और रोचक भूगोल तथ्य तुरंत जानें।',
     },
     motif: 'state-rajasthan',
     image: '/src/assets/images/indian_states_rajasthan_1797079775870.jpg',
@@ -107,8 +107,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'भारतीय स्मारक पहचानो क्विज़ – भारत क्विज़वर्स',
     },
     seoDescription: {
-      en: 'Identify iconic Indian monuments with architectural photos and historical facts in English and Hindi.',
-      hi: 'ऐतिहासिक तस्वीरों और तथ्यों के साथ भारत के प्रसिद्ध स्मारकों को पहचानने की क्विज़ खेलें।',
+      en: 'Identify iconic Indian monuments like the Taj Mahal, Konark Sun Temple, and Ajanta Caves with heritage photos and history facts in English and Hindi.',
+      hi: 'ताजमहल, कोणार्क सूर्य मंदिर और अजंता गुफाओं जैसे प्रसिद्ध भारतीय स्मारकों को तस्वीरों और ऐतिहासिक तथ्यों के साथ पहचानने की निःशुल्क क्विज़ खेलें।',
     },
     motif: 'taj-mahal',
     image: '/src/assets/images/monument_taj_mahal_1795925510297.jpg',
@@ -136,8 +136,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'भारतीय व्यंजन और क्षेत्रीय भोजन क्विज़ – भारत क्विज़वर्स',
     },
     seoDescription: {
-      en: 'Test your knowledge of famous Indian dishes, states of origin, and culinary heritage.',
-      hi: 'प्रसिद्ध भारतीय व्यंजनों, उनके मूल राज्यों और पाक विरासत पर आधारित क्विज़ खेलें।',
+      en: 'Test your knowledge of famous Indian dishes, spices, sweets, and home states—from Masala Dosa to Litti Chokha—in our free English and Hindi food quiz.',
+      hi: 'मसाला डोसा से लिट्टी चोखा और रोगन जोश तक भारत के प्रसिद्ध क्षेत्रीय व्यंजनों, मिठाइयों और उनके मूल राज्यों पर हिंदी व अंग्रेजी में रोचक क्विज़ खेलें।',
     },
     motif: 'masala-dosa',
     image: '/src/assets/images/food_masala_dosa_1795925511083.jpg',
@@ -166,7 +166,7 @@ export const QUIZ_MODES: QuizModeMeta[] = [
     },
     seoDescription: {
       en: 'Play our leveled Indian Culture quiz on Bharatanatyam, Patan Patola, Carnatic music, Navarasa, and UNESCO heritage in English and Hindi.',
-      hi: 'भरतनाट्यम, पाटण पाटोला, कर्नाटक संगीत, नवरस और यूनेस्को विरासत पर स्तरवार भारतीय संस्कृति क्विज़ खेलें।',
+      hi: 'भरतनाट्यम, पाटण पाटोला, कर्नाटक संगीत, नवरस सिद्धांत और यूनेस्को अमूर्त विरासत पर हिंदी और अंग्रेजी में स्तरवार भारतीय संस्कृति क्विज़ खेलें।',
     },
     motif: 'gk-dance',
     image: '/src/assets/images/indian_culture_dance_1797079776595.jpg',

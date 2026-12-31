@@ -110,7 +110,10 @@ export function CultureStudyPage({ lang, currentPath, onNavigate }: CultureStudy
     lang === 'hi'
       ? 'भारतीय संस्कृति अध्ययन केंद्र | भारत क्विज़वर्स'
       : 'Indian Culture Study Studio | Bharat QuizVerse';
-  const seoDesc = t(UI_COPY.cultureStudy.subtitle, lang);
+  const seoDesc =
+    lang === 'hi'
+      ? t(UI_COPY.cultureStudy.subtitle, lang)
+      : 'Study India’s classical dances, music lineages, GI-tagged handlooms, temple architecture, tribal arts, and heritage across three levels.';
   const cultureSchema = {
     '@context': 'https://schema.org',
     '@type': 'LearningResource',

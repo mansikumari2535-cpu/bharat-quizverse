@@ -78,7 +78,10 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
     lang === 'hi'
       ? 'ज्ञान केंद्र – भारत GK अध्ययन गाइड | भारत क्विज़वर्स'
       : 'Knowledge Hub – India Study Guides | Bharat QuizVerse';
-  const seoDesc = t(UI_COPY.knowledge.hubSubtitle, lang);
+  const seoDesc =
+    lang === 'hi'
+      ? 'भारत के 28 राज्यों, प्रसिद्ध स्मारकों, इतिहास, संस्कृति, भूगोल और व्यंजनों पर निःशुल्क GK अध्ययन गाइड, संदर्भ तालिकाएं और अभ्यास क्विज़।'
+      : 'Read free India GK study guides covering 28 states, famous monuments, history, culture, geography, and food with tables and linked quizzes.';
 
   const levelOptions: Array<{ id: QuizLevelFilter; label: string }> = [
     { id: 'all', label: t(UI_COPY.levels.all, lang) },
@@ -560,6 +563,11 @@ export function ArticleDetailPage({
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
 
   const canonicalArticleUrl = `https://bharat-quizverse.vercel.app${buildPath(`/knowledge/${article.slug}`, lang)}`;
+  const absoluteArticleImage = article.image
+    ? article.image.startsWith('http')
+      ? article.image
+      : `https://bharat-quizverse.vercel.app${article.image}`
+    : 'https://bharat-quizverse.vercel.app/api/og-image';
   const wordCount = article.sections
     .flatMap((s) => s.paragraphs[lang])
     .join(' ')
@@ -571,6 +579,7 @@ export function ArticleDetailPage({
     '@type': 'Article',
     headline: t(article.title, lang),
     description: t(article.seoDescription, lang),
+    image: [absoluteArticleImage],
     datePublished: article.publishedDate,
     dateModified: '2026-12-31',
     inLanguage: lang,
@@ -627,9 +636,10 @@ export function ArticleDetailPage({
         description={t(article.seoDescription, lang)}
         lang={lang}
         pathname={currentPath}
+        image={article.image}
         type="article"
         publishedTime={article.publishedDate}
-        keywords={`${t(article.title, lang)}, ${t(article.categoryLabel, lang)}, Bharat QuizVerse, India GK`}
+        keywords={`${t(article.title, lang)}, ${t(article.categoryLabel, lang)}, India general knowledge, Indian culture, Indian history, Bharat QuizVerse`}
         breadcrumbs={[
           { name: t(UI_COPY.nav.knowledge, lang), path: buildPath('/knowledge', lang) },
           { name: t(article.title, lang), path: buildPath(`/knowledge/${article.slug}`, lang) },
@@ -703,6 +713,7 @@ export function ArticleDetailPage({
           caption={t(article.categoryLabel, lang)}
           aspectClass="aspect-[16/9]"
           className="rounded-xl border border-slate-200 shadow-md"
+          priority
         />
         <figcaption className="mt-2 text-xs italic text-slate-500">
           {t(article.imageAlt, lang)}

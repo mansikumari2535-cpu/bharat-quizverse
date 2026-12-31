@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import {
   FestivalAmbientBackdrop,
@@ -13,6 +13,7 @@ import {
   MotionPageTransition,
   RouteProgressBar,
 } from './components/MotionPrimitives';
+import { AvatarStudioModal } from './components/AvatarStudioModal';
 import { BadgeUnlockPopup } from './components/BadgeUnlockPopup';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { GlobalLeaderboardModal } from './components/GlobalLeaderboardModal';
@@ -36,8 +37,14 @@ import {
   TermsPage,
 } from './pages/TrustPages';
 import { resolveFestivalAtmosphere } from './utils/festivalAtmosphere';
+import {
+  parseSharedAvatarFromSearch,
+  subscribeToAvatarStudioOpen,
+} from './utils/avatarExport';
+import { resolveStoredAvatarValue } from './utils/avatarStudio';
 import { getLocalDateKey } from './utils/quizEngine';
 import { parseRoute } from './utils/routing';
+import { loadUserProgress, saveUserProfile } from './utils/userProgress';
 
 const FESTIVAL_LIGHTS_PREF_KEY = 'bharat_festival_lights_v1';
 
@@ -73,6 +80,11 @@ export default function App() {
   const [lightsEnabled, setLightsEnabled] = useState<boolean>(initialPrefs.lightsEnabled);
   const [bannerDismissed, setBannerDismissed] = useState<boolean>(false);
 
+  const [avatarStudioOpen, setAvatarStudioOpen] = useState(false);
+  const [avatarStudioTab, setAvatarStudioTab] = useState<'gallery' | 'custom'>('gallery');
+  const [avatarStudioInitial, setAvatarStudioInitial] = useState<string>('🦚');
+  const avatarSelectCallbackRef = useRef<((avatarValue: string) => void) | null>(null);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
@@ -91,6 +103,26 @@ export default function App() {
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sharedAvatar = parseSharedAvatarFromSearch(window.location.search);
+      if (sharedAvatar) {
+        setAvatarStudioTab('custom');
+        setAvatarStudioInitial(sharedAvatar);
+        setAvatarStudioOpen(true);
+      }
+    }
+    return subscribeToAvatarStudioOpen((payload) => {
+      const progress = loadUserProgress();
+      setAvatarStudioTab(payload.initialTab ?? 'gallery');
+      setAvatarStudioInitial(
+        payload.initialAvatar ?? resolveStoredAvatarValue(progress.profile?.avatarId),
+      );
+      avatarSelectCallbackRef.current = payload.onSelect ?? null;
+      setAvatarStudioOpen(true);
+    });
   }, []);
 
   const navigate = useCallback((nextPath: string) => {
@@ -243,6 +275,30 @@ export default function App() {
         />
         <BadgeUnlockPopup lang={route.lang} />
         <GlobalLeaderboardModal lang={route.lang} />
+        <AvatarStudioModal
+          isOpen={avatarStudioOpen}
+          lang={route.lang}
+          initialTab={avatarStudioTab}
+          initialAvatar={avatarStudioInitial}
+          onSelectAvatar={(avatarValue) => {
+            if (avatarSelectCallbackRef.current) {
+              avatarSelectCallbackRef.current(avatarValue);
+            } else {
+              const progress = loadUserProgress();
+              saveUserProfile({
+                displayName:
+                  progress.profile?.displayName ||
+                  (route.lang === 'hi' ? 'भारत जिज्ञासु' : 'Bharat Explorer'),
+                titleKey: progress.profile?.titleKey || 'explorer',
+                avatarId: avatarValue,
+              });
+            }
+          }}
+          onClose={() => {
+            avatarSelectCallbackRef.current = null;
+            setAvatarStudioOpen(false);
+          }}
+        />
         <CookieConsentBanner lang={route.lang} onNavigate={navigate} />
       </div>
     </MotionConfig>

@@ -12,8 +12,10 @@ import {
   Check,
   Crown,
   Flame,
+  Grid,
   LogIn,
   LogOut,
+  Palette,
   RefreshCw,
   Sparkles,
   Trash2,
@@ -23,8 +25,15 @@ import {
 } from 'lucide-react';
 import type { Lang } from '../types/bharat';
 import { USER_AVATARS } from '../utils/achievementBadges';
+import {
+  PRESET_AVATAR_COUNT,
+  describeAvatarValue,
+  resolveStoredAvatarValue,
+} from '../utils/avatarStudio';
 import { getCheckInSummary, loadCheckInState } from '../utils/dailyCheckIn';
 import { auth, googleProvider } from '../utils/firebase';
+import { AvatarDisplay } from './AvatarDisplay';
+import { AvatarStudioModal } from './AvatarStudioModal';
 import {
   computeLocalLeaderboardMetrics,
   sanitizeDisplayName,
@@ -41,7 +50,11 @@ import {
 } from '../utils/leaderboardService';
 import { getLocalDateKey } from '../utils/quizEngine';
 import { playMenuCloseSound, playMenuOpenSound } from '../utils/soundEffects';
-import { getDisplayStreak, loadUserProgress } from '../utils/userProgress';
+import {
+  getDisplayStreak,
+  loadUserProgress,
+  saveUserProfile,
+} from '../utils/userProgress';
 
 interface GlobalLeaderboardModalProps {
   lang: Lang;
@@ -184,6 +197,8 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
   const [nickname, setNickname] = useState('');
   const [selectedEmoji, setSelectedEmoji] = useState('🦚');
   const [isPublic, setIsPublic] = useState(true);
+  const [avatarStudioOpen, setAvatarStudioOpen] = useState(false);
+  const [avatarStudioTab, setAvatarStudioTab] = useState<'gallery' | 'custom'>('gallery');
 
   const todayKey = getLocalDateKey();
   const langRef = useRef(lang);
@@ -247,7 +262,7 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
   useEffect(() => {
     if (!isOpen) return;
     const progress = loadUserProgress();
-    const localAvatar = USER_AVATARS.find((a) => a.id === progress.profile?.avatarId)?.emoji;
+    const localAvatar = resolveStoredAvatarValue(progress.profile?.avatarId);
     if (myEntry) {
       setNickname(myEntry.displayName);
       setSelectedEmoji(myEntry.avatarEmoji);
@@ -258,12 +273,36 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
         user?.displayName?.split(' ')[0]?.trim() ||
         'Bharat Learner';
       setNickname((prev) => prev || sanitizeDisplayName(preferredName));
-      if (localAvatar) {
+      if (progress.profile?.avatarId) {
         setSelectedEmoji(localAvatar);
       }
       setIsPublic(true);
     }
   }, [isOpen, myEntry, user]);
+
+  const handleOpenAvatarStudio = (tab: 'gallery' | 'custom') => {
+    setAvatarStudioTab(tab);
+    setAvatarStudioOpen(true);
+  };
+
+  const handleSelectStudioAvatar = (avatarValue: string) => {
+    setSelectedEmoji(avatarValue);
+    const progress = loadUserProgress();
+    saveUserProfile({
+      displayName: progress.profile?.displayName || nickname || 'Bharat Explorer',
+      titleKey: progress.profile?.titleKey || 'explorer',
+      avatarId: avatarValue,
+    });
+    setStatusMsg(
+      user
+        ? lang === 'hi'
+          ? 'नया अवतार चुना गया! लीडरबोर्ड पर दिखाने के लिए "स्कोर और स्ट्रीक सिंक करें" दबाएं।'
+          : 'Avatar updated! Click "Sync Score & Streak" to publish it on the Global Leaderboard.'
+        : lang === 'hi'
+          ? 'नया अवतार आपकी स्थानीय प्रोफ़ाइल में सहेज लिया गया!'
+          : 'Avatar saved to your profile and ready for the Global Leaderboard!',
+    );
+  };
 
   const loadLeaderboard = useCallback(async () => {
     setLoading(true);
@@ -572,11 +611,21 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
 
               {/* Your Standing & Sync Panel */}
               <div className="mb-5 rounded-2xl border border-amber-200 bg-white p-4 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-xl">
-                      {selectedEmoji}
-                    </span>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenAvatarStudio('gallery')}
+                      title={lang === 'hi' ? 'अवतार बदलें (2,400+)' : 'Change Avatar (2,400+)'}
+                      className="group relative rounded-full focus-visible:outline-2 focus-visible:outline-[#D96B12]"
+                    >
+                      <AvatarDisplay
+                        avatar={selectedEmoji}
+                        size={48}
+                        alt={describeAvatarValue(selectedEmoji, lang)}
+                        className="ring-2 ring-amber-200 transition-transform group-hover:scale-105"
+                      />
+                    </button>
                     <div>
                       <div className="text-sm font-bold text-[#0F2347]">
                         {user
@@ -600,38 +649,61 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
                     </div>
                   </div>
 
-                  {!user ? (
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => void handleSignIn()}
-                      disabled={signingIn}
-                      className="btn-3d-saffron inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white disabled:opacity-65 sm:text-sm"
+                      onClick={() => handleOpenAvatarStudio('gallery')}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-[#9A3412] whitespace-nowrap hover:bg-amber-100"
                     >
-                      {signingIn ? (
-                        <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <LogIn className="h-4 w-4" aria-hidden="true" />
-                      )}
+                      <Grid className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
-                        {signingIn
-                          ? lang === 'hi'
-                            ? 'साइन इन हो रहा है...'
-                            : 'Signing in...'
-                          : lang === 'hi'
-                            ? 'Google से जुड़ें'
-                            : 'Sign in with Google'}
+                        {lang === 'hi'
+                          ? `${PRESET_AVATAR_COUNT.toLocaleString()}+ अवतार`
+                          : `${PRESET_AVATAR_COUNT.toLocaleString()}+ Avatars`}
                       </span>
                     </button>
-                  ) : (
                     <button
                       type="button"
-                      onClick={() => void handleSignOut()}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      onClick={() => handleOpenAvatarStudio('custom')}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#0F2347] whitespace-nowrap hover:bg-slate-50"
                     >
-                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{lang === 'hi' ? 'साइन आउट' : 'Sign Out'}</span>
+                      <Palette className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
+                      <span>{lang === 'hi' ? 'कस्टम अवतार' : 'Custom Studio'}</span>
                     </button>
-                  )}
+
+                    {!user ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleSignIn()}
+                        disabled={signingIn}
+                        className="btn-3d-saffron inline-flex min-h-[38px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white whitespace-nowrap disabled:opacity-65 sm:text-sm"
+                      >
+                        {signingIn ? (
+                          <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <LogIn className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        <span>
+                          {signingIn
+                            ? lang === 'hi'
+                              ? 'साइन इन हो रहा है...'
+                              : 'Signing in...'
+                            : lang === 'hi'
+                              ? 'Google से जुड़ें'
+                              : 'Sign in with Google'}
+                        </span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleSignOut()}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap hover:bg-slate-100"
+                      >
+                        <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{lang === 'hi' ? 'साइन आउट' : 'Sign Out'}</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Signed-in customization & sync controls */}
@@ -657,10 +729,26 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
                       </div>
                       <div className="sm:col-span-6">
                         <span className="block text-[11px] font-semibold text-slate-600">
-                          {lang === 'hi' ? 'अवतार चुनें' : 'Choose Avatar'}
+                          {lang === 'hi' ? 'अवतार चुनें (2,400+ व कस्टम)' : 'Choose Avatar (2,400+ & Custom)'}
                         </span>
-                        <div className="mt-1 flex flex-wrap gap-1.5">
-                          {USER_AVATARS.map((av) => (
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenAvatarStudio('gallery')}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 text-xs font-bold text-[#9A3412] hover:bg-amber-100"
+                          >
+                            <AvatarDisplay avatar={selectedEmoji} size={22} />
+                            <span>{lang === 'hi' ? 'गैलरी' : 'Browse 2,400+'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenAvatarStudio('custom')}
+                            className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-[#0F2347] hover:bg-slate-50"
+                          >
+                            <Palette className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
+                            <span>{lang === 'hi' ? 'कस्टम' : 'Custom'}</span>
+                          </button>
+                          {USER_AVATARS.slice(0, 4).map((av) => (
                             <button
                               key={av.id}
                               type="button"
@@ -779,10 +867,15 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
                           <div className="text-lg" aria-hidden="true">
                             {badgeMeta.medal}
                           </div>
-                          <div className="mt-1 text-2xl" aria-hidden="true">
-                            {entry.avatarEmoji}
+                          <div className="mt-1 flex justify-center">
+                            <AvatarDisplay
+                              avatar={entry.avatarEmoji}
+                              size={46}
+                              alt={`${entry.displayName} avatar`}
+                              className="ring-2 ring-white"
+                            />
                           </div>
-                          <div className="mt-1 truncate text-sm font-bold text-[#0F2347]">
+                          <div className="mt-1.5 truncate text-sm font-bold text-[#0F2347]">
                             {entry.displayName}
                           </div>
                           <div className="mt-1 text-lg font-extrabold text-[#D96B12] tabular-nums">
@@ -836,10 +929,12 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
                                   {index + 1}
                                 </td>
                                 <td className="px-3.5 py-2.5">
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-lg" aria-hidden="true">
-                                      {entry.avatarEmoji}
-                                    </span>
+                                  <div className="flex items-center gap-2.5">
+                                    <AvatarDisplay
+                                      avatar={entry.avatarEmoji}
+                                      size={30}
+                                      alt={`${entry.displayName} avatar`}
+                                    />
                                     <span className="truncate font-semibold text-[#0F2347]">
                                       {entry.displayName}
                                     </span>
@@ -873,6 +968,15 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
               )}
             </div>
           </motion.div>
+          <AvatarStudioModal
+            isOpen={avatarStudioOpen}
+            lang={lang}
+            initialTab={avatarStudioTab}
+            initialAvatar={selectedEmoji}
+            playerName={nickname}
+            onSelectAvatar={handleSelectStudioAvatar}
+            onClose={() => setAvatarStudioOpen(false)}
+          />
         </motion.div>
       ) : null}
     </AnimatePresence>

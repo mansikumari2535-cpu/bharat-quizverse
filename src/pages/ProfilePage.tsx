@@ -10,6 +10,7 @@ import {
   Edit3,
   Flame,
   History,
+  Palette,
   RotateCcw,
   Sparkles,
   Trash2,
@@ -18,9 +19,15 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { AchievementBadgeShowcase } from '../components/AchievementBadgeShowcase';
+import { AvatarDisplay } from '../components/AvatarDisplay';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DailyCheckInWidget } from '../components/DailyCheckInWidget';
 import { LocalLeaderboardSection } from '../components/LocalLeaderboardSection';
+import { openAvatarStudio } from '../utils/avatarExport';
+import {
+  PRESET_AVATAR_COUNT,
+  resolveStoredAvatarValue,
+} from '../utils/avatarStudio';
 import { openGlobalLeaderboard } from '../utils/leaderboard';
 import { AnimatedNumber, MotionReveal } from '../components/MotionPrimitives';
 import { SeoHead } from '../components/SeoHead';
@@ -139,9 +146,7 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
 
 
 
-  const currentAvatar =
-    USER_AVATARS.find((a) => a.id === (progress.profile?.avatarId || selectedAvatar)) ||
-    USER_AVATARS[0];
+  const currentAvatarValue = resolveStoredAvatarValue(progress.profile?.avatarId || selectedAvatar);
   const currentTitleKey = progress.profile?.titleKey || selectedTitle;
   const currentTitleText = USER_TITLES[currentTitleKey] || USER_TITLES.explorer;
 
@@ -197,9 +202,35 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
       <section className="mb-6 rounded-2xl border border-pink-200 bg-gradient-to-r from-[#FFF7ED] via-[#FDF2F8]/85 to-[#E0F2FE]/80 p-5 shadow-xs sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200 text-3xl shadow-inner border border-amber-300/40">
-              {currentAvatar.emoji}
-            </div>
+            <button
+              type="button"
+              onClick={() =>
+                openAvatarStudio({
+                  initialTab: 'custom',
+                  initialAvatar: currentAvatarValue,
+                  onSelect: (nextAvatar) => {
+                    setSelectedAvatar(nextAvatar);
+                    const updated = saveUserProfile({
+                      displayName:
+                        progress.profile?.displayName ||
+                        (lang === 'hi' ? 'भारत जिज्ञासु' : 'Bharat Explorer'),
+                      avatarId: nextAvatar,
+                      titleKey: currentTitleKey,
+                    });
+                    setProgress(updated);
+                  },
+                })
+              }
+              title={lang === 'hi' ? 'अवतार स्टूडियो खोलें' : 'Open Avatar Studio'}
+              className="group relative shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-[#D96B12]"
+            >
+              <AvatarDisplay
+                avatar={currentAvatarValue}
+                size={60}
+                alt={progress.profile?.displayName || 'Profile avatar'}
+                className="ring-2 ring-amber-300/70 transition-transform group-hover:scale-105"
+              />
+            </button>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-bold text-[#0F2347]">
@@ -223,18 +254,48 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsEditingProfile((prev) => !prev)}
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-[#0F2347] hover:border-[#D96B12] hover:bg-white transition-colors sm:self-auto"
-          >
-            <Edit3 className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
-            <span>
-              {isEditingProfile
-                ? t(UI_COPY.progress.cancelReset, lang)
-                : t(UI_COPY.progress.profileCustomizerTitle, lang)}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() =>
+                openAvatarStudio({
+                  initialTab: 'custom',
+                  initialAvatar: currentAvatarValue,
+                  onSelect: (nextAvatar) => {
+                    setSelectedAvatar(nextAvatar);
+                    const updated = saveUserProfile({
+                      displayName:
+                        progress.profile?.displayName ||
+                        (lang === 'hi' ? 'भारत जिज्ञासु' : 'Bharat Explorer'),
+                      avatarId: nextAvatar,
+                      titleKey: currentTitleKey,
+                    });
+                    setProgress(updated);
+                  },
+                })
+              }
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-[#9A3412] hover:bg-amber-100 transition-colors"
+            >
+              <Palette className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
+              <span>
+                {lang === 'hi'
+                  ? `${PRESET_AVATAR_COUNT.toLocaleString()}+ अवतार / कस्टम`
+                  : `${PRESET_AVATAR_COUNT.toLocaleString()}+ Avatars & Studio`}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsEditingProfile((prev) => !prev)}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-[#0F2347] hover:border-[#D96B12] hover:bg-white transition-colors"
+            >
+              <Edit3 className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
+              <span>
+                {isEditingProfile
+                  ? t(UI_COPY.progress.cancelReset, lang)
+                  : t(UI_COPY.progress.profileCustomizerTitle, lang)}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Profile Customization Drawer */}
@@ -266,7 +327,24 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
                 <span className="block text-xs font-bold text-slate-700">
                   {t(UI_COPY.progress.chooseAvatar, lang)}
                 </span>
-                <div className="mt-1 flex flex-wrap gap-2">
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openAvatarStudio({
+                        initialTab: 'gallery',
+                        initialAvatar: resolveStoredAvatarValue(selectedAvatar),
+                        onSelect: (nextAvatar) => setSelectedAvatar(nextAvatar),
+                      })
+                    }
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-2.5 text-xs font-bold text-[#9A3412] hover:bg-amber-100"
+                  >
+                    <AvatarDisplay
+                      avatar={resolveStoredAvatarValue(selectedAvatar)}
+                      size={22}
+                    />
+                    <span>{lang === 'hi' ? '2,400+ चुनें' : '2,400+ Studio'}</span>
+                  </button>
                   {USER_AVATARS.map((av) => (
                     <button
                       key={av.id}

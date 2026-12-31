@@ -23,6 +23,10 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
       ? 'क्विज़ और ज्ञान श्रेणियां – भारत क्विज़वर्स'
       : 'Quiz & Knowledge Categories – Bharat QuizVerse';
   const desc = t(UI_COPY.home.popularCategoriesSubtitle, lang);
+  const seoDesc =
+    lang === 'hi'
+      ? 'भारत क्विज़वर्स की सभी क्विज़ और अध्ययन श्रेणियां देखें—भारतीय राज्य, स्मारक, इतिहास, भूगोल, संस्कृति, त्योहार और क्षेत्रीय व्यंजन।'
+      : 'Browse Bharat QuizVerse categories across Indian states, monuments, history, geography, culture, festivals, and cuisine with linked quizzes.';
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -35,7 +39,7 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
       {
         '@type': 'CollectionPage',
         name: title,
-        description: desc,
+        description: seoDesc,
         inLanguage: lang,
         url: `https://bharat-quizverse.vercel.app${buildPath('/categories', lang)}`,
       },
@@ -56,7 +60,7 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <SeoHead
         title={title}
-        description={desc}
+        description={seoDesc}
         lang={lang}
         pathname={currentPath}
         keywords={

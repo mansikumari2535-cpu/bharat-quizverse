@@ -9,6 +9,7 @@ interface HeritageVisualProps {
   caption?: string;
   className?: string;
   aspectClass?: string;
+  priority?: boolean;
 }
 
 const MOTIF_STYLES: Record<
@@ -99,6 +100,7 @@ export function HeritageVisual({
   caption,
   className = '',
   aspectClass = 'aspect-[4/3]',
+  priority = false,
 }: HeritageVisualProps) {
   const [imgError, setImgError] = useState(false);
 
@@ -128,7 +130,9 @@ export function HeritageVisual({
           src={image}
           alt={alt}
           referrerPolicy="no-referrer"
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
+          fetchPriority={priority ? 'high' : 'auto'}
           onError={() => setImgError(true)}
           className="h-full w-full object-cover"
         />

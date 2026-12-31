@@ -16,7 +16,7 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
     },
     seoTitle: {
       en: '28 Indian States & 8 UTs Capitals | Bharat QuizVerse',
-      hi: '28 राज्य, 8 केंद्र शासित प्रदेश व राजधानियां | भारत क्विज़वर्स',
+      hi: '28 भारतीय राज्य व 8 UT राजधानियां | भारत क्विज़वर्स',
     },
     seoDescription: {
       en: 'Complete guide to all 28 Indian states and 8 union territories, their capitals, dual seasonal capitals, and regional groupings in English & Hindi.',

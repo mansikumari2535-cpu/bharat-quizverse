@@ -157,7 +157,10 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
     lang === 'hi'
       ? 'भारतीय पर्व व उत्सव कैलेंडर | भारत क्विज़वर्स'
       : 'Indian Festivals & Events Calendar | Bharat QuizVerse';
-  const seoDesc = t(UI_COPY.events.subtitle, lang);
+  const seoDesc =
+    lang === 'hi'
+      ? 'दिवाली, होली, नवरात्रि, छठ पूजा, फसल पर्वों और राष्ट्रीय दिवसों का भारतीय उत्सव कैलेंडर—तिथियां, क्षेत्रीय परंपराएं और विशेष व्यंजन जानें।'
+      : 'Explore India’s festival calendar covering Diwali, Holi, Navratri, Chhath, harvest days, and national holidays with regional origins and food.';
   const eventsSchema = {
     '@context': 'https://schema.org',
     '@graph': [

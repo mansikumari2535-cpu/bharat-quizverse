@@ -1,4 +1,4 @@
-import type { QuizMode } from '../types/bharat.ts';
+import type { QuizMode, UserProgressState } from '../types/bharat.ts';
 import { getLocalDateKey } from './quizEngine.ts';
 import type { StorageLike } from './userProgress.ts';
 
@@ -244,6 +244,119 @@ export function subscribeToLocalLeaderboard(
     const custom = event as CustomEvent<{ highlightId?: string }>;
     handler(custom.detail?.highlightId);
   };
+  const storageListener = (event: StorageEvent) => {
+    if (event.key === null || event.key === LOCAL_LEADERBOARD_STORAGE_KEY) {
+      handler();
+    }
+  };
   window.addEventListener(LOCAL_LEADERBOARD_EVENT, listener);
-  return () => window.removeEventListener(LOCAL_LEADERBOARD_EVENT, listener);
+  window.addEventListener('storage', storageListener);
+  return () => {
+    window.removeEventListener(LOCAL_LEADERBOARD_EVENT, listener);
+    window.removeEventListener('storage', storageListener);
+  };
 }
+
+export interface PersonalBestSummary {
+  score: number;
+  total: number;
+  percentage: number;
+  mode: QuizMode;
+  dateKey: string;
+  source: 'saved' | 'history';
+  initials?: string;
+}
+
+export interface StreakMilestone {
+  target: number;
+  remaining: number;
+  progressPct: number;
+}
+
+const STREAK_MILESTONES = [3, 7, 14, 30, 60, 100];
+
+/**
+ * Computes the next Daily Challenge streak milestone and percentage progress.
+ */
+export function getNextStreakMilestone(activeStreak: number): StreakMilestone {
+  const safeStreak = Math.max(0, Math.floor(activeStreak));
+  const target =
+    STREAK_MILESTONES.find((milestone) => milestone > safeStreak) ??
+    Math.ceil((safeStreak + 1) / 50) * 50;
+  const remaining = Math.max(0, target - safeStreak);
+  const progressPct = target > 0 ? Math.min(100, Math.round((safeStreak / target) * 100)) : 0;
+  return { target, remaining, progressPct };
+}
+
+/**
+ * Computes the player's highest recorded score across both saved Top-10 entries
+ * and local quiz history (plus per-mode bests), requiring no backend database.
+ */
+export function computePersonalBestSummary(
+  progress: UserProgressState,
+  localEntries: LocalScoreEntry[],
+): {
+  overallBest: PersonalBestSummary | null;
+  dailyBest: PersonalBestSummary | null;
+} {
+  const candidates: PersonalBestSummary[] = [];
+
+  for (const entry of localEntries) {
+    if (entry.total > 0) {
+      candidates.push({
+        score: entry.score,
+        total: entry.total,
+        percentage: entry.percentage,
+        mode: entry.mode,
+        dateKey: entry.dateKey,
+        source: 'saved',
+        initials: entry.initials,
+      });
+    }
+  }
+
+  for (const attempt of progress.recentHistory) {
+    if (attempt.totalQuestions > 0) {
+      candidates.push({
+        score: attempt.correctCount,
+        total: attempt.totalQuestions,
+        percentage: attempt.percentage,
+        mode: attempt.mode,
+        dateKey: attempt.dateKey,
+        source: 'history',
+      });
+    }
+  }
+
+  // Fallback for modeStats records older than the 50-item history cap
+  for (const [modeKey, stat] of Object.entries(progress.modeStats)) {
+    if (stat && stat.bestTotal > 0 && VALID_MODES.has(modeKey)) {
+      candidates.push({
+        score: stat.bestScore,
+        total: stat.bestTotal,
+        percentage: stat.bestPercentage,
+        mode: modeKey as QuizMode,
+        dateKey: stat.lastPlayedAt ? stat.lastPlayedAt.slice(0, 10) : '',
+        source: 'history',
+      });
+    }
+  }
+
+  const pickBest = (list: PersonalBestSummary[]): PersonalBestSummary | null => {
+    if (list.length === 0) return null;
+    const sorted = [...list].sort((a, b) => {
+      if (b.percentage !== a.percentage) return b.percentage - a.percentage;
+      if (b.score !== a.score) return b.score - a.score;
+      // Prefer saved initials entry on exact tie so the user sees their tag
+      if (a.source !== b.source) return a.source === 'saved' ? -1 : 1;
+      return b.dateKey.localeCompare(a.dateKey);
+    });
+    return sorted[0];
+  };
+
+  return {
+    overallBest: pickBest(candidates),
+    dailyBest: pickBest(candidates.filter((c) => c.mode === 'daily')),
+  };
+}
+

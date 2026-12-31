@@ -323,25 +323,80 @@ async function startServer() {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
 
+  interface ManifestEntry {
+    lang: 'en' | 'hi';
+    title: string;
+    description: string;
+    keywords: string;
+    type: 'website' | 'article';
+    image: string;
+    publishedTime?: string;
+    jsonLd: Record<string, unknown>;
+  }
+
+  let seoManifestCache: Record<string, ManifestEntry> | null = null;
+  function loadSeoManifest(): Record<string, ManifestEntry> {
+    if (seoManifestCache) return seoManifestCache;
+    try {
+      const manifestPath = path.resolve(__dirname, 'dist', 'seo-manifest.json');
+      if (fs.existsSync(manifestPath)) {
+        seoManifestCache = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as Record<
+          string,
+          ManifestEntry
+        >;
+        return seoManifestCache;
+      }
+    } catch {
+      // Ignore missing or unreadable manifest in dev
+    }
+    seoManifestCache = {};
+    return seoManifestCache;
+  }
+
+  function escapeAttr(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function injectOgMetadata(html: string, req: express.Request): string {
+    const canonicalOrigin = 'https://bharat-quizverse.vercel.app';
     const host = req.get('host') || `localhost:${PORT}`;
     const protocol =
       req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
     const baseUrl = `${protocol}://${host}`;
 
+    const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
     const { mode, score, total, band, streak, lang } = req.query;
-    const isHindi = req.path.startsWith('/hi') || lang === 'hi';
-    const currentLang = isHindi ? 'hi' : 'en';
+    const isHindi = cleanPath === '/hi' || cleanPath.startsWith('/hi/') || lang === 'hi';
+    const currentLang: 'en' | 'hi' = isHindi ? 'hi' : 'en';
+    const isSharedScoreUrl = typeof score === 'string' && typeof total === 'string';
+    const isProfileRoute = cleanPath === '/profile' || cleanPath === '/hi/profile';
 
-    let ogImageUrl = `${baseUrl}/api/og-image`;
-    let ogTitle = isHindi
-      ? 'भारत क्विज़वर्स – भारत को जानें। अपना ज्ञान परखें।'
-      : 'Bharat QuizVerse – Explore India. Test Your Knowledge.';
-    let ogDescription = isHindi
-      ? 'भारतीय राज्यों, ऐतिहासिक स्मारकों, व्यंजनों, इतिहास और संस्कृति पर आधारित द्विभाषी क्विज़ एवं ज्ञान केंद्र।'
-      : 'Interactive bilingual quizzes on Indian states, heritage monuments, regional cuisine, and history.';
+    const manifest = loadSeoManifest();
+    const matched = manifest[cleanPath];
 
-    if (typeof score === 'string' && typeof total === 'string') {
+    let ogTitle =
+      matched?.title ??
+      (isHindi
+        ? 'भारत क्विज़वर्स – भारत GK, राज्य और स्मारक क्विज़'
+        : 'Bharat QuizVerse – India GK, State & Monument Quizzes');
+    let ogDescription =
+      matched?.description ??
+      (isHindi
+        ? 'भारतीय राज्यों, ऐतिहासिक स्मारकों, क्षेत्रीय व्यंजनों और सामान्य ज्ञान पर हिंदी व अंग्रेजी में निःशुल्क इंटरैक्टिव क्विज़ और विस्तृत अध्ययन लेख।'
+        : 'Explore India with free English and Hindi GK quizzes, Guess the State, Guess the Monument, Indian Food quizzes, and detailed study guides.');
+    const keywords = matched?.keywords;
+    const ogType = matched?.type ?? 'website';
+    let ogImageUrl = matched?.image
+      ? matched.image.startsWith('http')
+        ? matched.image
+        : `${baseUrl}${matched.image}`
+      : `${baseUrl}/api/og-image?lang=${currentLang}`;
+
+    if (isSharedScoreUrl) {
       const cleanScore = Number(score) || 0;
       const cleanTotal = Number(total) || 6;
       const percent = Math.round((cleanScore / cleanTotal) * 100);
@@ -359,25 +414,30 @@ async function startServer() {
         ogTitle = `Quiz Score: ${cleanScore}/${cleanTotal} (${percent}%) – Bharat QuizVerse`;
         ogDescription = `I scored ${cleanScore}/${cleanTotal} (${percent}%) on Bharat QuizVerse! Can you beat my score? Test your knowledge now!`;
       }
-    } else if (req.path.includes('/quiz/')) {
+    } else if (!matched && req.path.includes('/quiz/')) {
       const modeFromPath = req.path.split('/quiz/')[1]?.split('?')[0];
       if (modeFromPath) {
         ogImageUrl = `${baseUrl}/api/og-image?mode=${encodeURIComponent(modeFromPath)}&lang=${currentLang}`;
       }
     }
 
-    const canonicalOrigin = 'https://bharat-quizverse.vercel.app';
-    const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
     const canonicalUrl = `${canonicalOrigin}${cleanPath}`;
-    const isSharedScoreUrl = typeof score === 'string' && typeof total === 'string';
-    const robotsValue = isSharedScoreUrl
-      ? 'noindex, follow'
-      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    const enPath =
+      cleanPath === '/hi' ? '/' : cleanPath.startsWith('/hi/') ? cleanPath.slice(3) : cleanPath;
+    const hiPath = enPath === '/' ? '/hi' : `/hi${enPath}`;
+    const enAlternate = `${canonicalOrigin}${enPath}`;
+    const hiAlternate = `${canonicalOrigin}${hiPath}`;
+    const isSvgImage = ogImageUrl.includes('/api/og') || ogImageUrl.endsWith('.svg');
+
+    const robotsValue =
+      isSharedScoreUrl || isProfileRoute || (!matched && Object.keys(manifest).length > 0)
+        ? 'noindex, follow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
     let nextHtml = html;
     const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
-      const escaped = value.replace(/"/g, '&quot;');
-      const regex = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="[^"]*"\\s*/?>`, 'i');
+      const escaped = escapeAttr(value);
+      const regex = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="[\\s\\S]*?"\\s*/?>`, 'i');
       const tag = `<meta ${attr}="${key}" content="${escaped}" />`;
       if (regex.test(nextHtml)) {
         nextHtml = nextHtml.replace(regex, tag);
@@ -385,28 +445,59 @@ async function startServer() {
         nextHtml = nextHtml.replace('</head>', `    ${tag}\n  </head>`);
       }
     };
+    const setLink = (rel: string, href: string, hreflang?: string) => {
+      const escaped = escapeAttr(href);
+      const regex = hreflang
+        ? new RegExp(`<link\\s+rel="${rel}"\\s+hreflang="${hreflang}"\\s+href="[^"]*"\\s*/?>`, 'i')
+        : new RegExp(`<link\\s+rel="${rel}"\\s+href="[^"]*"\\s*/?>`, 'i');
+      const tag = hreflang
+        ? `<link rel="${rel}" hreflang="${hreflang}" href="${escaped}" />`
+        : `<link rel="${rel}" href="${escaped}" />`;
+      if (regex.test(nextHtml)) {
+        nextHtml = nextHtml.replace(regex, tag);
+      } else {
+        nextHtml = nextHtml.replace('</head>', `    ${tag}\n  </head>`);
+      }
+    };
 
-    const escapedTitle = ogTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    nextHtml = nextHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`);
-    nextHtml = nextHtml.replace(
-      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-      `<link rel="canonical" href="${canonicalUrl}" />`,
-    );
+    nextHtml = nextHtml.replace(/<html\s+lang="[^"]*"/i, `<html lang="${currentLang}"`);
+    nextHtml = nextHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttr(ogTitle)}</title>`);
+
+    setLink('canonical', canonicalUrl);
+    setLink('alternate', enAlternate, 'en');
+    setLink('alternate', hiAlternate, 'hi');
+    setLink('alternate', enAlternate, 'x-default');
 
     setMeta('name', 'description', ogDescription);
+    if (keywords) {
+      setMeta('name', 'keywords', keywords);
+    }
     setMeta('name', 'robots', robotsValue);
+    setMeta('property', 'og:type', ogType);
     setMeta('property', 'og:image', ogImageUrl);
     setMeta('property', 'og:image:width', '1200');
     setMeta('property', 'og:image:height', '630');
-    setMeta('property', 'og:image:type', 'image/svg+xml');
+    setMeta('property', 'og:image:type', isSvgImage ? 'image/svg+xml' : 'image/jpeg');
     setMeta('property', 'og:url', canonicalUrl);
     setMeta('property', 'og:title', ogTitle);
     setMeta('property', 'og:description', ogDescription);
     setMeta('property', 'og:locale', isHindi ? 'hi_IN' : 'en_IN');
+    setMeta('property', 'og:locale:alternate', isHindi ? 'en_IN' : 'hi_IN');
+    if (ogType === 'article' && matched?.publishedTime) {
+      setMeta('property', 'article:published_time', matched.publishedTime);
+    }
     setMeta('name', 'twitter:image', ogImageUrl);
     setMeta('name', 'twitter:card', 'summary_large_image');
     setMeta('name', 'twitter:title', ogTitle);
     setMeta('name', 'twitter:description', ogDescription);
+
+    if (matched?.jsonLd && !isSharedScoreUrl && !isProfileRoute) {
+      const safeJsonLd = JSON.stringify(matched.jsonLd).replace(/</g, '\\u003c');
+      nextHtml = nextHtml.replace(
+        /<script\s+id="bharat-quizverse-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+        `<script id="bharat-quizverse-jsonld" type="application/ld+json">\n      ${safeJsonLd}\n    </script>`,
+      );
+    }
 
     return nextHtml;
   }
@@ -442,15 +533,25 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { redirect: false, index: false }));
     app.get('*', (req, res) => {
-      const htmlPath = path.join(distDir, 'index.html');
-      if (fs.existsSync(htmlPath)) {
-        const raw = fs.readFileSync(htmlPath, 'utf-8');
+      const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
+      const prerenderedPath =
+        cleanPath === '/'
+          ? path.join(distDir, 'index.html')
+          : path.join(distDir, cleanPath.slice(1), 'index.html');
+      const fallbackPath = path.join(distDir, 'index.html');
+      const hasPrerendered =
+        prerenderedPath.startsWith(distDir + path.sep) && fs.existsSync(prerenderedPath);
+      const targetHtml = hasPrerendered ? prerenderedPath : fallbackPath;
+
+      if (fs.existsSync(targetHtml)) {
+        const raw = fs.readFileSync(targetHtml, 'utf-8');
+        const isSharedScore = Boolean(req.query.score && req.query.total);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.send(injectOgMetadata(raw, req));
+        res.send(hasPrerendered && !isSharedScore ? raw : injectOgMetadata(raw, req));
       } else {
-        res.sendFile(htmlPath);
+        res.status(404).send('Not found');
       }
     });
   }

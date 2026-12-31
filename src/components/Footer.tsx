@@ -98,7 +98,7 @@ export function Footer({ lang, currentPath, onNavigate, festivalControl }: Foote
               {t(UI_COPY.footer.knowledgeHeading, lang)}
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              {KNOWLEDGE_ARTICLES.slice(0, 5).map((article) => {
+              {KNOWLEDGE_ARTICLES.map((article) => {
                 const path = buildPath(`/knowledge/${article.slug}`, lang);
                 return (
                   <li key={article.slug}>
