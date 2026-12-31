@@ -107,13 +107,35 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
       ? 'भारतीय राज्यों, ऐतिहासिक स्मारकों, क्षेत्रीय व्यंजनों और सामान्य ज्ञान पर हिंदी व अंग्रेजी में इंटरैक्टिव क्विज़ और शैक्षिक लेख।'
       : 'Explore India through bilingual GK quizzes, Guess the State, Guess the Monument, Indian Food quizzes, Daily Challenges, and educational articles.';
 
+  const siteUrl =
+    typeof window !== 'undefined'
+      ? window.location.origin + buildPath('/', lang)
+      : `https://bharat-quizverse.vercel.app${buildPath('/', lang)}`;
   const homeSchema = {
     '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: t(UI_COPY.brandName, lang),
-    inLanguage: lang,
-    description: seoDesc,
-    url: typeof window !== 'undefined' ? window.location.origin + buildPath('/', lang) : '',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: t(UI_COPY.brandName, lang),
+        inLanguage: lang,
+        description: seoDesc,
+        url: siteUrl,
+      },
+      {
+        '@type': 'WebApplication',
+        name: t(UI_COPY.brandName, lang),
+        url: siteUrl,
+        applicationCategory: 'EducationalApplication',
+        operatingSystem: 'All',
+        inLanguage: lang,
+        description: seoDesc,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'INR',
+        },
+      },
+    ],
   };
 
   const streakUnit =

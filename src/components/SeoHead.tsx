@@ -51,6 +51,7 @@ export function SeoHead({ title, description, lang, pathname, image, schema }: S
     const fullImageUrl = rawImage.startsWith('http') ? rawImage : `${origin}${rawImage}`;
 
     upsertMeta('name', 'description', description);
+    upsertMeta('name', 'robots', 'index, follow, max-image-preview:large');
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonicalUrl);
@@ -73,6 +74,7 @@ export function SeoHead({ title, description, lang, pathname, image, schema }: S
     upsertLink('canonical', canonicalUrl);
     upsertLink('alternate', enAlternate, 'en');
     upsertLink('alternate', hiAlternate, 'hi');
+    upsertLink('alternate', enAlternate, 'x-default');
 
     const scriptId = 'bharat-quizverse-jsonld';
     let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
