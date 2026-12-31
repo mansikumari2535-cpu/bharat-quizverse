@@ -155,13 +155,47 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
 
   const seoTitle =
     lang === 'hi'
-      ? 'भारतीय पर्व, नववर्ष, राष्ट्रीय दिवस एवं 30 प्रमुख उत्सव | भारत क्विज़वर्स'
-      : 'Indian Events & Festivals Calendar – New Year, National Days & 30 Festivals | Bharat QuizVerse';
+      ? 'भारतीय पर्व व उत्सव कैलेंडर | भारत क्विज़वर्स'
+      : 'Indian Festivals & Events Calendar | Bharat QuizVerse';
   const seoDesc = t(UI_COPY.events.subtitle, lang);
+  const eventsSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: seoTitle,
+        description: seoDesc,
+        inLanguage: lang,
+        url: `https://bharat-quizverse.vercel.app${buildPath('/events', lang)}`,
+      },
+      {
+        '@type': 'ItemList',
+        name: t(UI_COPY.events.title, lang),
+        itemListElement: FESTIVALS_AND_EVENTS.map((ev, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: t(ev.name, lang),
+          description: t(ev.summary, lang),
+        })),
+      },
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={seoTitle} description={seoDesc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={seoTitle}
+        description={seoDesc}
+        lang={lang}
+        pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'भारतीय त्योहार कैलेंडर, दिवाली, होली, नवरात्रि, छठ पूजा, गणतंत्र दिवस, राष्ट्रीय पर्व'
+            : 'Indian festivals calendar, Diwali, Holi, Navratri, Chhath Puja, Republic Day, Independence Day, harvest festivals India'
+        }
+        breadcrumbs={[{ name: t(UI_COPY.nav.events, lang), path: buildPath('/events', lang) }]}
+        schema={eventsSchema}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.nav.events, lang) }]}

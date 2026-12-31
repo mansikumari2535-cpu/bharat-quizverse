@@ -32,9 +32,19 @@ import {
 } from '../utils/quizEngine';
 import { buildPath } from '../utils/routing';
 import { LEVEL_ACCENTS, MODE_PALETTES } from '../utils/themeColors';
-import { BADGE_TIER_COLORS, evaluateUserBadges } from '../utils/achievementBadges';
+import {
+  BADGE_TIER_COLORS,
+  evaluateUserBadges,
+  getBadgeCelebrationEmoji,
+} from '../utils/achievementBadges';
 import { emitBadgeCelebration, type BadgeCelebrationItem } from '../utils/dailyCheckIn';
 import { openGlobalLeaderboard } from '../utils/leaderboard';
+import {
+  loadLocalLeaderboard,
+  qualifiesForTopTen,
+  sanitizeInitials,
+  saveLocalScoreAndNotify,
+} from '../utils/localLeaderboard';
 import {
   isStreakMilestoneCount,
   playCorrectSound,
@@ -73,31 +83,7 @@ const OPTION_BADGE_COLORS = [
   'bg-pink-50 text-pink-800 border-pink-200',
 ];
 
-function getBadgeCelebrationEmoji(iconName: string): string {
-  switch (iconName) {
-    case 'Scroll':
-      return '📜';
-    case 'Utensils':
-      return '🍛';
-    case 'Landmark':
-      return '🏛️';
-    case 'Compass':
-      return '🧭';
-    case 'Flame':
-      return '🔥';
-    case 'Trophy':
-      return '🏆';
-    case 'ShieldCheck':
-      return '🛡️';
-    case 'GraduationCap':
-      return '🎓';
-    case 'Sparkles':
-      return '✨';
-    case 'Award':
-    default:
-      return '🏅';
-  }
-}
+
 
 export function QuizRunner({
   mode,
@@ -123,6 +109,16 @@ export function QuizRunner({
     previousBestPercentage: number | null;
     newlyUnlockedBadgeIds: string[];
   } | null>(null);
+  const [initialsInput, setInitialsInput] = useState<string>(() => {
+    const profileName = loadUserProgress().profile?.displayName ?? '';
+    return sanitizeInitials(profileName.replace(/[^A-Za-z0-9]/g, '').slice(0, 3));
+  });
+  const [localSaveState, setLocalSaveState] = useState<{
+    saved: boolean;
+    rank: number | null;
+    initials: string;
+    error: string | null;
+  }>({ saved: false, rank: null, initials: '', error: null });
 
   const recordedRunRef = useRef(false);
   const answerStreakRef = useRef(0);
@@ -218,7 +214,8 @@ export function QuizRunner({
               title: badge.title,
               description: badge.description,
               tier: badge.tier,
-              emoji: getBadgeCelebrationEmoji(badge.iconName),
+              emoji: badge.emoji ?? getBadgeCelebrationEmoji(badge.iconName),
+              xpAwarded: badge.xpReward,
               kind: 'badge',
               unlockedAt: badge.unlockedAt ?? new Date().toISOString(),
             }));
@@ -250,7 +247,39 @@ export function QuizRunner({
     setShareCopied(false);
     setIsTrophyFlipped(false);
     setRunHighlights(null);
+    setLocalSaveState({ saved: false, rank: null, initials: '', error: null });
     setUserProgress(loadUserProgress());
+  };
+
+  const handleSaveLocalScore = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (localSaveState.saved) return;
+    const clean = sanitizeInitials(initialsInput);
+    if (!clean) {
+      setLocalSaveState({
+        saved: false,
+        rank: null,
+        initials: '',
+        error:
+          lang === 'hi'
+            ? 'कृपया 1 से 4 अक्षरों/अंकों के इनिशियल्स दर्ज करें।'
+            : 'Please enter 1–4 letters or digits for your initials.',
+      });
+      return;
+    }
+    const result = saveLocalScoreAndNotify({
+      initials: clean,
+      mode,
+      score: summary.correctCount,
+      total: summary.totalQuestions,
+      dateKey,
+    });
+    setLocalSaveState({
+      saved: true,
+      rank: result.rank,
+      initials: clean,
+      error: null,
+    });
   };
 
   const questionOutcomes = useMemo(
@@ -645,8 +674,150 @@ export function QuizRunner({
             </div>
           </div>
 
+          {/* Save Initials & Score to Local Top 10 Leaderboard */}
+          {(() => {
+            const currentLocalEntries = loadLocalLeaderboard();
+            const qualifies = qualifiesForTopTen(
+              currentLocalEntries,
+              summary.correctCount,
+              summary.totalQuestions,
+            );
+            const leaderboardPath = `${buildPath('/profile', lang)}#local-leaderboard`;
+
+            return (
+              <div className="mt-6 rounded-2xl border border-amber-200/90 bg-gradient-to-r from-[#FFFBEB] via-white to-[#FFF7ED] p-4 sm:p-5">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B45309]">
+                      <Trophy className="h-4 w-4 text-[#D96B12]" aria-hidden="true" />
+                      <span>
+                        {lang === 'hi'
+                          ? 'स्थानीय शीर्ष 10 लीडरबोर्ड'
+                          : 'Local Top 10 Leaderboard'}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 text-sm font-bold text-[#0F2347] sm:text-base">
+                      {localSaveState.saved
+                        ? localSaveState.rank !== null
+                          ? lang === 'hi'
+                            ? `${localSaveState.initials} रैंक #${localSaveState.rank} पर सहेजा गया!`
+                            : `Saved ${localSaveState.initials} at Rank #${localSaveState.rank}!`
+                          : lang === 'hi'
+                            ? 'यह स्कोर शीर्ष 10 से बाहर रहा'
+                            : 'Score did not displace the current Top 10'
+                        : qualifies
+                          ? lang === 'hi'
+                            ? `शीर्ष 10 में शामिल हों! (${summary.correctCount}/${summary.totalQuestions} · ${summary.percentage}%)`
+                            : `Save Your Score to the Top 10! (${summary.correctCount}/${summary.totalQuestions} · ${summary.percentage}%)`
+                          : lang === 'hi'
+                            ? 'इस बार शीर्ष 10 कटऑफ़ थोड़ा ऊपर है — फिर से प्रयास करें!'
+                            : 'Just outside the current Top 10 — replay to climb higher!'}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      {localSaveState.saved
+                        ? lang === 'hi'
+                          ? 'आपका परिणाम इस ब्राउज़र में सुरक्षित रूप से सहेजा गया है।'
+                          : 'Stored privately in your browser’s local leaderboard.'
+                        : lang === 'hi'
+                          ? 'अपने 1–4 अक्षरों के इनिशियल्स (जैसे: MK, RAJ) दर्ज कर अंतिम स्कोर सहेजें।'
+                          : 'Enter your 1–4 character initials (e.g. MK, ARJ) to record this final score locally.'}
+                    </p>
+                  </div>
+
+                  {!localSaveState.saved && qualifies ? (
+                    <form
+                      onSubmit={handleSaveLocalScore}
+                      className="flex flex-wrap items-center gap-2 shrink-0"
+                    >
+                      <label htmlFor="local-lb-initials" className="sr-only">
+                        {lang === 'hi' ? 'इनिशियल्स' : 'Your initials'}
+                      </label>
+                      <input
+                        id="local-lb-initials"
+                        type="text"
+                        inputMode="text"
+                        autoComplete="off"
+                        maxLength={4}
+                        value={initialsInput}
+                        onChange={(e) => {
+                          setInitialsInput(sanitizeInitials(e.target.value));
+                          if (localSaveState.error) {
+                            setLocalSaveState((prev) => ({ ...prev, error: null }));
+                          }
+                        }}
+                        placeholder="MK"
+                        className="w-24 rounded-lg border border-amber-300 bg-white px-3 py-2 text-center text-sm font-extrabold uppercase tracking-widest text-[#0F2347] placeholder:text-slate-400 focus:border-[#D96B12] focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        className="btn-3d-saffron inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold text-white whitespace-nowrap"
+                      >
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{lang === 'hi' ? 'स्कोर सहेजें' : 'Save Score'}</span>
+                      </button>
+                    </form>
+                  ) : (
+                    <a
+                      href={leaderboardPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(buildPath('/profile', lang));
+                        window.setTimeout(() => {
+                          window.history.replaceState({}, '', leaderboardPath);
+                          document
+                            .getElementById('local-leaderboard')
+                            ?.scrollIntoView({ behavior: 'smooth' });
+                        }, 120);
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-4 py-2 text-xs font-bold text-[#9A3412] hover:bg-amber-50 whitespace-nowrap"
+                    >
+                      <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{lang === 'hi' ? 'शीर्ष 10 देखें' : 'View Top 10'}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+
+                {localSaveState.error ? (
+                  <p className="mt-2 text-xs font-semibold text-red-700" role="alert">
+                    {localSaveState.error}
+                  </p>
+                ) : null}
+
+                {localSaveState.saved && localSaveState.rank !== null ? (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/70 pt-3 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                      <span>
+                        {lang === 'hi'
+                          ? `शीर्ष 10 लीडरबोर्ड में दर्ज (#${localSaveState.rank})`
+                          : `Added to your Top 10 local leaderboard at #${localSaveState.rank}`}
+                      </span>
+                    </span>
+                    <a
+                      href={leaderboardPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(buildPath('/profile', lang));
+                        window.setTimeout(() => {
+                          window.history.replaceState({}, '', leaderboardPath);
+                          document
+                            .getElementById('local-leaderboard')
+                            ?.scrollIntoView({ behavior: 'smooth' });
+                        }, 120);
+                      }}
+                      className="font-bold text-[#D96B12] hover:underline"
+                    >
+                      {lang === 'hi' ? 'पूरा लीडरबोर्ड देखें →' : 'See Full Top 10 →'}
+                    </a>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })()}
+
           {/* Actions */}
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={handleReset}

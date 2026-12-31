@@ -1,71 +1,463 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Home -->
   <url>
     <loc>https://bharat-quizverse.vercel.app/</loc>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/" />
   </url>
   <url>
     <loc>https://bharat-quizverse.vercel.app/hi</loc>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/" />
   </url>
 
   <!-- Quiz Pages -->
-  <url><loc>https://bharat-quizverse.vercel.app/quiz</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/quiz</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/quiz/daily</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/quiz/daily</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/quiz/india-gk</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/quiz/india-gk</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/quiz/guess-state</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/quiz/guess-state</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/quiz/guess-monument</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/quiz/guess-monument</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/quiz/indian-food</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/quiz/indian-food</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/quiz/indian-culture</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/quiz/indian-culture</loc></url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/quiz</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/quiz</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/quiz/daily</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/daily" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/daily" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/daily" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/quiz/daily</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/daily" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/daily" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/daily" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/quiz/india-gk</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/india-gk" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/india-gk" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/india-gk" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/quiz/india-gk</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/india-gk" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/india-gk" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/india-gk" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/quiz/guess-state</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/guess-state" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/guess-state" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/guess-state" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/quiz/guess-state</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/guess-state" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/guess-state" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/guess-state" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/quiz/guess-monument</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/guess-monument" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/guess-monument" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/guess-monument" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/quiz/guess-monument</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/guess-monument" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/guess-monument" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/guess-monument" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/quiz/indian-food</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/indian-food" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/indian-food" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/indian-food" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/quiz/indian-food</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/indian-food" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/indian-food" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/indian-food" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/quiz/indian-culture</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/indian-culture" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/indian-culture" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/indian-culture" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/quiz/indian-culture</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/quiz/indian-culture" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/indian-culture" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/indian-culture" />
+  </url>
 
-  <!-- Knowledge Pages -->
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/culture-study</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/culture-study</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/events</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/events</loc></url>
+  <!-- Knowledge Hubs -->
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/culture-study</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/culture-study" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/culture-study" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/culture-study" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/culture-study</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/culture-study" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/culture-study" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/culture-study" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/events</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/events" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/events" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/events" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/events</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/events" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/events" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/events" />
+  </url>
 
   <!-- Articles -->
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge/indian-states-and-capitals</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-states-and-capitals</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge/famous-monuments-of-india</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/famous-monuments-of-india</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge/major-indian-festivals</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/major-indian-festivals</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge/indian-culture-and-traditions</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-culture-and-traditions</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge/geography-of-india</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/geography-of-india</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge/milestones-of-indian-history</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/milestones-of-indian-history</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge/regional-cuisines-of-india</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/regional-cuisines-of-india</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/knowledge/indian-constitution-and-science</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-constitution-and-science</loc></url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge/indian-states-and-capitals</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/indian-states-and-capitals" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/indian-states-and-capitals" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/indian-states-and-capitals" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-states-and-capitals</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/indian-states-and-capitals" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/indian-states-and-capitals" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/indian-states-and-capitals" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge/famous-monuments-of-india</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/famous-monuments-of-india" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/famous-monuments-of-india" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/famous-monuments-of-india" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge/famous-monuments-of-india</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/famous-monuments-of-india" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/famous-monuments-of-india" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/famous-monuments-of-india" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge/major-indian-festivals</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/major-indian-festivals" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/major-indian-festivals" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/major-indian-festivals" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge/major-indian-festivals</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/major-indian-festivals" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/major-indian-festivals" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/major-indian-festivals" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge/indian-culture-and-traditions</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/indian-culture-and-traditions" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/indian-culture-and-traditions" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/indian-culture-and-traditions" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-culture-and-traditions</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/indian-culture-and-traditions" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/indian-culture-and-traditions" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/indian-culture-and-traditions" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge/geography-of-india</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/geography-of-india" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/geography-of-india" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/geography-of-india" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge/geography-of-india</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/geography-of-india" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/geography-of-india" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/geography-of-india" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge/milestones-of-indian-history</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/milestones-of-indian-history" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/milestones-of-indian-history" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/milestones-of-indian-history" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge/milestones-of-indian-history</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/milestones-of-indian-history" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/milestones-of-indian-history" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/milestones-of-indian-history" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge/regional-cuisines-of-india</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/regional-cuisines-of-india" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/regional-cuisines-of-india" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/regional-cuisines-of-india" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge/regional-cuisines-of-india</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/regional-cuisines-of-india" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/regional-cuisines-of-india" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/regional-cuisines-of-india" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/knowledge/indian-constitution-and-science</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/indian-constitution-and-science" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/indian-constitution-and-science" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/indian-constitution-and-science" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/knowledge/indian-constitution-and-science</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/knowledge/indian-constitution-and-science" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/indian-constitution-and-science" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/indian-constitution-and-science" />
+  </url>
 
-  <!-- Other Pages -->
-  <url><loc>https://bharat-quizverse.vercel.app/categories</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/categories</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/about</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/about</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/contact</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/contact</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/privacy-policy</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/privacy-policy</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/disclaimer</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/disclaimer</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/terms</loc></url>
-  <url><loc>https://bharat-quizverse.vercel.app/hi/terms</loc></url>
-
+  <!-- Directory & Info Pages -->
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/categories</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/categories" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/categories" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/categories" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/categories</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/categories" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/categories" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/categories" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/about</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/about" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/about" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/about</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/about" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/about" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/contact</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/contact" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/contact" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/contact</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/contact" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/contact" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/privacy-policy</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/privacy-policy" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/privacy-policy</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/privacy-policy" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/disclaimer</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/disclaimer" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/disclaimer" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/disclaimer" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/disclaimer</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/disclaimer" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/disclaimer" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/disclaimer" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/terms</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/terms" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/terms" />
+  </url>
+  <url>
+    <loc>https://bharat-quizverse.vercel.app/hi/terms</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/terms" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/terms" />
+  </url>
 </urlset>

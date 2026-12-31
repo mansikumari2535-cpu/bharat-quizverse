@@ -7,32 +7,22 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  Compass,
   Edit3,
   Flame,
-  GraduationCap,
   History,
-  Landmark,
-  Lock,
   RotateCcw,
-  Scroll,
-  ShieldCheck,
   Sparkles,
   Trash2,
   TrendingUp,
   Trophy,
-  Utensils,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { AchievementBadgeShowcase } from '../components/AchievementBadgeShowcase';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DailyCheckInWidget } from '../components/DailyCheckInWidget';
+import { LocalLeaderboardSection } from '../components/LocalLeaderboardSection';
 import { openGlobalLeaderboard } from '../utils/leaderboard';
-import {
-  AnimatedNumber,
-  MotionReveal,
-  MotionStaggerGrid,
-  MotionStaggerItem,
-} from '../components/MotionPrimitives';
+import { AnimatedNumber, MotionReveal } from '../components/MotionPrimitives';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { CULTURE_STUDY_MODULES } from '../data/cultureStudy';
@@ -45,7 +35,6 @@ import type {
   UserProgressState,
 } from '../types/bharat';
 import {
-  BADGE_TIER_COLORS,
   computeHistoricalStats,
   computeProfileStats,
   evaluateUserBadges,
@@ -90,7 +79,6 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
   const [progress, setProgress] = useState<UserProgressState>(() => loadUserProgress());
   const [studiedCultureIds] = useState<string[]>(() => loadStudiedCultureIds());
   const [confirmReset, setConfirmReset] = useState(false);
-  const [badgeFilter, setBadgeFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [historyModeFilter, setHistoryModeFilter] = useState<'all' | QuizMode>('all');
 
   // Profile Customization state
@@ -110,6 +98,15 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
       setProgress(loadUserProgress());
     });
   }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash === '#local-leaderboard') {
+      const timer = window.setTimeout(() => {
+        document.getElementById('local-leaderboard')?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+      return () => window.clearTimeout(timer);
+    }
+  }, [currentPath]);
 
   const streakInfo = getDisplayStreak(progress, dateKey);
   const recentStreakDays = useMemo(
@@ -140,15 +137,7 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
     return { done, total, pct, byLevel };
   }, [studiedCultureIds]);
 
-  const filteredBadges = useMemo(() => {
-    if (badgeFilter === 'unlocked') {
-      return badgeResults.badges.filter((b) => b.isUnlocked);
-    }
-    if (badgeFilter === 'locked') {
-      return badgeResults.badges.filter((b) => !b.isUnlocked);
-    }
-    return badgeResults.badges;
-  }, [badgeResults.badges, badgeFilter]);
+
 
   const currentAvatar =
     USER_AVATARS.find((a) => a.id === (progress.profile?.avatarId || selectedAvatar)) ||
@@ -180,30 +169,7 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
     setTimeout(() => setProfileSaveToast(false), 2600);
   };
 
-  const renderBadgeIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Scroll':
-        return <Scroll className="h-6 w-6" aria-hidden="true" />;
-      case 'Utensils':
-        return <Utensils className="h-6 w-6" aria-hidden="true" />;
-      case 'Landmark':
-        return <Landmark className="h-6 w-6" aria-hidden="true" />;
-      case 'Compass':
-        return <Compass className="h-6 w-6" aria-hidden="true" />;
-      case 'Sparkles':
-        return <Sparkles className="h-6 w-6" aria-hidden="true" />;
-      case 'Flame':
-        return <Flame className="h-6 w-6" aria-hidden="true" />;
-      case 'Trophy':
-        return <Trophy className="h-6 w-6" aria-hidden="true" />;
-      case 'ShieldCheck':
-        return <ShieldCheck className="h-6 w-6" aria-hidden="true" />;
-      case 'GraduationCap':
-        return <GraduationCap className="h-6 w-6" aria-hidden="true" />;
-      default:
-        return <Award className="h-6 w-6" aria-hidden="true" />;
-    }
-  };
+
 
   const title =
     lang === 'hi'
@@ -213,7 +179,14 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        robots="noindex, follow"
+        breadcrumbs={[{ name: t(UI_COPY.nav.progress, lang), path: currentPath }]}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.nav.progress, lang) }]}
@@ -549,174 +522,18 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
         </div>
       </MotionReveal>
 
+      {/* Dedicated Local Storage Top-10 Leaderboard */}
+      <MotionReveal className="mt-6">
+        <LocalLeaderboardSection id="local-leaderboard" lang={lang} onNavigate={onNavigate} />
+      </MotionReveal>
+
       {/* Achievement Badges Showcase Section */}
-      <section aria-labelledby="achievement-badges-heading" className="mt-10">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D96B12]">
-              <Trophy className="h-4 w-4" aria-hidden="true" />
-              <span>{t(UI_COPY.progress.badgesTitle, lang)}</span>
-            </div>
-            <h2
-              id="achievement-badges-heading"
-              className="mt-1 text-2xl font-bold text-[#0F2347]"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {t(UI_COPY.progress.badgesTitle, lang)}
-            </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              {t(UI_COPY.progress.badgesSubtitle, lang)}
-            </p>
-          </div>
-
-          {/* Badge Filter Controls */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
-            <button
-              type="button"
-              onClick={() => setBadgeFilter('all')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                badgeFilter === 'all'
-                  ? 'bg-[#0F2347] text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {t(UI_COPY.progress.badgeFilterAll, lang)} ({badgeResults.totalCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setBadgeFilter('unlocked')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                badgeFilter === 'unlocked'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {t(UI_COPY.progress.badgeFilterUnlocked, lang)} ({badgeResults.unlockedCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setBadgeFilter('locked')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                badgeFilter === 'locked'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {t(UI_COPY.progress.badgeFilterLocked, lang)} (
-              {badgeResults.totalCount - badgeResults.unlockedCount})
-            </button>
-          </div>
-        </div>
-
-        {/* Badges Grid */}
-        <MotionStaggerGrid className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredBadges.map((badge) => {
-            const tierStyle = BADGE_TIER_COLORS[badge.tier];
-            const isUnlocked = badge.isUnlocked;
-
-            return (
-              <MotionStaggerItem key={badge.id}>
-                <Tilt3DCard className="h-full rounded-2xl">
-                  <article
-                    className={`card-3d-elevated flex h-full flex-col justify-between overflow-hidden rounded-2xl border ${
-                      isUnlocked
-                        ? `${tierStyle.border} ${badge.tier === 'gold' || badge.tier === 'diamond' ? 'card-shine-effect' : ''} bg-white`
-                        : 'border-slate-200 bg-slate-50/70'
-                    } p-5 transition-all`}
-                  >
-                    <div>
-                      {/* Header: Tier & Category */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
-                            isUnlocked ? tierStyle.badgeBg : 'bg-slate-200 text-slate-600'
-                          }`}
-                        >
-                          {t(tierStyle.label, lang)}
-                        </span>
-
-                        {isUnlocked ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                            <span>{lang === 'hi' ? 'अनलॉक' : 'Unlocked'}</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400">
-                            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{t(UI_COPY.progress.lockedBadge, lang)}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Icon & Title */}
-                      <div className="mt-4 flex items-center gap-3.5">
-                        <motion.div
-                          whileHover={isUnlocked ? { rotate: [0, -8, 8, 0], scale: 1.08 } : undefined}
-                          transition={{ duration: 0.35 }}
-                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform ${
-                            isUnlocked
-                              ? `bg-gradient-to-br ${tierStyle.bg} ${tierStyle.text} shadow-md`
-                              : 'bg-slate-200/80 text-slate-400'
-                          }`}
-                        >
-                          {renderBadgeIcon(badge.iconName)}
-                        </motion.div>
-                        <div>
-                          <h3 className="text-base font-bold text-[#0F2347]">
-                            {t(badge.title, lang)}
-                          </h3>
-                          <p className="text-xs text-slate-500">{t(badge.requirementText, lang)}</p>
-                        </div>
-                      </div>
-
-                      {/* Description */}
-                      <p className="mt-3 text-xs leading-relaxed text-slate-600">
-                        {t(badge.description, lang)}
-                      </p>
-                    </div>
-
-                    {/* Footer: Progress Meter or Unlock Date */}
-                    <div className="mt-5 border-t border-slate-100 pt-3">
-                      {isUnlocked ? (
-                        <div className="flex items-center justify-between text-[11px] text-slate-500">
-                          <span>{t(UI_COPY.progress.unlockedOn, lang)}</span>
-                          <span className="font-semibold text-slate-700 tabular-nums">
-                            {badge.unlockedAt ? badge.unlockedAt.slice(0, 10) : dateKey}
-                          </span>
-                        </div>
-                      ) : (
-                        <div>
-                          <div className="flex items-center justify-between text-[11px] text-slate-500">
-                            <span>{t(badge.metricLabel, lang)}</span>
-                            <span className="font-bold text-[#0F2347] tabular-nums">
-                              {badge.currentMetric} / {badge.targetMetric}
-                            </span>
-                          </div>
-                          <div
-                            role="progressbar"
-                            aria-valuenow={badge.progress}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
-                          >
-                            <motion.div
-                              initial={{ width: 0 }}
-                              whileInView={{ width: `${badge.progress}%` }}
-                              viewport={{ once: true }}
-                              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                              className="h-full bg-gradient-to-r from-amber-500 to-[#D96B12]"
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                </Tilt3DCard>
-              </MotionStaggerItem>
-            );
-          })}
-        </MotionStaggerGrid>
-      </section>
+      <AchievementBadgeShowcase
+        lang={lang}
+        progress={progress}
+        dateKey={dateKey}
+        onNavigate={onNavigate}
+      />
 
       {/* Indian Culture Study Studio Mastery Card */}
       <section

@@ -52,16 +52,51 @@ export function QuizHubPage({ lang, currentPath, onNavigate }: QuizHubPageProps)
 
   const title =
     lang === 'hi'
-      ? 'सभी भारतीय क्विज़ – दैनिक चैलेंज, राज्य, स्मारक और व्यंजन | भारत क्विज़वर्स'
-      : 'All India Quizzes – Daily Challenge, States, Monuments & Food | Bharat QuizVerse';
+      ? 'सभी भारत क्विज़ – GK, राज्य और स्मारक | भारत क्विज़वर्स'
+      : 'All India Quizzes – GK, States & Food | Bharat QuizVerse';
   const desc =
     lang === 'hi'
-      ? 'भारत के सामान्य ज्ञान, राज्यों, प्रसिद्ध स्मारकों, भारतीय संस्कृति और क्षेत्रीय भोजन पर इंटरैक्टिव द्विभाषी क्विज़ खेलें।'
-      : 'Play interactive bilingual quizzes on India GK, Guess the State, Guess the Monument, Indian Culture, Indian Food, and Daily India Challenges.';
+      ? 'भारत के सामान्य ज्ञान, राज्यों, प्रसिद्ध स्मारकों, भारतीय संस्कृति और क्षेत्रीय भोजन पर हिंदी व अंग्रेजी में इंटरैक्टिव क्विज़ खेलें।'
+      : 'Play free bilingual quizzes on India GK, Guess the State, Guess the Monument, Indian Culture, Indian Food, and Daily India Challenges.';
+
+  const hubSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: title,
+        description: desc,
+        inLanguage: lang,
+        url: `https://bharat-quizverse.vercel.app${buildPath('/quiz', lang)}`,
+      },
+      {
+        '@type': 'ItemList',
+        name: t(UI_COPY.home.interactiveTitle, lang),
+        itemListElement: QUIZ_MODES.map((m, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: t(m.title, lang),
+          url: `https://bharat-quizverse.vercel.app${buildPath(`/quiz/${m.id}`, lang)}`,
+        })),
+      },
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'भारत क्विज़, सामान्य ज्ञान प्रश्नोत्तरी, राज्य पहचानो क्विज़, स्मारक क्विज़, भारतीय व्यंजन क्विज़'
+            : 'India quizzes, India GK quiz, guess the Indian state, guess the monument, Indian food quiz, daily quiz India'
+        }
+        breadcrumbs={[{ name: t(UI_COPY.nav.quizzes, lang), path: buildPath('/quiz', lang) }]}
+        schema={hubSchema}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.nav.quizzes, lang) }]}
@@ -252,6 +287,7 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
           description={t(UI_COPY.quiz.notFoundDesc, lang)}
           lang={lang}
           pathname={currentPath}
+          robots="noindex, follow"
         />
         <Breadcrumbs
           lang={lang}
@@ -322,6 +358,17 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
     name: t(meta.title, lang),
     description: t(meta.seoDescription, lang),
     inLanguage: lang,
+    url: `https://bharat-quizverse.vercel.app${buildPath(`/quiz/${validMode}`, lang)}`,
+    educationalLevel: selectedLevel === 'all' ? 'Beginner to Advanced' : selectedLevel,
+    about: {
+      '@type': 'Thing',
+      name: t(meta.shortTitle, lang),
+    },
+    provider: {
+      '@type': 'Organization',
+      name: 'Bharat QuizVerse',
+      url: 'https://bharat-quizverse.vercel.app/',
+    },
   };
 
   const ogImageUrl = challengeInfo
@@ -370,6 +417,16 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
         lang={lang}
         pathname={currentPath}
         image={ogImageUrl}
+        robots={
+          challengeInfo
+            ? 'noindex, follow'
+            : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+        }
+        keywords={`${t(meta.title, lang)}, ${t(meta.shortTitle, lang)}, India quiz, Bharat QuizVerse`}
+        breadcrumbs={[
+          { name: t(UI_COPY.nav.quizzes, lang), path: buildPath('/quiz', lang) },
+          { name: t(meta.title, lang), path: buildPath(`/quiz/${validMode}`, lang) },
+        ]}
         schema={quizSchema}
       />
       <Breadcrumbs

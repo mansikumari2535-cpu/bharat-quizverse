@@ -29,9 +29,44 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
     onNavigate(path);
   };
 
+  const categoriesSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: title,
+        description: desc,
+        inLanguage: lang,
+        url: `https://bharat-quizverse.vercel.app${buildPath('/categories', lang)}`,
+      },
+      {
+        '@type': 'ItemList',
+        name: title,
+        itemListElement: ARTICLE_CATEGORIES.map((cat, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: t(cat.label, lang),
+          url: `https://bharat-quizverse.vercel.app${buildPath('/categories', lang)}`,
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'भारत क्विज़ श्रेणियां, ज्ञान विषय, भारतीय संस्कृति, स्मारक, राज्य, इतिहास'
+            : 'India quiz categories, knowledge topics, Indian culture, monuments, states, history, food'
+        }
+        breadcrumbs={[{ name: t(UI_COPY.nav.categories, lang), path: buildPath('/categories', lang) }]}
+        schema={categoriesSchema}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.nav.categories, lang) }]}

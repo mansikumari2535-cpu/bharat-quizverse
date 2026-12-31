@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -6,6 +6,7 @@ import {
   ListChecks,
   Search,
   Sparkles,
+  Trophy,
   XCircle,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
@@ -15,8 +16,15 @@ import { Tilt3DCard } from '../components/Tilt3DCard';
 import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLES } from '../data/articles';
 import { UI_COPY, t } from '../data/translations';
 import type { ArticleCategory, DifficultyLevel, Lang, QuizLevelFilter } from '../types/bharat';
+import { evaluateUserBadges, getBadgeCelebrationEmoji } from '../utils/achievementBadges';
+import { emitBadgeCelebration } from '../utils/dailyCheckIn';
 import { buildPath } from '../utils/routing';
 import { CATEGORY_ACCENTS, LEVEL_ACCENTS } from '../utils/themeColors';
+import {
+  loadUserProgress,
+  recordArticleReadWithHighlights,
+  subscribeToUserProgress,
+} from '../utils/userProgress';
 
 interface KnowledgeHubPageProps {
   lang: Lang;
@@ -28,6 +36,15 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
   const [selectedCategory, setSelectedCategory] = useState<ArticleCategory | 'all'>('all');
   const [selectedLevel, setSelectedLevel] = useState<QuizLevelFilter>('all');
   const [query, setQuery] = useState('');
+  const [readSlugs, setReadSlugs] = useState<string[]>(
+    () => loadUserProgress().readArticleSlugs ?? [],
+  );
+
+  useEffect(() => {
+    return subscribeToUserProgress(() => {
+      setReadSlugs(loadUserProgress().readArticleSlugs ?? []);
+    });
+  }, []);
 
   const filteredArticles = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -59,8 +76,8 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
 
   const seoTitle =
     lang === 'hi'
-      ? 'ज्ञान केंद्र (Knowledge Hub) – राज्य, स्मारक, इतिहास और संस्कृति अध्ययन | भारत क्विज़वर्स'
-      : 'Knowledge Hub – Leveled Study Guides on States, Monuments & Culture | Bharat QuizVerse';
+      ? 'ज्ञान केंद्र – भारत GK अध्ययन गाइड | भारत क्विज़वर्स'
+      : 'Knowledge Hub – India Study Guides | Bharat QuizVerse';
   const seoDesc = t(UI_COPY.knowledge.hubSubtitle, lang);
 
   const levelOptions: Array<{ id: QuizLevelFilter; label: string }> = [
@@ -72,9 +89,44 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
 
   const studyTiers: DifficultyLevel[] = ['beginner', 'intermediate', 'advanced'];
 
+  const hubSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: seoTitle,
+        description: seoDesc,
+        inLanguage: lang,
+        url: `https://bharat-quizverse.vercel.app${buildPath('/knowledge', lang)}`,
+      },
+      {
+        '@type': 'ItemList',
+        name: t(UI_COPY.knowledge.hubTitle, lang),
+        itemListElement: KNOWLEDGE_ARTICLES.map((art, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: t(art.title, lang),
+          url: `https://bharat-quizverse.vercel.app${buildPath(`/knowledge/${art.slug}`, lang)}`,
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={seoTitle} description={seoDesc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={seoTitle}
+        description={seoDesc}
+        lang={lang}
+        pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'भारत सामान्य ज्ञान गाइड, भारतीय राज्य और राजधानियां, प्रसिद्ध स्मारक, भारतीय संस्कृति, इतिहास और भूगोल नोट्स'
+            : 'India study guides, Indian states and capitals, famous monuments of India, Indian culture, geography of India, Indian history notes'
+        }
+        breadcrumbs={[{ name: t(UI_COPY.nav.knowledge, lang), path: buildPath('/knowledge', lang) }]}
+        schema={hubSchema}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.nav.knowledge, lang) }]}
@@ -92,6 +144,25 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
           <p className="mt-3 text-base leading-relaxed text-slate-600">
             {t(UI_COPY.knowledge.hubSubtitle, lang)}
           </p>
+          <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl border border-teal-200 bg-white/85 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs">
+            <Trophy className="h-4 w-4 text-[#D96B12]" aria-hidden="true" />
+            <span className="tabular-nums">
+              {lang === 'hi'
+                ? `${readSlugs.length} / ${KNOWLEDGE_ARTICLES.length} लेख पढ़े गए`
+                : `${readSlugs.length} / ${KNOWLEDGE_ARTICLES.length} guides read`}
+            </span>
+            <span aria-hidden="true">·</span>
+            <a
+              href={buildPath('/profile', lang)}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(buildPath('/profile', lang));
+              }}
+              className="font-bold text-[#0F2347] hover:text-[#D96B12]"
+            >
+              {lang === 'hi' ? 'अध्ययन पदक देखें' : 'View Reading Badges'}
+            </a>
+          </div>
         </div>
 
         {/* 3-Level Study Roadmap Cards */}
@@ -385,13 +456,62 @@ export function ArticleDetailPage({
 }: ArticleDetailPageProps) {
   const [selectedQuickIdx, setSelectedQuickIdx] = useState<number | null>(null);
   const [quickSlug, setQuickSlug] = useState<string>(slug);
+  const [isArticleRead, setIsArticleRead] = useState<boolean>(() =>
+    (loadUserProgress().readArticleSlugs ?? []).includes(slug),
+  );
 
   if (quickSlug !== slug) {
     setQuickSlug(slug);
     setSelectedQuickIdx(null);
+    setIsArticleRead((loadUserProgress().readArticleSlugs ?? []).includes(slug));
   }
 
   const article = KNOWLEDGE_ARTICLES.find((a) => a.slug === slug);
+
+  const handleMarkAsRead = () => {
+    if (!article) return;
+    const result = recordArticleReadWithHighlights(article.slug);
+    setIsArticleRead(true);
+    if (result.newlyUnlockedBadgeIds.length > 0) {
+      const items = evaluateUserBadges(result.state)
+        .badges.filter((b) => result.newlyUnlockedBadgeIds.includes(b.id))
+        .map((b) => ({
+          id: b.id,
+          title: b.title,
+          description: b.description,
+          tier: b.tier,
+          emoji: b.emoji ?? getBadgeCelebrationEmoji(b.iconName),
+          xpAwarded: b.xpReward,
+          kind: 'badge' as const,
+          unlockedAt: b.unlockedAt ?? new Date().toISOString(),
+        }));
+      emitBadgeCelebration(items);
+    }
+  };
+
+  useEffect(() => {
+    if (!article) return;
+    const timer = window.setTimeout(() => {
+      const result = recordArticleReadWithHighlights(article.slug);
+      setIsArticleRead(true);
+      if (result.newlyUnlockedBadgeIds.length > 0) {
+        const items = evaluateUserBadges(result.state)
+          .badges.filter((b) => result.newlyUnlockedBadgeIds.includes(b.id))
+          .map((b) => ({
+            id: b.id,
+            title: b.title,
+            description: b.description,
+            tier: b.tier,
+            emoji: b.emoji ?? getBadgeCelebrationEmoji(b.iconName),
+            xpAwarded: b.xpReward,
+            kind: 'badge' as const,
+            unlockedAt: b.unlockedAt ?? new Date().toISOString(),
+          }));
+        emitBadgeCelebration(items);
+      }
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, [article]);
 
   if (!article) {
     return (
@@ -401,6 +521,7 @@ export function ArticleDetailPage({
           description={t(UI_COPY.knowledge.notFoundDesc, lang)}
           lang={lang}
           pathname={currentPath}
+          robots="noindex, follow"
         />
         <Breadcrumbs
           lang={lang}
@@ -438,20 +559,66 @@ export function ArticleDetailPage({
     .map((relSlug) => KNOWLEDGE_ARTICLES.find((a) => a.slug === relSlug))
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
 
-  const articleSchema = {
-    '@context': 'https://schema.org',
+  const canonicalArticleUrl = `https://bharat-quizverse.vercel.app${buildPath(`/knowledge/${article.slug}`, lang)}`;
+  const wordCount = article.sections
+    .flatMap((s) => s.paragraphs[lang])
+    .join(' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+  const articleNode: Record<string, unknown> = {
     '@type': 'Article',
     headline: t(article.title, lang),
     description: t(article.seoDescription, lang),
     datePublished: article.publishedDate,
+    dateModified: '2026-12-31',
     inLanguage: lang,
+    wordCount,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalArticleUrl,
+    },
+    author: {
+      '@type': 'Organization',
+      name: 'Bharat QuizVerse',
+      url: 'https://bharat-quizverse.vercel.app/',
+    },
     publisher: {
       '@type': 'Organization',
       name: t(UI_COPY.brandName, lang),
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://bharat-quizverse.vercel.app/favicon.svg',
+      },
     },
   };
 
   const quickCheck = article.quickCheck;
+  const articleSchema: Record<string, unknown> = quickCheck
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          articleNode,
+          {
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: t(quickCheck.question, lang),
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: `${quickCheck.options[lang][quickCheck.correctIndex] ?? ''} — ${t(quickCheck.explanation, lang)}`,
+                },
+              },
+            ],
+          },
+        ],
+      }
+    : {
+        '@context': 'https://schema.org',
+        ...articleNode,
+      };
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
@@ -460,6 +627,13 @@ export function ArticleDetailPage({
         description={t(article.seoDescription, lang)}
         lang={lang}
         pathname={currentPath}
+        type="article"
+        publishedTime={article.publishedDate}
+        keywords={`${t(article.title, lang)}, ${t(article.categoryLabel, lang)}, Bharat QuizVerse, India GK`}
+        breadcrumbs={[
+          { name: t(UI_COPY.nav.knowledge, lang), path: buildPath('/knowledge', lang) },
+          { name: t(article.title, lang), path: buildPath(`/knowledge/${article.slug}`, lang) },
+        ]}
         schema={articleSchema}
       />
       <Breadcrumbs
@@ -497,6 +671,28 @@ export function ArticleDetailPage({
         <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
           {t(article.subtitle, lang)}
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleMarkAsRead}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
+              isArticleRead
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                : 'border-amber-300 bg-amber-50 text-[#9A3412] hover:bg-amber-100'
+            }`}
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {isArticleRead
+                ? lang === 'hi'
+                  ? 'अध्ययन पूर्ण (बैज में जोड़ा गया)'
+                  : 'Marked Read (Badge Progress Saved)'
+                : lang === 'hi'
+                  ? 'पढ़ा हुआ चिह्नित करें'
+                  : 'Mark Guide as Read'}
+            </span>
+          </button>
+        </div>
       </header>
 
       <figure className="mt-6">

@@ -17,6 +17,7 @@ import {
 import { DailyCheckInWidget } from '../components/DailyCheckInWidget';
 import { Heritage3DShowcase } from '../components/Heritage3DShowcase';
 import { HeritageVisual } from '../components/HeritageVisual';
+import { LocalLeaderboardSection } from '../components/LocalLeaderboardSection';
 import {
   AnimatedNumber,
   MotionReveal,
@@ -100,20 +101,24 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
 
   const seoTitle =
     lang === 'hi'
-      ? 'भारत क्विज़वर्स – भारत को जानें। अपना ज्ञान परखें।'
-      : 'Bharat QuizVerse – Explore India. Test Your Knowledge.';
+      ? 'भारत क्विज़वर्स – भारत GK, राज्य और स्मारक क्विज़'
+      : 'Bharat QuizVerse – India GK, State & Monument Quizzes';
   const seoDesc =
     lang === 'hi'
-      ? 'भारतीय राज्यों, ऐतिहासिक स्मारकों, क्षेत्रीय व्यंजनों और सामान्य ज्ञान पर हिंदी व अंग्रेजी में इंटरैक्टिव क्विज़ और शैक्षिक लेख।'
-      : 'Explore India through bilingual GK quizzes, Guess the State, Guess the Monument, Indian Food quizzes, Daily Challenges, and educational articles.';
+      ? 'भारतीय राज्यों, ऐतिहासिक स्मारकों, क्षेत्रीय व्यंजनों और सामान्य ज्ञान पर हिंदी व अंग्रेजी में निःशुल्क इंटरैक्टिव क्विज़ और विस्तृत अध्ययन लेख।'
+      : 'Explore India with free English and Hindi GK quizzes, Guess the State, Guess the Monument, Indian Food quizzes, and detailed study guides.';
 
-  const siteUrl =
-    typeof window !== 'undefined'
-      ? window.location.origin + buildPath('/', lang)
-      : `https://bharat-quizverse.vercel.app${buildPath('/', lang)}`;
+  const canonicalOrigin = 'https://bharat-quizverse.vercel.app';
+  const siteUrl = `${canonicalOrigin}${buildPath('/', lang)}`;
   const homeSchema = {
     '@context': 'https://schema.org',
     '@graph': [
+      {
+        '@type': 'Organization',
+        name: 'Bharat QuizVerse',
+        url: `${canonicalOrigin}/`,
+        logo: `${canonicalOrigin}/favicon.svg`,
+      },
       {
         '@type': 'WebSite',
         name: t(UI_COPY.brandName, lang),
@@ -135,6 +140,16 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
           priceCurrency: 'INR',
         },
       },
+      {
+        '@type': 'ItemList',
+        name: t(UI_COPY.home.interactiveTitle, lang),
+        itemListElement: QUIZ_MODES.map((mode, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: t(mode.title, lang),
+          url: `${canonicalOrigin}${buildPath(`/quiz/${mode.id}`, lang)}`,
+        })),
+      },
     ],
   };
 
@@ -150,6 +165,11 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
         description={seoDesc}
         lang={lang}
         pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'भारत क्विज़, सामान्य ज्ञान हिंदी, भारतीय राज्य और राजधानियां, प्रसिद्ध स्मारक, भारतीय व्यंजन क्विज़, दैनिक क्विज़, भारत क्विज़वर्स'
+            : 'India quiz, India GK quiz, guess the Indian state, Indian monuments quiz, Indian food quiz, Indian culture quiz, daily India challenge, Bharat QuizVerse'
+        }
         schema={homeSchema}
       />
 
@@ -366,7 +386,9 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
                   onClick={(e) => handleNav(e, buildPath('/profile', lang))}
                   className="text-[11px] font-semibold text-[#D96B12] hover:underline"
                 >
-                  {lang === 'hi' ? 'सभी 10 पदक देखें →' : 'See all 10 badges →'}
+                  {lang === 'hi'
+                    ? `सभी ${badgeResults.totalCount} पदक देखें →`
+                    : `See all ${badgeResults.totalCount} badges →`}
                 </a>
               </div>
               <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -426,6 +448,16 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
               </div>
             </div>
           </section>
+        </MotionReveal>
+
+        {/* Local Storage Top-10 Leaderboard Preview */}
+        <MotionReveal delay={0.07} className="mt-6">
+          <LocalLeaderboardSection
+            id="home-local-leaderboard"
+            lang={lang}
+            onNavigate={onNavigate}
+            compact
+          />
         </MotionReveal>
 
         <MotionReveal className="mt-10">

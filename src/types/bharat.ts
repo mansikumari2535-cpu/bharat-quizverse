@@ -195,6 +195,7 @@ export type BadgeCategory =
   | 'geography'
   | 'culture'
   | 'streak'
+  | 'knowledge'
   | 'mastery';
 
 export interface AchievementBadge {
@@ -205,6 +206,10 @@ export interface AchievementBadge {
   category: BadgeCategory;
   tier: BadgeTier;
   iconName: string;
+  emoji?: string;
+  xpReward?: number;
+  actionRoute?: string;
+  actionLabel?: LocalizedText;
   isUnlocked: boolean;
   unlockedAt: string | null;
   progress: number; // 0 to 100 percentage
@@ -228,6 +233,7 @@ export interface UserProgressState {
   modeStats: Partial<Record<QuizMode, ModeProgressStats>>;
   recentHistory: QuizAttemptRecord[];
   unlockedBadges?: Record<string, string>; // badgeId -> ISO string
+  readArticleSlugs?: string[]; // slugs of completed Knowledge Hub guides
   profile?: UserProfileCustomization;
 }
 

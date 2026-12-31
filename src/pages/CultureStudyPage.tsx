@@ -108,13 +108,43 @@ export function CultureStudyPage({ lang, currentPath, onNavigate }: CultureStudy
 
   const seoTitle =
     lang === 'hi'
-      ? 'भारतीय संस्कृति अध्ययन केंद्र – स्तर 1 से स्तर 3 | भारत क्विज़वर्स'
-      : 'Indian Culture Study Studio – Beginner to Advanced Levels | Bharat QuizVerse';
+      ? 'भारतीय संस्कृति अध्ययन केंद्र | भारत क्विज़वर्स'
+      : 'Indian Culture Study Studio | Bharat QuizVerse';
   const seoDesc = t(UI_COPY.cultureStudy.subtitle, lang);
+  const cultureSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: t(UI_COPY.cultureStudy.title, lang),
+    description: seoDesc,
+    inLanguage: lang,
+    url: `https://bharat-quizverse.vercel.app${buildPath('/culture-study', lang)}`,
+    educationalLevel: 'Beginner to Advanced',
+    learningResourceType: 'Interactive Study Guide',
+    provider: {
+      '@type': 'Organization',
+      name: 'Bharat QuizVerse',
+      url: 'https://bharat-quizverse.vercel.app/',
+    },
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={seoTitle} description={seoDesc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={seoTitle}
+        description={seoDesc}
+        lang={lang}
+        pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'भारतीय संस्कृति, शास्त्रीय नृत्य, हिंदुस्तानी संगीत, कर्नाटक संगीत, लोक कला, यूनेस्को विरासत'
+            : 'Indian culture study, classical dances of India, Hindustani music, Carnatic music, GI handlooms, UNESCO heritage India'
+        }
+        breadcrumbs={[
+          { name: t(UI_COPY.nav.knowledge, lang), path: buildPath('/knowledge', lang) },
+          { name: t(UI_COPY.nav.cultureStudy, lang), path: buildPath('/culture-study', lang) },
+        ]}
+        schema={cultureSchema}
+      />
       <Breadcrumbs
         lang={lang}
         items={[

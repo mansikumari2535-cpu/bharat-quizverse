@@ -176,3 +176,59 @@ test('computeHistoricalStats computes bestAttempt, mostPlayedMode, bandCounts, a
   assert.equal(hist.chronologicalTrend[0].dateKey, '2026-12-10');
   assert.equal(hist.chronologicalTrend[5].dateKey, '2026-12-14');
 });
+
+test('expanded badge system has 20 unique badges with XP and valid categories', async () => {
+  const {
+    computeBadgeXp,
+    getBadgeTierSummary,
+    getBadgeCollectorRank,
+    getNextClosestBadges,
+  } = await import('./achievementBadges');
+
+  assert.equal(BADGE_DEFINITIONS.length, 20);
+  const ids = new Set(BADGE_DEFINITIONS.map((b) => b.id));
+  assert.equal(ids.size, 20);
+
+  const empty = createEmptyProgress();
+  const res = evaluateUserBadges(empty);
+  const xp = computeBadgeXp(res.badges);
+  assert.equal(xp.earnedXp, 0);
+  assert.ok(xp.totalXp > 1500);
+
+  const tiers = getBadgeTierSummary(res.badges);
+  assert.equal(
+    tiers.bronze.total + tiers.silver.total + tiers.gold.total + tiers.diamond.total,
+    20,
+  );
+  assert.equal(getBadgeCollectorRank(0, 20).en, 'New Explorer');
+  assert.equal(getBadgeCollectorRank(18, 20).en, 'Grand Archivist');
+  assert.equal(getNextClosestBadges(res.badges, 3).length, 3);
+});
+
+test('recordArticleRead unlocks Knowledge Hub reading badges progressively', async () => {
+  const { recordArticleRead } = await import('./userProgress');
+  let state = createEmptyProgress();
+
+  const r1 = recordArticleRead(state, 'indian-states-and-capitals');
+  assert.equal(r1.isNewlyRead, true);
+  assert.ok(r1.newlyUnlockedBadgeIds.includes('knowledge-seeker'));
+  state = r1.state;
+
+  // Duplicate read should not re-trigger badge
+  const dup = recordArticleRead(state, 'indian-states-and-capitals');
+  assert.equal(dup.isNewlyRead, false);
+  assert.equal(dup.newlyUnlockedBadgeIds.length, 0);
+
+  state = recordArticleRead(state, 'famous-monuments-of-india').state;
+  state = recordArticleRead(state, 'major-indian-festivals').state;
+  const r4 = recordArticleRead(state, 'indian-culture-and-traditions');
+  assert.ok(r4.newlyUnlockedBadgeIds.includes('avid-reader'));
+  state = r4.state;
+
+  state = recordArticleRead(state, 'geography-of-india').state;
+  state = recordArticleRead(state, 'milestones-of-indian-history').state;
+  state = recordArticleRead(state, 'regional-cuisines-of-india').state;
+  const r8 = recordArticleRead(state, 'indian-constitution-and-science');
+  assert.ok(r8.newlyUnlockedBadgeIds.includes('encyclopedia-master'));
+});
+

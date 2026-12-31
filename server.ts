@@ -366,22 +366,49 @@ async function startServer() {
       }
     }
 
-    const currentUrl = `${baseUrl}${req.originalUrl}`;
-    const tags = [
-      `<meta property="og:image" content="${ogImageUrl}" />`,
-      '<meta property="og:image:width" content="1200" />',
-      '<meta property="og:image:height" content="630" />',
-      '<meta property="og:image:type" content="image/svg+xml" />',
-      `<meta property="og:url" content="${currentUrl}" />`,
-      `<meta property="og:title" content="${ogTitle}" />`,
-      `<meta property="og:description" content="${ogDescription}" />`,
-      `<meta name="twitter:image" content="${ogImageUrl}" />`,
-      '<meta name="twitter:card" content="summary_large_image" />',
-      `<meta name="twitter:title" content="${ogTitle}" />`,
-      `<meta name="twitter:description" content="${ogDescription}" />`,
-    ].join('\n    ');
+    const canonicalOrigin = 'https://bharat-quizverse.vercel.app';
+    const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
+    const canonicalUrl = `${canonicalOrigin}${cleanPath}`;
+    const isSharedScoreUrl = typeof score === 'string' && typeof total === 'string';
+    const robotsValue = isSharedScoreUrl
+      ? 'noindex, follow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-    return html.replace('</head>', `    ${tags}\n  </head>`);
+    let nextHtml = html;
+    const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
+      const escaped = value.replace(/"/g, '&quot;');
+      const regex = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="[^"]*"\\s*/?>`, 'i');
+      const tag = `<meta ${attr}="${key}" content="${escaped}" />`;
+      if (regex.test(nextHtml)) {
+        nextHtml = nextHtml.replace(regex, tag);
+      } else {
+        nextHtml = nextHtml.replace('</head>', `    ${tag}\n  </head>`);
+      }
+    };
+
+    const escapedTitle = ogTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    nextHtml = nextHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`);
+    nextHtml = nextHtml.replace(
+      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+      `<link rel="canonical" href="${canonicalUrl}" />`,
+    );
+
+    setMeta('name', 'description', ogDescription);
+    setMeta('name', 'robots', robotsValue);
+    setMeta('property', 'og:image', ogImageUrl);
+    setMeta('property', 'og:image:width', '1200');
+    setMeta('property', 'og:image:height', '630');
+    setMeta('property', 'og:image:type', 'image/svg+xml');
+    setMeta('property', 'og:url', canonicalUrl);
+    setMeta('property', 'og:title', ogTitle);
+    setMeta('property', 'og:description', ogDescription);
+    setMeta('property', 'og:locale', isHindi ? 'hi_IN' : 'en_IN');
+    setMeta('name', 'twitter:image', ogImageUrl);
+    setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:title', ogTitle);
+    setMeta('name', 'twitter:description', ogDescription);
+
+    return nextHtml;
   }
 
   if (!isProduction) {

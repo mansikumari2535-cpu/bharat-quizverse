@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
@@ -46,24 +53,117 @@ const TABS: Array<{ key: LeaderboardSortKey; en: string; hi: string; icon: typeo
   { key: 'xp', en: 'Total XP', hi: 'कुल XP', icon: Sparkles },
 ];
 
+const REDIRECT_PENDING_KEY = 'bharat_lb_redirect_pending';
+
+function getErrorCode(err: unknown): string {
+  if (err && typeof err === 'object' && 'code' in err && typeof err.code === 'string') {
+    return err.code;
+  }
+  const raw = err instanceof Error ? err.message : String(err);
+  const match = raw.match(/\b((?:auth|firestore|permission)\/[a-z0-9-]+)\b/i);
+  return match ? match[1].toLowerCase() : '';
+}
+
+function getCurrentHost(): string {
+  if (typeof window === 'undefined') return 'your domain';
+  return window.location.hostname || 'your domain';
+}
+
 function extractReadableError(err: unknown, lang: Lang): string {
   const raw = err instanceof Error ? err.message : String(err);
+  const code = getErrorCode(err);
+  const host = getCurrentHost();
+
   if (raw.toLowerCase().includes('quota exceeded')) {
     return lang === 'hi'
       ? 'आज की निःशुल्क डेटाबेस सीमा पूरी हो गई है। कृपया कल (पैसिफिक मध्यरात्रि के बाद) पुनः प्रयास करें।'
       : 'Daily free-tier database quota reached. Quota resets tomorrow at midnight Pacific.';
   }
-  if (raw.includes('popup-closed-by-user') || raw.includes('cancelled-popup-request')) {
+  if (
+    code === 'auth/unauthorized-domain' ||
+    raw.includes('auth/unauthorized-domain')
+  ) {
+    return lang === 'hi'
+      ? `यह डोमेन (${host}) Firebase Google साइन-इन के लिए अधिकृत नहीं है। Firebase Console → Authentication → Settings → Authorized domains में "${host}" जोड़ें।`
+      : `This domain (${host}) is not authorized for Google Sign-In in Firebase yet. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`;
+  }
+  if (
+    code === 'auth/popup-blocked' ||
+    raw.includes('auth/popup-blocked')
+  ) {
+    return lang === 'hi'
+      ? 'ब्राउज़र ने साइन-इन पॉपअप ब्लॉक कर दिया। कृपया पॉपअप की अनुमति दें या Brave Shields में इस साइट के लिए पॉपअप चालू करें।'
+      : 'Your browser blocked the Google sign-in popup. Please allow popups for this site (or relax Brave Shields) and try again.';
+  }
+  if (
+    code === 'auth/popup-closed-by-user' ||
+    code === 'auth/cancelled-popup-request' ||
+    raw.includes('popup-closed-by-user') ||
+    raw.includes('cancelled-popup-request')
+  ) {
     return lang === 'hi' ? 'साइन-इन रद्द कर दिया गया।' : 'Sign-in cancelled.';
   }
-  if (raw.includes('Missing or insufficient permissions') || raw.includes('permission-denied')) {
+  if (
+    code === 'auth/operation-not-allowed' ||
+    raw.includes('auth/operation-not-allowed')
+  ) {
+    return lang === 'hi'
+      ? 'Firebase में Google साइन-इन सक्षम नहीं है। कृपया Authentication → Sign-in method में Google चालू करें।'
+      : 'Google Sign-In is not enabled in Firebase Authentication → Sign-in method.';
+  }
+  if (
+    code === 'auth/network-request-failed' ||
+    raw.includes('auth/network-request-failed')
+  ) {
+    return lang === 'hi'
+      ? 'Google साइन-इन से नेटवर्क कनेक्शन नहीं हो सका। अपना इंटरनेट या Brave Shields/ऐड-ब्लॉकर जाँचकर पुनः प्रयास करें।'
+      : 'Network error while contacting Google Sign-In. Check your connection or Brave Shields/ad-blocker and try again.';
+  }
+  if (
+    code === 'auth/operation-not-supported-in-this-environment' ||
+    code === 'auth/web-storage-unsupported' ||
+    raw.includes('operation-not-supported-in-this-environment') ||
+    raw.includes('web-storage-unsupported')
+  ) {
+    return lang === 'hi'
+      ? 'यह ब्राउज़र वातावरण पॉपअप साइन-इन या स्टोरेज का समर्थन नहीं कर रहा है। कृपया कुकीज़/स्टोरेज चालू करें या सामान्य ब्राउज़र टैब में खोलें।'
+      : 'This browser mode restricts sign-in storage or popups. Enable cookies/site storage or open the site in a standard browser tab.';
+  }
+  if (
+    code === 'auth/invalid-api-key' ||
+    code === 'auth/app-not-authorized' ||
+    raw.includes('auth/invalid-api-key') ||
+    raw.includes('auth/app-not-authorized')
+  ) {
+    return lang === 'hi'
+      ? 'Firebase साइन-इन कॉन्फ़िगरेशन मेल नहीं खा रहा है। कृपया डोमेन और API कुंजी सेटिंग्स जाँचें।'
+      : 'Firebase sign-in configuration mismatch. Please check the domain and API key settings.';
+  }
+  if (
+    code === 'auth/user-disabled' ||
+    raw.includes('auth/user-disabled')
+  ) {
+    return lang === 'hi'
+      ? 'यह Google खाता इस ऐप के लिए अक्षम कर दिया गया है।'
+      : 'This account has been disabled.';
+  }
+  if (
+    code === 'permission-denied' ||
+    raw.includes('Missing or insufficient permissions') ||
+    raw.includes('permission-denied')
+  ) {
     return lang === 'hi'
       ? 'लॉगिन की अनुमति सत्यापित नहीं हो सकी। कृपया सत्यापित Google खाते से साइन इन करें।'
       : 'Permission denied. Please sign in with a verified Google account.';
   }
+  if (code.startsWith('auth/')) {
+    return lang === 'hi'
+      ? `Google साइन-इन पूरा नहीं हो सका (${code})। कृपया पुनः प्रयास करें।`
+      : `Could not complete Google Sign-In (${code}). Please try again.`;
+  }
   return lang === 'hi'
-    ? 'लीडरबोर्ड लोड करने में समस्या आई। कृपया पुनः प्रयास करें।'
-    : 'Could not reach the leaderboard right now. Please try again.';
+    ? `लीडरबोर्ड लोड करने में समस्या आई${code ? ` (${code})` : ''}। कृपया पुनः प्रयास करें।`
+    : `Could not reach the leaderboard right now${code ? ` (${code})` : ''}. Please try again.`;
 }
 
 export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
@@ -75,6 +175,7 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [myEntry, setMyEntry] = useState<LeaderboardEntry | null>(null);
   const [loading, setLoading] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -85,6 +186,8 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
   const [isPublic, setIsPublic] = useState(true);
 
   const todayKey = getLocalDateKey();
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
   const localMetrics = useMemo(() => {
     const progress = loadUserProgress();
@@ -94,12 +197,50 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
     return computeLocalLeaderboardMetrics(progress, checkIn, quizStreak, checkInStreak);
   }, [isOpen, todayKey]);
 
-  // Listen to Firebase Auth state
+  // Listen to Firebase Auth state and complete any redirect sign-in on mobile browsers
   useEffect(() => {
-    return onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
     });
+
+    let active = true;
+    getRedirectResult(auth)
+      .then((result) => {
+        if (!active) return;
+        let wasPending = false;
+        try {
+          wasPending = window.sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1';
+          window.sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+        } catch {
+          // ignore storage errors
+        }
+        if (result?.user) {
+          setIsOpen(true);
+          setStatusMsg(
+            langRef.current === 'hi'
+              ? 'Google से साइन-इन सफल! अब अपना स्कोर सिंक करें।'
+              : 'Signed in with Google! Click Sync Score & Streak to appear on the board.',
+          );
+        } else if (wasPending) {
+          setIsOpen(true);
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        try {
+          window.sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+        } catch {
+          // ignore storage errors
+        }
+        setIsOpen(true);
+        setErrorMsg(extractReadableError(err, langRef.current));
+      });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   // Pre-fill nickname/avatar from local progress or Google account when opening
@@ -190,6 +331,8 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
   };
 
   const handleSignIn = async () => {
+    if (signingIn) return;
+    setSigningIn(true);
     setErrorMsg(null);
     setStatusMsg(null);
     try {
@@ -197,18 +340,50 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
       setStatusMsg(
         lang === 'hi'
           ? 'Google से साइन-इन सफल! अब अपना स्कोर सिंक करें।'
-          : 'Signed in with Google! Click Sync Score to appear on the board.',
+          : 'Signed in with Google! Click Sync Score & Streak to appear on the board.',
       );
     } catch (err) {
+      const code = getErrorCode(err);
+      const isTopLevelWindow =
+        typeof window !== 'undefined' && window.self === window.top;
+      if (
+        isTopLevelWindow &&
+        (code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment')
+      ) {
+        try {
+          window.sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
+        } catch {
+          // ignore storage errors
+        }
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          try {
+            window.sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+          } catch {
+            // ignore storage errors
+          }
+          setErrorMsg(extractReadableError(redirectErr, lang));
+          return;
+        }
+      }
       setErrorMsg(extractReadableError(err, lang));
+    } finally {
+      setSigningIn(false);
     }
   };
 
   const handleSignOut = async () => {
     setErrorMsg(null);
     setStatusMsg(null);
-    await signOut(auth);
-    setMyEntry(null);
+    try {
+      await signOut(auth);
+      setMyEntry(null);
+    } catch (err) {
+      setErrorMsg(extractReadableError(err, lang));
+    }
   };
 
   const handleSyncScore = async () => {
@@ -429,11 +604,22 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
                     <button
                       type="button"
                       onClick={() => void handleSignIn()}
-                      className="btn-3d-saffron inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white sm:text-sm"
+                      disabled={signingIn}
+                      className="btn-3d-saffron inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white disabled:opacity-65 sm:text-sm"
                     >
-                      <LogIn className="h-4 w-4" aria-hidden="true" />
+                      {signingIn ? (
+                        <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <LogIn className="h-4 w-4" aria-hidden="true" />
+                      )}
                       <span>
-                        {lang === 'hi' ? 'Google से जुड़ें' : 'Sign in with Google'}
+                        {signingIn
+                          ? lang === 'hi'
+                            ? 'साइन इन हो रहा है...'
+                            : 'Signing in...'
+                          : lang === 'hi'
+                            ? 'Google से जुड़ें'
+                            : 'Sign in with Google'}
                       </span>
                     </button>
                   ) : (

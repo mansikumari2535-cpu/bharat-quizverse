@@ -36,7 +36,21 @@ export function AboutPage({ lang, currentPath, onNavigate }: PageProps) {
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        breadcrumbs={[{ name: t(UI_COPY.footer.links.about, lang), path: buildPath('/about', lang) }]}
+        schema={{
+          '@context': 'https://schema.org',
+          '@type': 'AboutPage',
+          name: title,
+          description: desc,
+          inLanguage: lang,
+          url: `https://bharat-quizverse.vercel.app${buildPath('/about', lang)}`,
+        }}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.footer.links.about, lang) }]}
@@ -221,7 +235,21 @@ export function ContactPage({ lang, currentPath, onNavigate }: PageProps) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        breadcrumbs={[{ name: t(UI_COPY.footer.links.contact, lang), path: buildPath('/contact', lang) }]}
+        schema={{
+          '@context': 'https://schema.org',
+          '@type': 'ContactPage',
+          name: title,
+          description: desc,
+          inLanguage: lang,
+          url: `https://bharat-quizverse.vercel.app${buildPath('/contact', lang)}`,
+        }}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.footer.links.contact, lang) }]}
@@ -449,7 +477,13 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        breadcrumbs={[{ name: t(UI_COPY.footer.links.privacy, lang), path: buildPath('/privacy-policy', lang) }]}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.footer.links.privacy, lang) }]}
@@ -665,7 +699,13 @@ export function DisclaimerPage({ lang, currentPath, onNavigate }: PageProps) {
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        breadcrumbs={[{ name: t(UI_COPY.footer.links.disclaimer, lang), path: buildPath('/disclaimer', lang) }]}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.footer.links.disclaimer, lang) }]}
@@ -763,7 +803,13 @@ export function TermsPage({ lang, currentPath, onNavigate }: PageProps) {
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        breadcrumbs={[{ name: t(UI_COPY.footer.links.terms, lang), path: buildPath('/terms', lang) }]}
+      />
       <Breadcrumbs
         lang={lang}
         items={[{ label: t(UI_COPY.footer.links.terms, lang) }]}
@@ -851,7 +897,13 @@ export function NotFoundPage({ lang, currentPath, onNavigate }: PageProps) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-      <SeoHead title={title} description={desc} lang={lang} pathname={currentPath} />
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        robots="noindex, follow"
+      />
       <div className="rounded-2xl border border-slate-200 bg-[#FAFAF8] p-8 text-center">
         <h1
           className="text-3xl font-bold text-[#0F2347]"

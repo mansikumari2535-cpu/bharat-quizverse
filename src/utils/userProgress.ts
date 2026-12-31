@@ -49,6 +49,7 @@ export function createEmptyProgress(): UserProgressState {
     },
     modeStats: {},
     recentHistory: [],
+    readArticleSlugs: [],
   };
 }
 
@@ -189,6 +190,16 @@ function normalizeProgress(raw: unknown): UserProgressState {
     }
   }
 
+  const readArticleSlugs = Array.isArray(obj.readArticleSlugs)
+    ? Array.from(
+        new Set(
+          obj.readArticleSlugs.filter(
+            (slug): slug is string => typeof slug === 'string' && slug.trim().length > 0,
+          ),
+        ),
+      )
+    : [];
+
   let profile: UserProfileCustomization | undefined = undefined;
   if (obj.profile && typeof obj.profile === 'object') {
     const p = obj.profile as Partial<UserProfileCustomization>;
@@ -229,6 +240,7 @@ function normalizeProgress(raw: unknown): UserProgressState {
     modeStats,
     recentHistory,
     unlockedBadges,
+    readArticleSlugs,
     profile,
   };
 }
@@ -406,6 +418,7 @@ export function recordQuizCompletion(
     },
     recentHistory: [attemptRecord, ...prevState.recentHistory].slice(0, MAX_HISTORY_RECORDS),
     unlockedBadges: { ...(prevState.unlockedBadges ?? {}) },
+    readArticleSlugs: [...(prevState.readArticleSlugs ?? [])],
     profile: prevState.profile,
   };
 
@@ -591,3 +604,71 @@ export function recordCompletionWithHighlights(
     newlyUnlockedBadgeIds,
   };
 }
+
+/**
+ * Pure helper marking a Knowledge Hub article slug as read and syncing newly unlocked badges.
+ */
+export function recordArticleRead(
+  prevState: UserProgressState,
+  slug: string,
+): {
+  state: UserProgressState;
+  isNewlyRead: boolean;
+  newlyUnlockedBadgeIds: string[];
+} {
+  const cleanSlug = slug.trim();
+  const prevSlugs = new Set(prevState.readArticleSlugs ?? []);
+  const prevUnlocked = new Set(Object.keys(prevState.unlockedBadges ?? {}));
+  const isNewlyRead = cleanSlug.length > 0 && !prevSlugs.has(cleanSlug);
+
+  if (cleanSlug.length > 0) {
+    prevSlugs.add(cleanSlug);
+  }
+
+  const intermediate: UserProgressState = {
+    ...prevState,
+    readArticleSlugs: Array.from(prevSlugs),
+    unlockedBadges: { ...(prevState.unlockedBadges ?? {}) },
+  };
+
+  const badgeEvaluation = evaluateUserBadges(intermediate);
+  const updatedUnlockedBadges: Record<string, string> = { ...(prevState.unlockedBadges ?? {}) };
+  for (const b of badgeEvaluation.badges) {
+    if (b.isUnlocked && b.unlockedAt) {
+      updatedUnlockedBadges[b.id] = updatedUnlockedBadges[b.id] ?? b.unlockedAt;
+    }
+  }
+
+  const newlyUnlockedBadgeIds = Object.keys(updatedUnlockedBadges).filter(
+    (id) => !prevUnlocked.has(id),
+  );
+
+  return {
+    state: {
+      ...intermediate,
+      unlockedBadges: updatedUnlockedBadges,
+    },
+    isNewlyRead,
+    newlyUnlockedBadgeIds,
+  };
+}
+
+/**
+ * Records a Knowledge Hub article as read in localStorage and returns any newly unlocked badges.
+ */
+export function recordArticleReadWithHighlights(
+  slug: string,
+  storage?: StorageLike | null,
+): {
+  state: UserProgressState;
+  isNewlyRead: boolean;
+  newlyUnlockedBadgeIds: string[];
+} {
+  const current = loadUserProgress(storage);
+  const result = recordArticleRead(current, slug);
+  if (result.isNewlyRead || result.newlyUnlockedBadgeIds.length > 0) {
+    saveUserProgress(result.state, storage);
+  }
+  return result;
+}
+
