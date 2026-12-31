@@ -32,6 +32,7 @@ import {
   AboutPage,
   ContactPage,
   DisclaimerPage,
+  LicensesPage,
   NotFoundPage,
   PrivacyPolicyPage,
   TermsPage,
@@ -227,6 +228,8 @@ export default function App() {
         return <DisclaimerPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
       case 'terms':
         return <TermsPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
+      case 'licenses':
+        return <LicensesPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;
       case 'not-found':
       default:
         return <NotFoundPage lang={route.lang} currentPath={pathname} onNavigate={navigate} />;

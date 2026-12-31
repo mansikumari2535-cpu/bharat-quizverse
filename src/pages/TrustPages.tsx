@@ -1,14 +1,23 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Download,
+  ExternalLink,
+  FileText,
   Mail,
   Scale,
+  Search,
   ShieldCheck,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SeoHead } from '../components/SeoHead';
+import {
+  DIRECT_DEPENDENCY_LICENSES,
+  LICENSE_BREAKDOWN,
+  LICENSE_INVENTORY_STATS,
+} from '../data/licensesMeta';
 import { UI_COPY, t } from '../data/translations';
 import type { Lang } from '../types/bharat';
 import { buildPath } from '../utils/routing';
@@ -909,6 +918,337 @@ export function TermsPage({ lang, currentPath, onNavigate }: PageProps) {
             </p>
           </>
         )}
+      </div>
+    </article>
+  );
+}
+
+export function LicensesPage({ lang, currentPath, onNavigate }: PageProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'all' | 'runtime' | 'dev'>('all');
+
+  const title =
+    lang === 'hi'
+      ? 'ओपन सोर्स लाइसेंस और श्रेय – भारत क्विज़वर्स'
+      : 'Open Source Licenses & Attributions – Bharat QuizVerse';
+  const desc =
+    lang === 'hi'
+      ? 'भारत क्विज़वर्स का MIT लाइसेंस, Google Fonts OFL-1.1 सूचनाएं, Wikipedia व Wikidata श्रेय और सभी 388 ओपन सोर्स पैकेज लाइसेंस देखें।'
+      : 'View Bharat QuizVerse MIT source license, Google Fonts OFL-1.1 notices, public reference attributions, and all 388 npm package licenses.';
+
+  const filteredPackages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return DIRECT_DEPENDENCY_LICENSES.filter((pkg) => {
+      if (roleFilter !== 'all' && pkg.role !== roleFilter) return false;
+      if (!q) return true;
+      return (
+        pkg.name.toLowerCase().includes(q) ||
+        pkg.license.toLowerCase().includes(q) ||
+        pkg.copyright.toLowerCase().includes(q)
+      );
+    });
+  }, [searchQuery, roleFilter]);
+
+  return (
+    <article className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <SeoHead
+        title={title}
+        description={desc}
+        lang={lang}
+        pathname={currentPath}
+        keywords={
+          lang === 'hi'
+            ? 'ओपन सोर्स लाइसेंस, MIT लाइसेंस, भारत क्विज़वर्स, तृतीय-पक्ष सूचनाएं, SIL OFL'
+            : 'Bharat QuizVerse licenses, open source attributions, MIT license, third-party licenses, SIL OFL'
+        }
+        breadcrumbs={[{ name: t(UI_COPY.footer.links.licenses, lang), path: buildPath('/licenses', lang) }]}
+      />
+      <Breadcrumbs
+        lang={lang}
+        items={[{ label: t(UI_COPY.footer.links.licenses, lang) }]}
+        onNavigate={onNavigate}
+      />
+
+      <header className="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-[#FFF7ED] via-white to-[#EEF2FF] p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#D96B12]">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {lang === 'hi'
+                  ? `अद्यतन: दिसंबर 2026 · ${LICENSE_INVENTORY_STATS.totalInstalledPackages} पैकेज शामिल`
+                  : `Updated: December 2026 · ${LICENSE_INVENTORY_STATS.totalInstalledPackages} packages inventoried`}
+              </span>
+            </div>
+            <h1
+              className="mt-2 text-3xl font-bold text-[#0F2347] sm:text-4xl"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t(UI_COPY.footer.links.licenses, lang)}
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">{desc}</p>
+          </div>
+          <a
+            href="/THIRD-PARTY-LICENSES.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-3d-navy inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {lang === 'hi'
+                ? 'पूर्ण लाइसेंस फ़ाइल (.txt)'
+                : 'Download Complete Notices (.txt)'}
+            </span>
+          </a>
+        </div>
+
+        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-slate-200/90 bg-white/90 px-4 py-3">
+            <dt className="text-xs font-medium text-slate-500">
+              {lang === 'hi' ? 'प्रत्यक्ष निर्भरताएं' : 'Direct Packages'}
+            </dt>
+            <dd className="mt-0.5 text-xl font-bold text-[#0F2347]">
+              {LICENSE_INVENTORY_STATS.directDependencyCount}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-slate-200/90 bg-white/90 px-4 py-3">
+            <dt className="text-xs font-medium text-slate-500">
+              {lang === 'hi' ? 'कुल इंस्टॉल पैकेज' : 'Total Installed'}
+            </dt>
+            <dd className="mt-0.5 text-xl font-bold text-[#0F2347]">
+              {LICENSE_INVENTORY_STATS.totalInstalledPackages}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-slate-200/90 bg-white/90 px-4 py-3">
+            <dt className="text-xs font-medium text-slate-500">
+              {lang === 'hi' ? 'मूल लाइसेंस फ़ाइलें' : 'Verbatim Files'}
+            </dt>
+            <dd className="mt-0.5 text-xl font-bold text-[#0F2347]">
+              {LICENSE_INVENTORY_STATS.totalBundledNoticeFiles}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-slate-200/90 bg-white/90 px-4 py-3">
+            <dt className="text-xs font-medium text-slate-500">
+              {lang === 'hi' ? 'परियोजना लाइसेंस' : 'Project Code'}
+            </dt>
+            <dd className="mt-0.5 text-xl font-bold text-[#D96B12]">MIT</dd>
+          </div>
+        </dl>
+      </header>
+
+      <div className="mt-8 space-y-8">
+        {/* 1. Project License & Attributions */}
+        <section className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="text-lg font-bold text-[#0F2347]">
+              {lang === 'hi'
+                ? '1. एप्लिकेशन स्रोत कोड (MIT License)'
+                : '1. Application Source Code (MIT License)'}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              {lang === 'hi'
+                ? 'भारत क्विज़वर्स का मूल एप्लिकेशन स्रोत कोड MIT लाइसेंस के अंतर्गत उपलब्ध है (/LICENSE)।'
+                : 'Original application source code for Bharat QuizVerse is released under the MIT License (see repository root /LICENSE).'}
+            </p>
+            <pre className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-[#FAFAF8] p-4 text-xs leading-relaxed text-slate-700">
+{`MIT License
+
+Copyright (c) 2026 Bharat QuizVerse
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.`}
+            </pre>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="text-lg font-bold text-[#0F2347]">
+              {lang === 'hi'
+                ? '2. फ़ॉन्ट, आइकन और सार्वजनिक डेटा स्रोत'
+                : '2. Typography, Icons & Public References'}
+            </h2>
+            <ul className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700">
+              <li className="rounded-xl border border-slate-100 bg-[#FAFAF8] p-3.5">
+                <strong className="text-[#0F2347]">Google Fonts (SIL OFL 1.1):</strong>{' '}
+                {lang === 'hi'
+                  ? 'Fraunces, Plus Jakarta Sans और Noto Sans Devanagari फ़ॉन्ट SIL Open Font License 1.1 के अंतर्गत उपयोग किए जाते हैं।'
+                  : 'Fraunces, Plus Jakarta Sans, and Noto Sans Devanagari typefaces are licensed under the SIL Open Font License 1.1.'}
+              </li>
+              <li className="rounded-xl border border-slate-100 bg-[#FAFAF8] p-3.5">
+                <strong className="text-[#0F2347]">Lucide &amp; Feather Icons (ISC / MIT):</strong>{' '}
+                {lang === 'hi'
+                  ? 'इंटरफ़ेस आइकन lucide-react (ISC लाइसेंस, Feather MIT भागों सहित) द्वारा प्रदान किए गए हैं।'
+                  : 'UI icons are provided via lucide-react under the ISC License (incorporating Feather icons under MIT).'}
+              </li>
+              <li className="rounded-xl border border-slate-100 bg-[#FAFAF8] p-3.5">
+                <strong className="text-[#0F2347]">
+                  {lang === 'hi' ? 'सार्वजनिक संदर्भ एपीआई:' : 'Public Knowledge Endpoints:'}
+                </strong>{' '}
+                Wikipedia &amp; Wikimedia Commons (CC BY-SA 4.0), Wikidata (CC0 1.0), Open-Meteo
+                (CC BY 4.0), Frankfurter API, Free Dictionary API, और NCERT/ASI/UNESCO अभिलेख।
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        {/* 2. SPDX Breakdown */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-[#0F2347]">
+                {lang === 'hi'
+                  ? '3. सभी 388 इंस्टॉल पैकेज का लाइसेंस विवरण'
+                  : '3. SPDX Breakdown Across All 388 Installed Packages'}
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                {lang === 'hi'
+                  ? 'प्रत्येक पैकेज की मूल LICENSE/NOTICE/COPYING फ़ाइलें डाउनलोड योग्य .txt संग्रह में सम्मिलित हैं।'
+                  : 'Every verbatim LICENSE, NOTICE, COPYING, and PATENTS file from node_modules is archived in /THIRD-PARTY-LICENSES.txt.'}
+              </p>
+            </div>
+            <a
+              href="/THIRD-PARTY-LICENSES.txt"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D96B12] hover:underline"
+            >
+              <span>{lang === 'hi' ? 'कच्ची पाठ फ़ाइल खोलें' : 'Open Raw Archive'}</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            {LICENSE_BREAKDOWN.map((item) => (
+              <div
+                key={item.license}
+                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-[#FAFAF8] px-3 py-1.5 text-xs"
+              >
+                <span className="font-mono font-semibold text-[#0F2347]">{item.license}</span>
+                <span className="font-semibold text-[#D96B12]">{item.count}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Searchable Direct Dependencies Table */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-bold text-[#0F2347]">
+                {lang === 'hi'
+                  ? '4. प्रत्यक्ष और बिल्ड निर्भरताएं (package.json)'
+                  : '4. Direct & Build Dependencies (package.json)'}
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                {lang === 'hi'
+                  ? `${filteredPackages.length} में से ${LICENSE_INVENTORY_STATS.directDependencyCount} पैकेज प्रदर्शित`
+                  : `Showing ${filteredPackages.length} of ${LICENSE_INVENTORY_STATS.directDependencyCount} direct packages`}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={lang === 'hi' ? 'पैकेज या लाइसेंस खोजें...' : 'Filter package or license...'}
+                  aria-label={lang === 'hi' ? 'पैकेज खोजें' : 'Search packages'}
+                  className="rounded-lg border border-slate-300 bg-white py-1.5 pr-3 pl-9 text-xs text-[#0F2347] focus:border-[#D96B12] focus:outline-none"
+                />
+              </div>
+              <div className="inline-flex rounded-lg border border-slate-200 bg-[#FAFAF8] p-0.5 text-xs">
+                {(['all', 'runtime', 'dev'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setRoleFilter(tab)}
+                    className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                      roleFilter === tab
+                        ? 'bg-[#0F2347] text-white'
+                        : 'text-slate-600 hover:text-[#0F2347]'
+                    }`}
+                  >
+                    {tab === 'all'
+                      ? lang === 'hi'
+                        ? 'सभी'
+                        : 'All'
+                      : tab === 'runtime'
+                        ? lang === 'hi'
+                          ? 'रनटाइम'
+                          : 'Runtime'
+                        : lang === 'hi'
+                          ? 'बिल्ड'
+                          : 'Dev'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#FAFAF8] text-xs font-semibold text-slate-600">
+                  <th className="px-3 py-2.5">{lang === 'hi' ? 'पैकेज' : 'Package'}</th>
+                  <th className="px-3 py-2.5">{lang === 'hi' ? 'संस्करण' : 'Version'}</th>
+                  <th className="px-3 py-2.5">{lang === 'hi' ? 'लाइसेंस' : 'License'}</th>
+                  <th className="px-3 py-2.5">{lang === 'hi' ? 'कॉपीराइट सूचना' : 'Copyright Notice'}</th>
+                  <th className="px-3 py-2.5 text-right">{lang === 'hi' ? 'स्रोत' : 'Source'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredPackages.map((pkg) => (
+                  <tr key={pkg.name} className="hover:bg-amber-50/30">
+                    <td className="px-3 py-2.5 font-mono text-xs font-semibold text-[#0F2347]">
+                      {pkg.name}
+                      <span className="ml-2 text-[10px] font-normal uppercase text-slate-400">
+                        {pkg.role}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-xs text-slate-600">{pkg.version}</td>
+                    <td className="px-3 py-2.5">
+                      <span className="inline-block rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-xs font-semibold text-[#B45309]">
+                        {pkg.license}
+                      </span>
+                    </td>
+                    <td className="max-w-xs px-3 py-2.5 text-xs text-slate-600">
+                      {pkg.copyright}
+                    </td>
+                    <td className="px-3 py-2.5 text-right">
+                      {pkg.repository ? (
+                        <a
+                          href={pkg.repository}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F2347] hover:text-[#D96B12] hover:underline"
+                        >
+                          <span>Repo</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </article>
   );

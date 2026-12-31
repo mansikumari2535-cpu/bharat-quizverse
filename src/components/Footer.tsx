@@ -30,6 +30,7 @@ export function Footer({ lang, currentPath, onNavigate, festivalControl }: Foote
     { label: t(UI_COPY.footer.links.privacy, lang), path: buildPath('/privacy-policy', lang) },
     { label: t(UI_COPY.footer.links.disclaimer, lang), path: buildPath('/disclaimer', lang) },
     { label: t(UI_COPY.footer.links.terms, lang), path: buildPath('/terms', lang) },
+    { label: t(UI_COPY.footer.links.licenses, lang), path: buildPath('/licenses', lang) },
   ];
 
   const altLang: Lang = lang === 'en' ? 'hi' : 'en';
@@ -200,6 +201,9 @@ export function Footer({ lang, currentPath, onNavigate, festivalControl }: Foote
             </a>
             <a href="/ads.txt" className="hover:text-[#0F2347] hover:underline">
               Ads.txt
+            </a>
+            <a href="/THIRD-PARTY-LICENSES.txt" className="hover:text-[#0F2347] hover:underline">
+              Licenses.txt
             </a>
           </div>
         </div>

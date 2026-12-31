@@ -252,4 +252,5 @@ export type RouteMatch =
   | { page: 'privacy-policy'; lang: Lang }
   | { page: 'disclaimer'; lang: Lang }
   | { page: 'terms'; lang: Lang }
+  | { page: 'licenses'; lang: Lang }
   | { page: 'not-found'; lang: Lang; pathname: string };

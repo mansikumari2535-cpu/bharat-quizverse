@@ -673,6 +673,20 @@ function collectAllRoutes(): SeoRouteEntry[] {
         schemaType: 'WebPage',
         label: t(UI_COPY.footer.links.terms, lang),
       },
+      {
+        slug: '/licenses',
+        titleEn: 'Open Source Licenses & Attributions – Bharat QuizVerse',
+        titleHi: 'ओपन सोर्स लाइसेंस और श्रेय – भारत क्विज़वर्स',
+        descEn:
+          'View Bharat QuizVerse MIT source license, Google Fonts OFL-1.1 notices, public reference attributions, and all 388 npm package licenses.',
+        descHi:
+          'भारत क्विज़वर्स का MIT लाइसेंस, Google Fonts OFL-1.1 सूचनाएं, Wikipedia व Wikidata श्रेय और सभी 388 ओपन सोर्स पैकेज लाइसेंस देखें।',
+        keywordsEn:
+          'Bharat QuizVerse licenses, open source attributions, MIT license, third-party licenses, SIL OFL',
+        keywordsHi: 'ओपन सोर्स लाइसेंस, MIT लाइसेंस, भारत क्विज़वर्स, तृतीय-पक्ष सूचनाएं, SIL OFL',
+        schemaType: 'WebPage',
+        label: t(UI_COPY.footer.links.licenses, lang),
+      },
     ];
 
     for (const info of infoPages) {

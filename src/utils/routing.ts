@@ -62,6 +62,8 @@ export function parseRoute(pathname: string): RouteMatch {
         return { page: 'disclaimer', lang };
       case 'terms':
         return { page: 'terms', lang };
+      case 'licenses':
+        return { page: 'licenses', lang };
     }
   }
 

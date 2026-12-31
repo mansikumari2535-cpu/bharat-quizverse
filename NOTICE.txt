@@ -1,0 +1,58 @@
+BHARAT QUIZVERSE — SOFTWARE, FONTS & DATA ATTRIBUTION NOTICE
+==============================================================
+
+Product: Bharat QuizVerse (https://bharat-quizverse.vercel.app)
+Contact: mansikumari2535@gmail.com
+Last Updated: December 31, 2026
+
+1. APPLICATION SOURCE CODE
+--------------------------
+Original application source code for Bharat QuizVerse is licensed under the
+MIT License. See the root /LICENSE file for the complete license text.
+
+2. OPEN SOURCE SOFTWARE PACKAGES
+--------------------------------
+Bharat QuizVerse builds upon open-source npm packages (including React, Vite,
+Tailwind CSS, Express, Firebase JS SDK, Three.js, Motion, Lucide React,
+Google GenAI SDK, TypeScript, and Dotenv) licensed under MIT, Apache-2.0, ISC,
+BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0, MPL-2.0, and CC-BY-4.0.
+
+- Direct dependencies summary and license breakdown:
+  See /THIRD-PARTY-LICENSES.md
+- Verbatim compilation of every LICENSE, NOTICE, COPYING, and PATENTS file
+  bundled across all installed packages in node_modules:
+  See /public/THIRD-PARTY-LICENSES.txt (published at /THIRD-PARTY-LICENSES.txt)
+
+3. WEB TYPOGRAPHY (SIL OPEN FONT LICENSE 1.1)
+---------------------------------------------
+Bharat QuizVerse uses typefaces served via Google Fonts under the SIL Open Font
+License, Version 1.1 (OFL-1.1):
+- Fraunces (Display serif font)
+- Plus Jakarta Sans (Latin UI sans-serif font)
+- Noto Sans Devanagari (Devanagari / Hindi UI sans-serif font)
+
+See /THIRD-PARTY-LICENSES.md or /public/THIRD-PARTY-LICENSES.txt for the full
+SIL Open Font License 1.1 text.
+
+4. USER INTERFACE ICONS (ISC LICENSE)
+-------------------------------------
+Vector UI icons are provided by lucide-react (Copyright (c) for portions of
+Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT); all other
+copyright (c) for Lucide are held by Lucide Contributors 2022, ISC License).
+
+5. EDUCATIONAL REFERENCES & PUBLIC DATA SOURCES
+-----------------------------------------------
+Factual educational guides, quiz questions, and live lookup tools reference or
+link to the following public knowledge sources:
+- Wikipedia & Wikimedia Commons (CC BY-SA 4.0) — live WebBot reference snippets
+- Wikidata (CC0 1.0 Universal Public Domain Dedication) — entity metadata lookup
+- Open-Meteo API (CC BY 4.0) — weather reference utility in WebBot
+- Frankfurter API — European Central Bank reference exchange rate lookup
+- Free Dictionary API — English lexical lookup
+- Government of India / NCERT / ASI / UNESCO heritage designations (public
+  educational facts verified editorially).
+
+Original bilingual Knowledge Hub articles, Indian Culture Study guides,
+festival calendar notes, and custom SVG illustrations are authored for Bharat
+QuizVerse; see /terms (https://bharat-quizverse.vercel.app/terms) for permitted
+educational & classroom use.

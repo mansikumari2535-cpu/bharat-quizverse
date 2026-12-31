@@ -453,6 +453,7 @@ export const UI_COPY = {
       privacy: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' },
       disclaimer: { en: 'Disclaimer', hi: 'अस्वीकरण' },
       terms: { en: 'Terms of Use', hi: 'उपयोग की शर्तें' },
+      licenses: { en: 'Open Source Licenses', hi: 'ओपन सोर्स लाइसेंस' },
     },
     copyright: {
       en: '© 2026 Bharat QuizVerse. Educational content in English & Hindi.',
