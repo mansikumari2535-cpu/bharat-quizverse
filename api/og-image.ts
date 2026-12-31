@@ -27,6 +27,7 @@ export default function handler(req: ServerlessReq, res: ServerlessRes) {
     total: str(q.total),
     band: str(q.band),
     streak: str(q.streak),
+    challenger: str(q.challenger),
     lang: str(q.lang) === 'hi' ? 'hi' : 'en',
     theme,
     title: str(q.title),

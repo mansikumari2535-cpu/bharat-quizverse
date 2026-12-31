@@ -36,11 +36,7 @@ export function subscribeToAvatarStudioOpen(
 }
 
 export function buildAvatarShareUrl(avatarValue: string, origin?: string): string {
-  const baseOrigin =
-    origin ??
-    (typeof window !== 'undefined' && window.location.origin
-      ? window.location.origin
-      : 'https://bharat-quizverse.vercel.app');
+  const baseOrigin = origin ?? 'https://bharat-quizverse.vercel.app';
   const params = new URLSearchParams();
   params.set('avatar', avatarValue.trim());
   return `${baseOrigin}/?${params.toString()}`;
@@ -155,8 +151,8 @@ export async function shareCustomAvatar(options: {
       : `${playerName ? `${playerName}'s ` : ''}Bharat QuizVerse Avatar`;
   const text =
     lang === 'hi'
-      ? `मेरा कस्टम भारत क्विज़वर्स अवतार (${avatarLabel}) देखें और अपना अवतार बनाएं!`
-      : `Check out my custom Bharat QuizVerse avatar (${avatarLabel}) — remix or create yours!`;
+      ? `मेरा कस्टम भारत क्विज़वर्स अवतार (${avatarLabel}) देखें — क्या आप मेरे पॉइंट्स और उपलब्धि को पीछे छोड़ सकते हैं?`
+      : `Check out my custom Bharat QuizVerse avatar (${avatarLabel}) — can you beat my points & achievements?`;
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {

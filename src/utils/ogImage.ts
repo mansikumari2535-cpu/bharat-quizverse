@@ -4,6 +4,7 @@ export interface OgImageOptions {
   total?: number | string;
   band?: 'master' | 'explorer' | 'learner' | string;
   streak?: number | string;
+  challenger?: string;
   lang?: 'en' | 'hi';
   theme?: 'saffron' | 'peacock' | 'royal' | 'festive';
   title?: string;
@@ -81,6 +82,11 @@ export function generateOgImageSvg(options: OgImageOptions = {}): string {
   const modeKey = options.mode || 'india-gk';
   const modeTitle = options.title || MODE_LABELS[modeKey]?.[lang] || (lang === 'hi' ? 'भारत क्विज़वर्स' : 'Bharat QuizVerse');
   const streakNum = options.streak ? Number(options.streak) : 0;
+  const challengerName =
+    typeof options.challenger === 'string'
+      ? options.challenger.replace(/\s+/g, ' ').trim().slice(0, 28)
+      : '';
+  const hasChallenger = challengerName.length > 0;
 
   // 24 Ashoka chakra spokes SVG
   let spokesSvg = '';
@@ -132,7 +138,13 @@ export function generateOgImageSvg(options: OgImageOptions = {}): string {
   <!-- Top Brand Header -->
   <g transform="translate(80, 92)">
     <text x="0" y="0" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="24" font-weight="900" fill="${accentGold}" letter-spacing="2">☸ BHARAT QUIZVERSE</text>
-    <text x="1040" y="0" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF" fill-opacity="0.8">${hasScore ? 'OFFICIAL QUIZ SCORECARD' : 'BILINGUAL INDIAN KNOWLEDGE'}</text>
+    <text x="1040" y="0" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF" fill-opacity="0.8">${
+      hasChallenger
+        ? 'FRIEND CHALLENGE · OFFICIAL QUIZ SCORECARD'
+        : hasScore
+          ? 'OFFICIAL QUIZ SCORECARD'
+          : 'BILINGUAL INDIAN KNOWLEDGE'
+    }</text>
   </g>
 
   <!-- Main Content -->
@@ -170,14 +182,30 @@ export function generateOgImageSvg(options: OgImageOptions = {}): string {
     <text x="425" y="34" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="bold" fill="#FDBA74">
       🔥 ${streakNum > 0 ? `${streakNum} Day Streak` : 'Daily Challenge'}
     </text>
+
+    ${
+      hasChallenger
+        ? `
+    <!-- Challenger Pill -->
+    <rect x="570" y="0" width="380" height="54" rx="16" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.5"/>
+    <text x="760" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">
+      ⚔️ ${lang === 'hi' ? `${escapeXml(challengerName)} की चुनौती` : `Challenge by ${escapeXml(challengerName)}`}
+    </text>
+    `
+        : ''
+    }
   </g>
 
   <!-- Social Challenge Message -->
   <text x="80" y="460" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="24" font-style="italic" fill="#FFFFFF" fill-opacity="0.92">
     ${
-      lang === 'hi'
-        ? 'क्या आप मेरा स्कोर पीछे छोड़ सकते हैं? भारत के इतिहास, राज्यों और संस्कृति पर खेलें!'
-        : 'Can you beat my score? Test your knowledge of India’s states, monuments & culture!'
+      hasChallenger
+        ? lang === 'hi'
+          ? `क्या आप ${escapeXml(challengerName)} का ${scoreNum}/${totalNum} स्कोर तोड़ सकते हैं? अभी खेलें!`
+          : `Can you beat ${escapeXml(challengerName)}’s ${scoreNum}/${totalNum} score? Play &amp; prove it!`
+        : lang === 'hi'
+          ? 'क्या आप मेरा स्कोर पीछे छोड़ सकते हैं? भारत के इतिहास, राज्यों और संस्कृति पर खेलें!'
+          : 'Can you beat my score? Test your knowledge of India’s states, monuments &amp; culture!'
     }
   </text>
   `

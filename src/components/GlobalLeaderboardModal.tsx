@@ -9,12 +9,15 @@ import {
 } from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Calendar,
   Check,
   Crown,
   Flame,
+  Globe,
   Grid,
   LogIn,
   LogOut,
+  MapPin,
   Palette,
   RefreshCw,
   Sparkles,
@@ -34,8 +37,13 @@ import { getCheckInSummary, loadCheckInState } from '../utils/dailyCheckIn';
 import { auth, googleProvider } from '../utils/firebase';
 import { AvatarDisplay } from './AvatarDisplay';
 import {
+  LEADERBOARD_REGIONS,
   computeLocalLeaderboardMetrics,
+  formatRegionBadge,
+  getEffectiveWeeklyXp,
+  getRegionOption,
   sanitizeDisplayName,
+  sanitizeRegionTag,
   sortLeaderboardEntries,
   subscribeToLeaderboardOpen,
   type LeaderboardEntry,
@@ -51,6 +59,7 @@ import { getLocalDateKey } from '../utils/quizEngine';
 import { playMenuCloseSound, playMenuOpenSound } from '../utils/soundEffects';
 import {
   getDisplayStreak,
+  getIsoWeekKey,
   loadUserProgress,
   saveUserProfile,
 } from '../utils/userProgress';
@@ -66,8 +75,9 @@ const LazyAvatarStudioModal = lazy(() =>
 );
 
 const TABS: Array<{ key: LeaderboardSortKey; en: string; hi: string; icon: typeof Trophy }> = [
-  { key: 'score', en: 'Top Scores', hi: 'शीर्ष स्कोर', icon: Trophy },
-  { key: 'streak', en: 'Daily Streaks', hi: 'दैनिक स्ट्रीक', icon: Flame },
+  { key: 'score', en: 'Top Score', hi: 'शीर्ष स्कोर', icon: Trophy },
+  { key: 'weekly', en: 'Weekly XP', hi: 'साप्ताहिक XP', icon: Calendar },
+  { key: 'streak', en: 'Streaks', hi: 'स्ट्रीक', icon: Flame },
   { key: 'xp', en: 'Total XP', hi: 'कुल XP', icon: Sparkles },
 ];
 
@@ -205,11 +215,14 @@ export function GlobalLeaderboardModal({
   // Editable player settings
   const [nickname, setNickname] = useState('');
   const [selectedEmoji, setSelectedEmoji] = useState('🦚');
+  const [selectedRegion, setSelectedRegion] = useState('IN');
+  const [regionFilter, setRegionFilter] = useState<'ALL' | 'INDIA' | string>('ALL');
   const [isPublic, setIsPublic] = useState(true);
   const [avatarStudioOpen, setAvatarStudioOpen] = useState(false);
   const [avatarStudioTab, setAvatarStudioTab] = useState<'gallery' | 'custom'>('gallery');
 
   const todayKey = getLocalDateKey();
+  const currentWeekKey = getIsoWeekKey(todayKey);
   const langRef = useRef(lang);
   langRef.current = lang;
 
@@ -218,7 +231,7 @@ export function GlobalLeaderboardModal({
     const checkIn = loadCheckInState();
     const quizStreak = getDisplayStreak(progress, todayKey).activeStreak;
     const checkInStreak = getCheckInSummary(checkIn, todayKey).activeStreak;
-    return computeLocalLeaderboardMetrics(progress, checkIn, quizStreak, checkInStreak);
+    return computeLocalLeaderboardMetrics(progress, checkIn, quizStreak, checkInStreak, todayKey);
   }, [isOpen, todayKey]);
 
   // Listen to Firebase Auth state and complete any redirect sign-in on mobile browsers
@@ -267,7 +280,7 @@ export function GlobalLeaderboardModal({
     };
   }, []);
 
-  // Pre-fill nickname/avatar from local progress or Google account when opening
+  // Pre-fill nickname/avatar/region from local progress or Google account when opening
   useEffect(() => {
     if (!isOpen) return;
     const progress = loadUserProgress();
@@ -275,6 +288,7 @@ export function GlobalLeaderboardModal({
     if (myEntry) {
       setNickname(myEntry.displayName);
       setSelectedEmoji(myEntry.avatarEmoji);
+      setSelectedRegion(sanitizeRegionTag(myEntry.regionTag ?? progress.profile?.regionTag, 'IN'));
       setIsPublic(myEntry.isPublic);
     } else {
       const preferredName =
@@ -284,6 +298,9 @@ export function GlobalLeaderboardModal({
       setNickname((prev) => prev || sanitizeDisplayName(preferredName));
       if (progress.profile?.avatarId) {
         setSelectedEmoji(localAvatar);
+      }
+      if (progress.profile?.regionTag) {
+        setSelectedRegion(sanitizeRegionTag(progress.profile.regionTag, 'IN'));
       }
       setIsPublic(true);
     }
@@ -301,6 +318,7 @@ export function GlobalLeaderboardModal({
       displayName: progress.profile?.displayName || nickname || 'Bharat Explorer',
       titleKey: progress.profile?.titleKey || 'explorer',
       avatarId: avatarValue,
+      regionTag: selectedRegion,
     });
     setStatusMsg(
       user
@@ -362,9 +380,17 @@ export function GlobalLeaderboardModal({
     return () => document.removeEventListener('keydown', handleKey);
   }, [isOpen]);
 
+  const filteredEntries = useMemo(() => {
+    if (regionFilter === 'ALL') return entries;
+    if (regionFilter === 'INDIA') {
+      return entries.filter((item) => item.regionTag === 'IN' || item.regionTag.startsWith('IN-'));
+    }
+    return entries.filter((item) => item.regionTag === regionFilter);
+  }, [entries, regionFilter]);
+
   const sortedEntries = useMemo(
-    () => sortLeaderboardEntries(entries, activeTab),
-    [entries, activeTab],
+    () => sortLeaderboardEntries(filteredEntries, activeTab, currentWeekKey),
+    [filteredEntries, activeTab, currentWeekKey],
   );
 
   const topThree = sortedEntries.slice(0, 3);
@@ -440,9 +466,18 @@ export function GlobalLeaderboardModal({
     setErrorMsg(null);
     setStatusMsg(null);
     try {
+      const cleanRegion = sanitizeRegionTag(selectedRegion, 'IN');
+      const progress = loadUserProgress();
+      saveUserProfile({
+        displayName: sanitizeDisplayName(nickname, progress.profile?.displayName || 'Bharat Learner').slice(0, 30),
+        titleKey: progress.profile?.titleKey || 'explorer',
+        avatarId: selectedEmoji,
+        regionTag: cleanRegion,
+      });
       const saved = await upsertMyLeaderboardEntry({
         displayName: nickname,
         avatarEmoji: selectedEmoji,
+        regionTag: cleanRegion,
         isPublic,
         metrics: localMetrics,
       });
@@ -451,8 +486,8 @@ export function GlobalLeaderboardModal({
       setStatusMsg(
         saved.isPublic
           ? lang === 'hi'
-            ? 'आपका स्कोर और दैनिक स्ट्रीक ग्लोबल लीडरबोर्ड पर अपडेट हो गए!'
-            : 'Your score and daily streak are live on the global leaderboard!'
+            ? 'आपका स्कोर, साप्ताहिक XP और दैनिक स्ट्रीक ग्लोबल लीडरबोर्ड पर अपडेट हो गए!'
+            : 'Your score, weekly XP, and streak are live on the global leaderboard!'
           : lang === 'hi'
             ? 'आपकी प्रोफ़ाइल सहेज ली गई (सार्वजनिक सूची से छिपी हुई)।'
             : 'Saved privately (hidden from the public leaderboard).',
@@ -488,6 +523,9 @@ export function GlobalLeaderboardModal({
   const getPrimaryValueLabel = (entry: LeaderboardEntry): string => {
     if (activeTab === 'score') {
       return `${entry.bestPercentage}%`;
+    }
+    if (activeTab === 'weekly') {
+      return `${getEffectiveWeeklyXp(entry, currentWeekKey).toLocaleString()} XP`;
     }
     if (activeTab === 'streak') {
       const best = Math.max(entry.currentStreak, entry.checkInStreak);
@@ -566,7 +604,7 @@ export function GlobalLeaderboardModal({
               <div
                 role="tablist"
                 aria-label={lang === 'hi' ? 'लीडरबोर्ड श्रेणियाँ' : 'Leaderboard categories'}
-                className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl bg-black/20 p-1"
+                className="mt-4 grid grid-cols-2 gap-1.5 rounded-xl bg-black/20 p-1 sm:grid-cols-4"
               >
                 {TABS.map((tab) => {
                   const Icon = tab.icon;
@@ -651,9 +689,8 @@ export function GlobalLeaderboardModal({
                       </div>
                       <div className="text-xs text-slate-600 tabular-nums">
                         {localMetrics.bestPercentage}% {lang === 'hi' ? 'सर्वश्रेष्ठ' : 'best'} ·{' '}
-                        {Math.max(localMetrics.currentStreak, localMetrics.checkInStreak)}d{' '}
-                        {lang === 'hi' ? 'स्ट्रीक' : 'streak'} · {localMetrics.totalXp.toLocaleString()}{' '}
-                        XP
+                        {localMetrics.weeklyXp.toLocaleString()} {lang === 'hi' ? 'साप्ताहिक XP' : 'wk XP'} ·{' '}
+                        {localMetrics.totalXp.toLocaleString()} XP
                       </div>
                     </div>
                   </div>
@@ -719,7 +756,7 @@ export function GlobalLeaderboardModal({
                 {user ? (
                   <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
                     <div className="grid gap-3 sm:grid-cols-12">
-                      <div className="sm:col-span-6">
+                      <div className="sm:col-span-4">
                         <label
                           htmlFor="leaderboard-nickname"
                           className="block text-[11px] font-semibold text-slate-600"
@@ -736,9 +773,38 @@ export function GlobalLeaderboardModal({
                           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0F2347] focus:border-[#D96B12] focus:outline-none"
                         />
                       </div>
-                      <div className="sm:col-span-6">
+                      <div className="sm:col-span-4">
+                        <label
+                          htmlFor="leaderboard-region"
+                          className="block text-[11px] font-semibold text-slate-600"
+                        >
+                          {lang === 'hi' ? 'राज्य / देश टैग' : 'State / Country Tag'}
+                        </label>
+                        <select
+                          id="leaderboard-region"
+                          value={selectedRegion}
+                          onChange={(e) => setSelectedRegion(e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-[#0F2347] focus:border-[#D96B12] focus:outline-none"
+                        >
+                          <optgroup label={lang === 'hi' ? 'भारत (राज्य व केंद्र शासित प्रदेश)' : 'India States & UTs'}>
+                            {LEADERBOARD_REGIONS.filter((r) => r.group === 'india').map((region) => (
+                              <option key={region.code} value={region.code}>
+                                {region.flag} {region.label[lang]}
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label={lang === 'hi' ? 'अंतर्राष्ट्रीय व प्रवासी' : 'Global & Diaspora'}>
+                            {LEADERBOARD_REGIONS.filter((r) => r.group === 'global').map((region) => (
+                              <option key={region.code} value={region.code}>
+                                {region.flag} {region.label[lang]}
+                              </option>
+                            ))}
+                          </optgroup>
+                        </select>
+                      </div>
+                      <div className="sm:col-span-4">
                         <span className="block text-[11px] font-semibold text-slate-600">
-                          {lang === 'hi' ? 'अवतार चुनें (2,400+ व कस्टम)' : 'Choose Avatar (2,400+ & Custom)'}
+                          {lang === 'hi' ? 'अवतार (2,400+ व कस्टम)' : 'Avatar (2,400+ & Custom)'}
                         </span>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           <button
@@ -747,7 +813,7 @@ export function GlobalLeaderboardModal({
                             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 text-xs font-bold text-[#9A3412] hover:bg-amber-100"
                           >
                             <AvatarDisplay avatar={selectedEmoji} size={22} />
-                            <span>{lang === 'hi' ? 'गैलरी' : 'Browse 2,400+'}</span>
+                            <span>{lang === 'hi' ? 'गैलरी' : 'Browse'}</span>
                           </button>
                           <button
                             type="button"
@@ -757,7 +823,7 @@ export function GlobalLeaderboardModal({
                             <Palette className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
                             <span>{lang === 'hi' ? 'कस्टम' : 'Custom'}</span>
                           </button>
-                          {USER_AVATARS.slice(0, 4).map((av) => (
+                          {USER_AVATARS.slice(0, 2).map((av) => (
                             <button
                               key={av.id}
                               type="button"
@@ -830,6 +896,46 @@ export function GlobalLeaderboardModal({
                 ) : null}
               </div>
 
+              {/* Weekly Period Info & Region Filter Bar */}
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs">
+                <div className="flex items-center gap-2 font-semibold text-[#0F2347]">
+                  <Calendar className="h-3.5 w-3.5 text-[#D96B12]" aria-hidden="true" />
+                  <span>
+                    {activeTab === 'weekly'
+                      ? lang === 'hi'
+                        ? `सक्रिय सप्ताह: ${currentWeekKey} (हर सोमवार रीसेट)`
+                        : `Active Sprint: ${currentWeekKey} · Resets Mondays`
+                      : lang === 'hi'
+                        ? `${sortedEntries.length} खिलाड़ी सक्रिय`
+                        : `${sortedEntries.length} ranked learners`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Globe className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  <label htmlFor="leaderboard-region-filter" className="sr-only">
+                    {lang === 'hi' ? 'क्षेत्र के अनुसार फ़िल्टर करें' : 'Filter by region'}
+                  </label>
+                  <select
+                    id="leaderboard-region-filter"
+                    value={regionFilter}
+                    onChange={(e) => setRegionFilter(e.target.value)}
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-[#0F2347] focus:border-[#D96B12] focus:outline-none"
+                  >
+                    <option value="ALL">
+                      {lang === 'hi' ? '🌍 सभी देश व राज्य' : '🌍 Global + All India'}
+                    </option>
+                    <option value="INDIA">
+                      {lang === 'hi' ? '🇮🇳 केवल भारत' : '🇮🇳 India Only'}
+                    </option>
+                    {LEADERBOARD_REGIONS.map((region) => (
+                      <option key={region.code} value={region.code}>
+                        {region.flag} {region.label[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               {/* Leaderboard List / Empty / Loading */}
               {loading && sortedEntries.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-12 text-center">
@@ -844,14 +950,18 @@ export function GlobalLeaderboardModal({
                     <Users className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <h3 className="mt-3 text-base font-bold text-[#0F2347]">
-                    {lang === 'hi'
-                      ? 'अभी तक कोई खिलाड़ी नहीं है'
-                      : 'Be the first player on the board!'}
+                    {regionFilter !== 'ALL'
+                      ? lang === 'hi'
+                        ? 'इस क्षेत्र में अभी कोई खिलाड़ी नहीं मिला'
+                        : 'No players ranked in this region yet'
+                      : lang === 'hi'
+                        ? 'अभी तक कोई खिलाड़ी नहीं है'
+                        : 'Be the first player on the board!'}
                   </h3>
                   <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-600">
                     {lang === 'hi'
-                      ? 'Google से साइन इन करें और अपना क्विज़ स्कोर व दैनिक स्ट्रीक साझा कर शीर्ष स्थान (#1) प्राप्त करें।'
-                      : 'Sign in with Google and sync your quiz stats to claim the #1 spot on Bharat QuizVerse.'}
+                      ? 'Google से साइन इन करें और अपना राज्य/देश चुनकर स्कोर सिंक करें।'
+                      : 'Sign in with Google, choose your state or country tag, and sync your stats to claim #1.'}
                   </p>
                 </div>
               ) : (
@@ -866,6 +976,7 @@ export function GlobalLeaderboardModal({
                           : idx === 1
                             ? { medal: '🥈', bg: 'from-slate-100 via-slate-50 to-white border-slate-300' }
                             : { medal: '🥉', bg: 'from-orange-100 via-amber-50 to-white border-orange-300' };
+                      const regionOpt = getRegionOption(entry.regionTag);
                       return (
                         <div
                           key={entry.userId}
@@ -887,6 +998,9 @@ export function GlobalLeaderboardModal({
                           <div className="mt-1.5 truncate text-sm font-bold text-[#0F2347]">
                             {entry.displayName}
                           </div>
+                          <div className="mt-0.5 truncate text-[11px] font-medium text-slate-600">
+                            {regionOpt.flag} {regionOpt.label[lang]}
+                          </div>
                           <div className="mt-1 text-lg font-extrabold text-[#D96B12] tabular-nums">
                             {getPrimaryValueLabel(entry)}
                           </div>
@@ -902,20 +1016,28 @@ export function GlobalLeaderboardModal({
                   {/* Full Ranking Rows */}
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                     <div className="overflow-x-auto">
-                      <table className="w-full min-w-[460px] text-left text-sm">
+                      <table className="w-full min-w-[500px] text-left text-sm">
                         <thead className="border-b border-slate-100 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                           <tr>
                             <th className="px-3.5 py-2.5">#</th>
                             <th className="px-3.5 py-2.5">
-                              {lang === 'hi' ? 'खिलाड़ी' : 'Player'}
+                              {lang === 'hi' ? 'खिलाड़ी व क्षेत्र' : 'Player & Region'}
                             </th>
                             <th className="px-3.5 py-2.5 text-right">
-                              {lang === 'hi' ? 'सर्वश्रेष्ठ' : 'Best Score'}
+                              {lang === 'hi' ? 'सर्वश्रेष्ठ' : 'Best'}
                             </th>
                             <th className="px-3.5 py-2.5 text-right">
-                              {lang === 'hi' ? 'स्ट्रीक' : 'Streak'}
+                              {activeTab === 'weekly'
+                                ? lang === 'hi'
+                                  ? 'साप्ताहिक XP'
+                                  : 'Weekly XP'
+                                : lang === 'hi'
+                                  ? 'स्ट्रीक'
+                                  : 'Streak'}
                             </th>
-                            <th className="px-3.5 py-2.5 text-right">XP</th>
+                            <th className="px-3.5 py-2.5 text-right">
+                              {lang === 'hi' ? 'कुल XP' : 'Total XP'}
+                            </th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -925,6 +1047,7 @@ export function GlobalLeaderboardModal({
                               entry.currentStreak,
                               entry.checkInStreak,
                             );
+                            const weeklyVal = getEffectiveWeeklyXp(entry, currentWeekKey);
                             return (
                               <tr
                                 key={entry.userId}
@@ -944,14 +1067,24 @@ export function GlobalLeaderboardModal({
                                       size={30}
                                       alt={`${entry.displayName} avatar`}
                                     />
-                                    <span className="truncate font-semibold text-[#0F2347]">
-                                      {entry.displayName}
-                                    </span>
-                                    {isMe ? (
-                                      <span className="rounded-md bg-[#D96B12] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                                        {lang === 'hi' ? 'आप' : 'YOU'}
-                                      </span>
-                                    ) : null}
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="truncate font-semibold text-[#0F2347]">
+                                          {entry.displayName}
+                                        </span>
+                                        {isMe ? (
+                                          <span className="rounded-md bg-[#D96B12] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                            {lang === 'hi' ? 'आप' : 'YOU'}
+                                          </span>
+                                        ) : null}
+                                      </div>
+                                      <div className="flex items-center gap-1 text-[11px] text-slate-500">
+                                        <MapPin className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                                        <span className="truncate">
+                                          {formatRegionBadge(entry.regionTag, lang)}
+                                        </span>
+                                      </div>
+                                    </div>
                                   </div>
                                 </td>
                                 <td className="px-3.5 py-2.5 text-right text-sm font-bold text-[#0F2347] tabular-nums">
@@ -961,7 +1094,9 @@ export function GlobalLeaderboardModal({
                                   </span>
                                 </td>
                                 <td className="px-3.5 py-2.5 text-right text-xs font-bold text-[#D96B12] tabular-nums">
-                                  {activeStreak}d 🔥
+                                  {activeTab === 'weekly'
+                                    ? `${weeklyVal.toLocaleString()} XP`
+                                    : `${activeStreak}d 🔥`}
                                 </td>
                                 <td className="px-3.5 py-2.5 text-right text-xs font-semibold text-teal-800 tabular-nums">
                                   {entry.totalXp.toLocaleString()}

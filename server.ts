@@ -291,13 +291,14 @@ async function startServer() {
   // Dynamic Open Graph Image Generation Endpoint
   app.get(['/api/og-image', '/api/og-image.svg', '/api/og'], (req, res) => {
     try {
-      const { mode, score, total, band, streak, lang, theme, title } = req.query;
+      const { mode, score, total, band, streak, challenger, lang, theme, title } = req.query;
       const svg = generateOgImageSvg({
         mode: typeof mode === 'string' ? mode : undefined,
         score: typeof score === 'string' || typeof score === 'number' ? score : undefined,
         total: typeof total === 'string' || typeof total === 'number' ? total : undefined,
         band: typeof band === 'string' ? band : undefined,
         streak: typeof streak === 'string' || typeof streak === 'number' ? streak : undefined,
+        challenger: typeof challenger === 'string' ? challenger : undefined,
         lang: lang === 'hi' ? 'hi' : 'en',
         theme:
           theme === 'peacock' || theme === 'royal' || theme === 'saffron' || theme === 'festive'
@@ -369,11 +370,17 @@ async function startServer() {
     const baseUrl = `${protocol}://${host}`;
 
     const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
-    const { mode, score, total, band, streak, lang } = req.query;
+    const { mode, challenge, score, total, band, streak, challenger, lang } = req.query;
     const isHindi = cleanPath === '/hi' || cleanPath.startsWith('/hi/') || lang === 'hi';
     const currentLang: 'en' | 'hi' = isHindi ? 'hi' : 'en';
-    const isSharedScoreUrl = typeof score === 'string' && typeof total === 'string';
+    const hasScorePair = typeof score === 'string' && typeof total === 'string';
+    const hasChallengeParam = typeof challenge === 'string' && challenge.trim().length > 0;
+    const isSharedScoreUrl = hasScorePair || hasChallengeParam;
     const isProfileRoute = cleanPath === '/profile' || cleanPath === '/hi/profile';
+    const cleanChallenger =
+      typeof challenger === 'string'
+        ? challenger.replace(/\s+/g, ' ').trim().slice(0, 28)
+        : '';
 
     const manifest = loadSeoManifest();
     const matched = manifest[cleanPath];
@@ -397,22 +404,53 @@ async function startServer() {
       : `${baseUrl}/api/og-image?lang=${currentLang}`;
 
     if (isSharedScoreUrl) {
-      const cleanScore = Number(score) || 0;
-      const cleanTotal = Number(total) || 6;
-      const percent = Math.round((cleanScore / cleanTotal) * 100);
       const pathMode = req.path.includes('/quiz/')
         ? req.path.split('/quiz/')[1]?.split('?')[0]?.split('/')[0]
         : undefined;
-      const modeName = typeof mode === 'string' ? mode : pathMode || 'quiz';
+      const modeName =
+        typeof mode === 'string'
+          ? mode
+          : typeof challenge === 'string'
+            ? challenge
+            : pathMode || 'quiz';
 
-      ogImageUrl = `${baseUrl}/api/og-image?mode=${encodeURIComponent(modeName)}&score=${cleanScore}&total=${cleanTotal}&band=${encodeURIComponent(String(band || 'master'))}&streak=${encodeURIComponent(String(streak || '0'))}&lang=${currentLang}`;
+      if (hasScorePair) {
+        const cleanScore = Number(score) || 0;
+        const cleanTotal = Math.max(1, Number(total) || 6);
+        const percent = Math.round((cleanScore / cleanTotal) * 100);
+        const ogParams = new URLSearchParams({
+          mode: modeName,
+          score: String(cleanScore),
+          total: String(cleanTotal),
+          band: String(band || 'master'),
+          streak: String(streak || '0'),
+          lang: currentLang,
+        });
+        if (cleanChallenger) ogParams.set('challenger', cleanChallenger);
+        ogImageUrl = `${baseUrl}/api/og-image?${ogParams.toString()}`;
 
-      if (isHindi) {
-        ogTitle = `क्विज़ स्कोर: ${cleanScore}/${cleanTotal} (${percent}%) – भारत क्विज़वर्स`;
-        ogDescription = `मैंने भारत क्विज़वर्स में ${cleanScore}/${cleanTotal} (${percent}%) स्कोर किया! क्या आप मेरा स्कोर पीछे छोड़ सकते हैं?`;
+        if (isHindi) {
+          ogTitle = cleanChallenger
+            ? `${cleanChallenger} की चुनौती: ${cleanScore}/${cleanTotal} (${percent}%) – भारत क्विज़वर्स`
+            : `क्विज़ स्कोर: ${cleanScore}/${cleanTotal} (${percent}%) – भारत क्विज़वर्स`;
+          ogDescription = cleanChallenger
+            ? `${cleanChallenger} ने भारत क्विज़वर्स में ${cleanScore}/${cleanTotal} (${percent}%) स्कोर किया! क्या आप उनका रिकॉर्ड तोड़ सकते हैं?`
+            : `मैंने भारत क्विज़वर्स में ${cleanScore}/${cleanTotal} (${percent}%) स्कोर किया! क्या आप मेरा स्कोर पीछे छोड़ सकते हैं?`;
+        } else {
+          ogTitle = cleanChallenger
+            ? `${cleanChallenger} Challenged You: ${cleanScore}/${cleanTotal} (${percent}%) – Bharat QuizVerse`
+            : `Quiz Score: ${cleanScore}/${cleanTotal} (${percent}%) – Bharat QuizVerse`;
+          ogDescription = cleanChallenger
+            ? `${cleanChallenger} scored ${cleanScore}/${cleanTotal} (${percent}%) on Bharat QuizVerse! Play now to beat their score.`
+            : `I scored ${cleanScore}/${cleanTotal} (${percent}%) on Bharat QuizVerse! Can you beat my score? Test your knowledge now!`;
+        }
       } else {
-        ogTitle = `Quiz Score: ${cleanScore}/${cleanTotal} (${percent}%) – Bharat QuizVerse`;
-        ogDescription = `I scored ${cleanScore}/${cleanTotal} (${percent}%) on Bharat QuizVerse! Can you beat my score? Test your knowledge now!`;
+        const ogParams = new URLSearchParams({ mode: modeName, lang: currentLang });
+        if (cleanChallenger) ogParams.set('challenger', cleanChallenger);
+        ogImageUrl = `${baseUrl}/api/og-image?${ogParams.toString()}`;
+        ogTitle = isHindi
+          ? `${cleanChallenger || 'मित्र'} ने आपको भारत क्विज़वर्स चुनौती दी है!`
+          : `${cleanChallenger || 'A Friend'} Challenged You on Bharat QuizVerse!`;
       }
     } else if (!matched && req.path.includes('/quiz/')) {
       const modeFromPath = req.path.split('/quiz/')[1]?.split('?')[0];
@@ -514,7 +552,7 @@ async function startServer() {
         /bot|crawler|spider|facebookexternalhit|twitterbot|whatsapp|telegrambot|linkedinbot|slackbot|discordbot/i.test(
           req.headers['user-agent'] || '',
         );
-      const isSharedQuiz = Boolean(req.query.score && req.query.total);
+      const isSharedQuiz = Boolean((req.query.score && req.query.total) || req.query.challenge);
       if ((isBot || isSharedQuiz) && req.accepts('html') && !req.path.startsWith('/api')) {
         try {
           const indexPath = path.resolve(__dirname, 'index.html');
@@ -547,7 +585,7 @@ async function startServer() {
 
       if (fs.existsSync(targetHtml)) {
         const raw = fs.readFileSync(targetHtml, 'utf-8');
-        const isSharedScore = Boolean(req.query.score && req.query.total);
+        const isSharedScore = Boolean((req.query.score && req.query.total) || req.query.challenge);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.send(hasPrerendered && !isSharedScore ? raw : injectOgMetadata(raw, req));
       } else {

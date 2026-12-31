@@ -18,7 +18,8 @@ import type {
   Lang,
   QuizMode,
 } from '../types/bharat';
-import type { QuizScoreSummary } from '../utils/quizEngine';
+import { OFFICIAL_SITE_ORIGIN, type QuizScoreSummary } from '../utils/quizEngine';
+import { loadUserProgress } from '../utils/userProgress';
 
 export type ScoreCardTheme = 'festive' | 'saffron' | 'peacock' | 'royal';
 
@@ -114,36 +115,84 @@ export function ScoreCardGenerator({
 
   const theme = THEME_CONFIGS[selectedTheme];
   const bandLabel = t(UI_COPY.scoreCard.bandLabels[summary.band], lang);
-  const appUrl = typeof window !== 'undefined' ? window.location.origin : 'https://bharat-quizverse.vercel.app';
+  // Always share the official production URL rather than any dev/studio preview origin
+  const shareUrlOrigin = OFFICIAL_SITE_ORIGIN;
+  const previewApiOrigin =
+    typeof window !== 'undefined' ? window.location.origin : OFFICIAL_SITE_ORIGIN;
 
-  // Dynamic shared URL containing quiz score and challenge params
+  const challengerName =
+    typeof window !== 'undefined'
+      ? (loadUserProgress().profile?.displayName ?? '').replace(/\s+/g, ' ').trim().slice(0, 30)
+      : '';
+
+  // Dynamic shared URL containing quiz challenge, score, and optional challenger name
   const sharePath = lang === 'hi' ? `/hi/quiz/${mode}` : `/quiz/${mode}`;
-  const shareUrl = `${appUrl}${sharePath}?score=${summary.correctCount}&total=${summary.totalQuestions}&band=${summary.band}&streak=${streakInfo.activeStreak}&lang=${lang}`;
+  const challengeQuery = new URLSearchParams({
+    challenge: mode,
+    score: String(summary.correctCount),
+    total: String(summary.totalQuestions),
+    band: summary.band,
+    streak: String(streakInfo.activeStreak),
+    lang,
+  });
+  if (challengerName) {
+    challengeQuery.set('challenger', challengerName);
+  }
+  const shareUrl = `${shareUrlOrigin}${sharePath}?${challengeQuery.toString()}`;
 
-  // Dynamic Open Graph image generation URL hosted by our Express server
-  const ogImageUrl = `${appUrl}/api/og-image?mode=${encodeURIComponent(mode)}&score=${summary.correctCount}&total=${summary.totalQuestions}&band=${encodeURIComponent(summary.band)}&streak=${streakInfo.activeStreak}&lang=${lang}&theme=${selectedTheme}`;
+  // Dynamic Open Graph image preview URL (uses current origin so preview works immediately)
+  const ogParams = new URLSearchParams({
+    mode,
+    score: String(summary.correctCount),
+    total: String(summary.totalQuestions),
+    band: summary.band,
+    streak: String(streakInfo.activeStreak),
+    lang,
+    theme: selectedTheme,
+  });
+  if (challengerName) {
+    ogParams.set('challenger', challengerName);
+  }
+  const ogImageUrl = `${previewApiOrigin}/api/og-image?${ogParams.toString()}`;
 
   // Custom pre-formatted message tailored for WhatsApp with markdown & emojis
+  const challengePoints = summary.correctCount * 10 + 25;
   const whatsAppMessage =
     lang === 'hi'
-      ? `🇮🇳 *भारत क्विज़वर्स चुनौती* 🇮🇳\n🎯 श्रेणी: *${quizTitle}*\n📊 स्कोर: *${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)*\n🏆 स्तर: *${bandLabel}*\n🔥 दैनिक स्ट्रीक: *${streakInfo.activeStreak} दिन*${
-          unlockedBadge ? `\n✨ अनलॉक पदक: *${t(unlockedBadge.title, lang)}* 🏅` : ''
-        }\n\nक्या आप मेरा रिकॉर्ड तोड़ सकते हैं? भारत के इतिहास, राज्यों और संस्कृति पर अपना ज्ञान परखें:\n👉 ${shareUrl}`
-      : `🇮🇳 *Bharat QuizVerse Challenge* 🇮🇳\n🎯 Quiz Arena: *${quizTitle}*\n📊 Score: *${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)*\n🏆 Mastery Band: *${bandLabel}*\n🔥 Daily Streak: *${streakInfo.activeStreak} days*${
-          unlockedBadge ? `\n✨ Unlocked Badge: *${t(unlockedBadge.title, lang)}* 🏅` : ''
-        }\n\nCan you beat my score? Test your knowledge of India's states, monuments, and cuisine:\n👉 ${shareUrl}`;
+      ? `🇮🇳 *भारत क्विज़वर्स चुनौती* 🇮🇳\n🎯 श्रेणी: *${quizTitle}*\n📊 स्कोर: *${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)* · *+${challengePoints} पॉइंट्स*\n🏆 स्तर: *${bandLabel}*\n🔥 दैनिक स्ट्रीक: *${streakInfo.activeStreak} दिन*${
+          unlockedBadge ? `\n✨ नई उपलब्धि: *${t(unlockedBadge.title, lang)}* 🏅` : ''
+        }\n\n${
+          unlockedBadge
+            ? 'क्या आप मेरे पॉइंट्स और उपलब्धि को पीछे छोड़ सकते हैं? अभी चुनौती स्वीकार करें:'
+            : 'क्या आप मेरे पॉइंट्स को पीछे छोड़ सकते हैं? अभी चुनौती स्वीकार करें:'
+        }\n👉 ${shareUrl}`
+      : `🇮🇳 *Bharat QuizVerse Challenge* 🇮🇳\n🎯 Quiz Arena: *${quizTitle}*\n📊 Score: *${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)* · *+${challengePoints} pts*\n🏆 Mastery Band: *${bandLabel}*\n🔥 Daily Streak: *${streakInfo.activeStreak} days*${
+          unlockedBadge ? `\n✨ Achievement Unlocked: *${t(unlockedBadge.title, lang)}* 🏅` : ''
+        }\n\n${
+          unlockedBadge
+            ? 'Think you can beat my points & achievement? Accept the challenge now:'
+            : 'Think you can beat my points? Accept the challenge now:'
+        }\n👉 ${shareUrl}`;
 
   // Custom pre-formatted text for Twitter / X with hashtags
   const twitterTweet =
     lang === 'hi'
-      ? `🎯 मैंने #BharatQuizVerse के ${quizTitle} में ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) स्कोर किया! 🏆 स्तर: ${bandLabel} 🔥 स्ट्रीक: ${streakInfo.activeStreak} दिन। क्या आप मेरा स्कोर पीछे छोड़ सकते हैं? #IncredibleIndia`
-      : `🎯 I scored ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) on ${quizTitle} in #BharatQuizVerse! 🏆 Band: ${bandLabel} 🔥 Streak: ${streakInfo.activeStreak}d. Can you beat my score? #IncredibleIndia #QuizIndia`;
+      ? `🎯 मैंने #BharatQuizVerse के ${quizTitle} में +${challengePoints} पॉइंट्स (${summary.correctCount}/${summary.totalQuestions}, ${summary.percentage}%) हासिल किए!${
+          unlockedBadge ? ` 🏅 उपलब्धि: ${t(unlockedBadge.title, lang)}।` : ''
+        } क्या आप मेरे पॉइंट्स${unlockedBadge ? ' और उपलब्धि' : ''} को पीछे छोड़ सकते हैं? #IncredibleIndia`
+      : `🎯 I earned +${challengePoints} pts (${summary.correctCount}/${summary.totalQuestions}, ${summary.percentage}%) on ${quizTitle} in #BharatQuizVerse!${
+          unlockedBadge ? ` 🏅 Achievement: ${t(unlockedBadge.title, lang)}.` : ''
+        } Can you beat my points${unlockedBadge ? ' & achievement' : ''}? #IncredibleIndia #QuizIndia`;
 
   // Custom pre-formatted quote for Facebook sharer
   const facebookQuote =
     lang === 'hi'
-      ? `🎯 मैंने भारत क्विज़वर्स के ${quizTitle} में ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) स्कोर किया! क्या आप मेरा स्कोर पीछे छोड़ सकते हैं? भारत के इतिहास, स्मारकों और संस्कृति पर खेलें!`
-      : `🎯 I scored ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) on Bharat QuizVerse in the ${quizTitle}! Can you beat my score? Test your knowledge of India's heritage, states, and culture.`;
+      ? `🎯 मैंने भारत क्विज़वर्स के ${quizTitle} में +${challengePoints} पॉइंट्स (${summary.correctCount}/${summary.totalQuestions}) स्कोर किया!${
+          unlockedBadge ? ` नई उपलब्धि: ${t(unlockedBadge.title, lang)}।` : ''
+        } क्या आप मेरे पॉइंट्स${unlockedBadge ? ' और उपलब्धि' : ''} को पीछे छोड़ सकते हैं?`
+      : `🎯 I earned +${challengePoints} pts (${summary.correctCount}/${summary.totalQuestions}) on ${quizTitle} in Bharat QuizVerse!${
+          unlockedBadge ? ` Achievement unlocked: ${t(unlockedBadge.title, lang)}.` : ''
+        } Can you beat my points${unlockedBadge ? ' & achievement' : ''}?`;
 
   // Renders canvas score card image at high resolution (1200 x 675)
   const renderCanvas = useCallback((): HTMLCanvasElement | null => {

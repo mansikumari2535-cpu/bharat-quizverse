@@ -38,6 +38,7 @@ import {
 import { openGlobalLeaderboard } from '../utils/leaderboard';
 import { BrandMark } from './BrandMark';
 import { DailyCheckInWidget } from './DailyCheckInWidget';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   lang: Lang;
@@ -526,6 +527,8 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
               </a>
             </div>
 
+            <PWAInstallButton lang={lang} compact />
+
             <button
               type="button"
               data-sound="custom"
@@ -815,6 +818,9 @@ export function Header({ lang, currentPath, onNavigate }: HeaderProps) {
                 >
                   {t(UI_COPY.nav.about, lang)}
                 </motion.a>
+                <div className="pt-1">
+                  <PWAInstallButton lang={lang} className="w-full justify-center py-2.5 text-sm" />
+                </div>
               </div>
             </motion.nav>
           ) : null}

@@ -81,6 +81,25 @@ export function getPreviousLocalDateKey(dateKey: string): string | null {
 }
 
 /**
+ * Computes ISO-8601 week key (`YYYY-Www`, Monday-start) strictly in local calendar time.
+ */
+export function getIsoWeekKey(dateInput?: string | Date): string {
+  const local =
+    typeof dateInput === 'string'
+      ? parseLocalDateKey(dateInput) ?? new Date()
+      : dateInput instanceof Date
+        ? new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate())
+        : new Date();
+
+  const utcDate = new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()));
+  const dayNum = utcDate.getUTCDay() || 7;
+  utcDate.setUTCDate(utcDate.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(utcDate.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((utcDate.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${utcDate.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+/**
  * Computes consecutive day streak ending at `anchorDateKey` from a sorted/unique set of dates.
  */
 function computeStreakEndingAt(dateSet: Set<string>, anchorDateKey: string): number {
@@ -213,6 +232,30 @@ function normalizeProgress(raw: unknown): UserProgressState {
         displayName: p.displayName.slice(0, 30),
         titleKey: validTitle,
         avatarId: p.avatarId,
+        regionTag:
+          typeof p.regionTag === 'string' && /^[A-Z0-9-]{2,12}$/.test(p.regionTag.trim().toUpperCase())
+            ? p.regionTag.trim().toUpperCase()
+            : undefined,
+      };
+    }
+  }
+
+  let weeklyStats: UserProgressState['weeklyStats'] = undefined;
+  if (obj.weeklyStats && typeof obj.weeklyStats === 'object') {
+    const w = obj.weeklyStats;
+    if (typeof w.weekKey === 'string' && /^[0-9]{4}-W[0-9]{2}$/.test(w.weekKey)) {
+      weeklyStats = {
+        weekKey: w.weekKey,
+        quizzesCompleted:
+          typeof w.quizzesCompleted === 'number' && w.quizzesCompleted >= 0
+            ? Math.floor(w.quizzesCompleted)
+            : 0,
+        correctAnswers:
+          typeof w.correctAnswers === 'number' && w.correctAnswers >= 0
+            ? Math.floor(w.correctAnswers)
+            : 0,
+        xpEarned:
+          typeof w.xpEarned === 'number' && w.xpEarned >= 0 ? Math.floor(w.xpEarned) : 0,
       };
     }
   }
@@ -242,6 +285,7 @@ function normalizeProgress(raw: unknown): UserProgressState {
     unlockedBadges,
     readArticleSlugs,
     profile,
+    weeklyStats,
   };
 }
 
@@ -406,6 +450,16 @@ export function recordQuizCompletion(
     band,
   };
 
+  const weekKey = getIsoWeekKey(dateKey);
+  const quizXpGained = correctCount * 10 + 25;
+  const sameWeek = prevState.weeklyStats?.weekKey === weekKey;
+  const nextWeeklyStats = {
+    weekKey,
+    quizzesCompleted: (sameWeek ? prevState.weeklyStats!.quizzesCompleted : 0) + 1,
+    correctAnswers: (sameWeek ? prevState.weeklyStats!.correctAnswers : 0) + correctCount,
+    xpEarned: (sameWeek ? prevState.weeklyStats!.xpEarned : 0) + quizXpGained,
+  };
+
   const intermediate: UserProgressState = {
     version: 1,
     totalQuizzesCompleted: prevState.totalQuizzesCompleted + 1,
@@ -420,6 +474,7 @@ export function recordQuizCompletion(
     unlockedBadges: { ...(prevState.unlockedBadges ?? {}) },
     readArticleSlugs: [...(prevState.readArticleSlugs ?? [])],
     profile: prevState.profile,
+    weeklyStats: nextWeeklyStats,
   };
 
   const badgeEvaluation = evaluateUserBadges(intermediate);
@@ -437,7 +492,7 @@ export function recordQuizCompletion(
 }
 
 /**
- * Saves or updates custom profile name, avatar, and title.
+ * Saves or updates custom profile name, avatar, title, and optional region tag.
  */
 export function saveUserProfile(
   profile: UserProfileCustomization,
@@ -446,7 +501,10 @@ export function saveUserProfile(
   const current = loadUserProgress(storage);
   const updated: UserProgressState = {
     ...current,
-    profile,
+    profile: {
+      ...profile,
+      regionTag: profile.regionTag ?? current.profile?.regionTag,
+    },
   };
   saveUserProgress(updated, storage);
   return updated;

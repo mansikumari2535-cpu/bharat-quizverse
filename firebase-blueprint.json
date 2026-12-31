@@ -2,7 +2,7 @@
   "entities": {
     "LeaderboardEntry": {
       "title": "LeaderboardEntry",
-      "description": "Public player profile summary on the Bharat QuizVerse global leaderboard containing non-PII display metrics only.",
+      "description": "Public player profile summary on the Bharat QuizVerse global and weekly leaderboards containing non-PII display metrics only.",
       "type": "object",
       "properties": {
         "userId": {
@@ -22,7 +22,14 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 16,
-          "description": "Selected avatar emoji symbol shown beside the player's name."
+          "description": "Selected avatar emoji or av1 custom avatar code shown beside the player's name."
+        },
+        "regionTag": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "ISO country or Indian state/UT code chosen by the player (e.g., IN, IN-DL, IN-MH, US)."
         },
         "bestPercentage": {
           "type": "number",
@@ -50,11 +57,22 @@
         },
         "totalXp": {
           "type": "number",
-          "description": "Total XP earned from daily check-ins and quizzes (0-10000000)."
+          "description": "Total cumulative XP earned from daily check-ins and quizzes (0-10000000)."
+        },
+        "weeklyXp": {
+          "type": "number",
+          "description": "XP earned during the player's active ISO weekKey (0-10000000)."
+        },
+        "weekKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 8,
+          "pattern": "^[0-9]{4}-W[0-9]{2}$",
+          "description": "ISO week identifier for weeklyXp (format YYYY-Www)."
         },
         "isPublic": {
           "type": "boolean",
-          "description": "Whether the player opts to appear on the public global leaderboard."
+          "description": "Whether the player opts to appear on the public global and weekly leaderboards."
         },
         "createdAt": {
           "type": "string",
@@ -71,6 +89,7 @@
         "userId",
         "displayName",
         "avatarEmoji",
+        "regionTag",
         "bestPercentage",
         "totalQuizzes",
         "totalCorrect",
@@ -78,6 +97,8 @@
         "longestStreak",
         "checkInStreak",
         "totalXp",
+        "weeklyXp",
+        "weekKey",
         "isPublic",
         "createdAt",
         "updatedAt"
@@ -89,7 +110,7 @@
       "schema": {
         "$ref": "#/entities/LeaderboardEntry"
       },
-      "description": "Public leaderboard entries keyed by Firebase Auth UID with strict owner-only writes and public opt-in reads."
+      "description": "Public global and weekly leaderboard entries keyed by Firebase Auth UID with strict owner-only writes and public opt-in reads."
     }
   }
 }

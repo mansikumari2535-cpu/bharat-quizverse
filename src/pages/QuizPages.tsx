@@ -279,6 +279,42 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
     [validMode, selectedLevel],
   );
 
+  const [dismissChallenge, setDismissChallenge] = useState(false);
+
+  const challengeInfo = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const query = currentPath.includes('?')
+      ? currentPath.slice(currentPath.indexOf('?'))
+      : window.location.search;
+    const params = new URLSearchParams(query);
+    const rawScore = params.get('score');
+    const rawTotal = params.get('total');
+    const challengeMode = params.get('challenge');
+    const rawChallenger = params.get('challenger');
+    const challenger = rawChallenger
+      ? rawChallenger.replace(/\s+/g, ' ').trim().slice(0, 30)
+      : '';
+    if (rawScore !== null && rawTotal !== null) {
+      const score = Math.max(0, parseInt(rawScore, 10));
+      const total = Math.max(1, parseInt(rawTotal, 10));
+      if (!Number.isNaN(score) && !Number.isNaN(total)) {
+        const percent = Math.round((score / total) * 100);
+        const band = params.get('band') || 'master';
+        const streak = params.get('streak') || '0';
+        return {
+          score,
+          total,
+          percent,
+          band,
+          streak,
+          challenger,
+          challengeMode: challengeMode || validMode || 'india-gk',
+        };
+      }
+    }
+    return null;
+  }, [currentPath, validMode]);
+
   if (!validMode) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -325,29 +361,6 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
     );
   }
 
-  const [dismissChallenge, setDismissChallenge] = useState(false);
-
-  const challengeInfo = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    const query = currentPath.includes('?')
-      ? currentPath.slice(currentPath.indexOf('?'))
-      : window.location.search;
-    const params = new URLSearchParams(query);
-    const rawScore = params.get('score');
-    const rawTotal = params.get('total');
-    if (rawScore !== null && rawTotal !== null) {
-      const score = Math.max(0, parseInt(rawScore, 10));
-      const total = Math.max(1, parseInt(rawTotal, 10));
-      if (!Number.isNaN(score) && !Number.isNaN(total)) {
-        const percent = Math.round((score / total) * 100);
-        const band = params.get('band') || 'master';
-        const streak = params.get('streak') || '0';
-        return { score, total, percent, band, streak };
-      }
-    }
-    return null;
-  }, [currentPath]);
-
   const meta = QUIZ_MODES.find((m) => m.id === validMode)!;
   const palette = MODE_PALETTES[validMode];
   const modeStat = userProgress.modeStats[validMode];
@@ -372,19 +385,22 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
   };
 
   const ogImageUrl = challengeInfo
-    ? `/api/og-image?mode=${validMode}&score=${challengeInfo.score}&total=${challengeInfo.total}&band=${encodeURIComponent(challengeInfo.band)}&streak=${encodeURIComponent(challengeInfo.streak)}&lang=${lang}`
+    ? `/api/og-image?mode=${encodeURIComponent(challengeInfo.challengeMode)}&score=${challengeInfo.score}&total=${challengeInfo.total}&band=${encodeURIComponent(challengeInfo.band)}&streak=${encodeURIComponent(challengeInfo.streak)}${challengeInfo.challenger ? `&challenger=${encodeURIComponent(challengeInfo.challenger)}` : ''}&lang=${lang}`
     : `/api/og-image?mode=${validMode}&lang=${lang}`;
 
+  const challengerDisplay =
+    challengeInfo?.challenger || (lang === 'hi' ? 'आपके मित्र' : 'A friend');
+
   const seoTitle = challengeInfo
-    ? (lang === 'hi'
-        ? `क्विज़ स्कोर: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | Bharat QuizVerse`
-        : `Quiz Score: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | Bharat QuizVerse`)
+    ? lang === 'hi'
+      ? `${challengerDisplay} की चुनौती: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | Bharat QuizVerse`
+      : `${challengerDisplay} Challenged You: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | Bharat QuizVerse`
     : t(meta.seoTitle, lang);
 
   const seoDesc = challengeInfo
-    ? (lang === 'hi'
-        ? `मेरे मित्र ने ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) स्कोर किया! क्या आप उनका रिकॉर्ड तोड़ सकते हैं?`
-        : `A friend scored ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) on Bharat QuizVerse! Can you beat their record?`)
+    ? lang === 'hi'
+      ? `${challengerDisplay} ने ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) स्कोर किया! क्या आप उनका रिकॉर्ड तोड़ सकते हैं?`
+      : `${challengerDisplay} scored ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) on Bharat QuizVerse! Can you beat their record?`
     : t(meta.seoDescription, lang);
 
   const isLoading = !loadedData && !loadError;
@@ -458,6 +474,7 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
                 </div>
                 <p className="mt-2 text-sm font-semibold text-[#0F2347] sm:text-base">
                   {t(UI_COPY.scoreCard.friendChallengeBannerDesc, lang)
+                    .replace('{challenger}', challengerDisplay)
                     .replace('{score}', String(challengeInfo.score))
                     .replace('{total}', String(challengeInfo.total))
                     .replace('{percent}', String(challengeInfo.percent))}

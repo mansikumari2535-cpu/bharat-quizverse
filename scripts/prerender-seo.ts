@@ -82,8 +82,8 @@ function buildGraph(
 
   if (breadcrumbs && breadcrumbs.length > 0) {
     const homeName = lang === 'hi' ? 'होम' : 'Home';
-    const homeUrl = `${CANONICAL_ORIGIN}${buildPath('/', lang)}`;
-    const fullItems = [{ name: homeName, path: homeUrl }, ...breadcrumbs];
+    const homePath = buildPath('/', lang);
+    const fullItems = [{ name: homeName, path: homePath }, ...breadcrumbs];
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: fullItems.map((item, idx) => ({

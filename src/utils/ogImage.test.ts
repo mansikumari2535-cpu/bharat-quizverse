@@ -68,3 +68,18 @@ test('generateOgImageSvg escapes special XML characters in title', () => {
   assert.ok(svg.includes('India &amp; World &lt;Quiz&gt; &quot;Edition&quot;'));
   assert.ok(!svg.includes('India & World <Quiz>'));
 });
+
+test('generateOgImageSvg renders challenger badge and escapes XML characters in challenger name', () => {
+  const svg = generateOgImageSvg({
+    mode: 'daily',
+    score: 5,
+    total: 6,
+    challenger: 'Aarav & <Team>',
+    lang: 'en',
+  });
+
+  assert.ok(svg.includes('FRIEND CHALLENGE'));
+  assert.ok(svg.includes('Challenge by Aarav &amp; &lt;Team&gt;'));
+  assert.ok(!svg.includes('Aarav & <Team>'));
+});
+

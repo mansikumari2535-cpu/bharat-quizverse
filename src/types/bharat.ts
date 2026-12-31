@@ -231,10 +231,18 @@ export interface AchievementBadge {
   metricLabel: LocalizedText;
 }
 
+export interface WeeklyStatsState {
+  weekKey: string; // ISO YYYY-Www
+  quizzesCompleted: number;
+  correctAnswers: number;
+  xpEarned: number;
+}
+
 export interface UserProfileCustomization {
   displayName: string;
   titleKey: 'explorer' | 'historian' | 'connoisseur' | 'scholar';
   avatarId: string;
+  regionTag?: string;
 }
 
 export interface UserProgressState {
@@ -248,6 +256,7 @@ export interface UserProgressState {
   unlockedBadges?: Record<string, string>; // badgeId -> ISO string
   readArticleSlugs?: string[]; // slugs of completed Knowledge Hub guides
   profile?: UserProfileCustomization;
+  weeklyStats?: WeeklyStatsState;
 }
 
 export type RouteMatch =

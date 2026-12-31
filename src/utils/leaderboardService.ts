@@ -23,6 +23,8 @@ import {
   clampInt,
   sanitizeAvatarEmoji,
   sanitizeDisplayName,
+  sanitizeRegionTag,
+  sanitizeWeekKey,
   type LeaderboardEntry,
   type LocalLeaderboardMetrics,
 } from './leaderboard';
@@ -36,6 +38,8 @@ function parseEntry(id: string, data: Record<string, unknown>): LeaderboardEntry
     displayName: sanitizeDisplayName(data.displayName),
     avatarEmoji:
       typeof data.avatarEmoji === 'string' ? sanitizeAvatarEmoji(data.avatarEmoji) : '🦚',
+    regionTag:
+      typeof data.regionTag === 'string' ? sanitizeRegionTag(data.regionTag, 'IN') : 'IN',
     bestPercentage:
       typeof data.bestPercentage === 'number' ? clampInt(data.bestPercentage, 0, 100) : 0,
     totalQuizzes:
@@ -49,6 +53,11 @@ function parseEntry(id: string, data: Record<string, unknown>): LeaderboardEntry
     checkInStreak:
       typeof data.checkInStreak === 'number' ? clampInt(data.checkInStreak, 0, 10000) : 0,
     totalXp: typeof data.totalXp === 'number' ? clampInt(data.totalXp, 0, 10000000) : 0,
+    weeklyXp: typeof data.weeklyXp === 'number' ? clampInt(data.weeklyXp, 0, 10000000) : 0,
+    weekKey:
+      typeof data.weekKey === 'string' && /^[0-9]{4}-W[0-9]{2}$/.test(data.weekKey)
+        ? data.weekKey
+        : '',
     isPublic: data.isPublic === true,
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
@@ -92,6 +101,7 @@ export async function fetchMyLeaderboardEntry(uid: string): Promise<LeaderboardE
 export interface UpsertLeaderboardPayload {
   displayName: string;
   avatarEmoji: string;
+  regionTag: string;
   isPublic: boolean;
   metrics: LocalLeaderboardMetrics;
 }
@@ -114,6 +124,7 @@ export async function upsertMyLeaderboardEntry(
   const safeFields = {
     displayName: sanitizeDisplayName(payload.displayName, user.displayName || 'Bharat Learner'),
     avatarEmoji: sanitizeAvatarEmoji(payload.avatarEmoji, '🦚'),
+    regionTag: sanitizeRegionTag(payload.regionTag, 'IN'),
     bestPercentage: clampInt(payload.metrics.bestPercentage, 0, 100),
     totalQuizzes: clampInt(payload.metrics.totalQuizzes, 0, 100000),
     totalCorrect: clampInt(payload.metrics.totalCorrect, 0, 1000000),
@@ -121,6 +132,8 @@ export async function upsertMyLeaderboardEntry(
     longestStreak: clampInt(payload.metrics.longestStreak, 0, 10000),
     checkInStreak: clampInt(payload.metrics.checkInStreak, 0, 10000),
     totalXp: clampInt(payload.metrics.totalXp, 0, 10000000),
+    weeklyXp: clampInt(payload.metrics.weeklyXp, 0, 10000000),
+    weekKey: sanitizeWeekKey(payload.metrics.weekKey),
     isPublic: Boolean(payload.isPublic),
     updatedAt: serverTimestamp(),
   };
@@ -151,6 +164,7 @@ export async function upsertMyLeaderboardEntry(
     userId: uid,
     displayName: safeFields.displayName,
     avatarEmoji: safeFields.avatarEmoji,
+    regionTag: safeFields.regionTag,
     bestPercentage: safeFields.bestPercentage,
     totalQuizzes: safeFields.totalQuizzes,
     totalCorrect: safeFields.totalCorrect,
@@ -158,6 +172,8 @@ export async function upsertMyLeaderboardEntry(
     longestStreak: safeFields.longestStreak,
     checkInStreak: safeFields.checkInStreak,
     totalXp: safeFields.totalXp,
+    weeklyXp: safeFields.weeklyXp,
+    weekKey: safeFields.weekKey,
     isPublic: safeFields.isPublic,
   };
 }

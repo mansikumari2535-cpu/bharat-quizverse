@@ -290,8 +290,8 @@ export const UI_COPY = {
       hi: 'मित्र चुनौती संदेश!',
     },
     friendChallengeBannerDesc: {
-      en: 'A friend challenged you with a score of {score}/{total} ({percent}%) in this quiz! Can you beat their record?',
-      hi: 'आपके मित्र ने इस क्विज़ में {score}/{total} ({percent}%) स्कोर बनाकर आपको चुनौती दी है! क्या आप उनका रिकॉर्ड तोड़ सकते हैं?',
+      en: '{challenger} challenged you with a score of {score}/{total} ({percent}%) in this quiz! Can you beat their record?',
+      hi: '{challenger} ने इस क्विज़ में {score}/{total} ({percent}%) स्कोर बनाकर आपको चुनौती दी है! क्या आप उनका रिकॉर्ड तोड़ सकते हैं?',
     },
     acceptChallenge: {
       en: 'Play & Beat Score',

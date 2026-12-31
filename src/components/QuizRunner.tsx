@@ -28,6 +28,7 @@ import {
   copyTextToClipboard,
   evaluateQuizAnswers,
   getQuizSessionProgress,
+  OFFICIAL_SITE_ORIGIN,
   type QuizSessionProgress,
 } from '../utils/quizEngine';
 import { buildPath } from '../utils/routing';
@@ -287,8 +288,23 @@ export function QuizRunner({
     [questions, selectedAnswers],
   );
 
+  const buildOfficialChallengeUrl = () => {
+    const sharePath = buildPath(`/quiz/${mode}`, lang);
+    const params = new URLSearchParams({
+      challenge: mode,
+      score: String(summary.correctCount),
+      total: String(summary.totalQuestions),
+      band: summary.band,
+      streak: String(getDisplayStreak(userProgress, dateKey).activeStreak),
+      lang,
+    });
+    const challenger = (userProgress.profile?.displayName ?? '').replace(/\s+/g, ' ').trim().slice(0, 30);
+    if (challenger) params.set('challenger', challenger);
+    return `${OFFICIAL_SITE_ORIGIN}${sharePath}?${params.toString()}`;
+  };
+
   const handleShare = async () => {
-    const shareUrl = typeof window !== 'undefined' ? window.location.href : undefined;
+    const shareUrl = buildOfficialChallengeUrl();
     const shareText = buildShareSnippet({
       quizTitle: t(modeMeta.title, lang),
       summary,
@@ -870,11 +886,7 @@ export function QuizRunner({
             questionOutcomes={questionOutcomes}
             streakDays={streakInfo.activeStreak}
             unlockedBadgeTitle={newlyUnlockedBadges[0] ? t(newlyUnlockedBadges[0].title, lang) : undefined}
-            shareUrl={
-              typeof window !== 'undefined'
-                ? `${window.location.origin}${buildPath(`/quiz/${mode}`, lang)}`
-                : undefined
-            }
+            shareUrl={buildOfficialChallengeUrl()}
           />
 
           {/* Dynamic Score Card & Social Sharing */}

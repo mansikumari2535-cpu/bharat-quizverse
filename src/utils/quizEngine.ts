@@ -169,6 +169,8 @@ export function evaluateQuizAnswers<T extends BaseQuizQuestion>(
   };
 }
 
+export const OFFICIAL_SITE_ORIGIN = 'https://bharat-quizverse.vercel.app';
+
 /**
  * Builds shareable plain-text summary for Daily Challenge and quiz results.
  */
@@ -179,9 +181,9 @@ export function buildShareSummary(
   dateKey: string,
 ): string {
   if (lang === 'hi') {
-    return `भारत क्विज़वर्स (${dateKey})\n${quizTitle}: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)\nभारत के इतिहास, राज्यों, स्मारकों और व्यंजनों पर अपना ज्ञान परखें!`;
+    return `भारत क्विज़वर्स (${dateKey})\n${quizTitle}: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)\nक्या आप मेरे पॉइंट्स और उपलब्धि को पीछे छोड़ सकते हैं?\n${OFFICIAL_SITE_ORIGIN}`;
   }
-  return `Bharat QuizVerse (${dateKey})\n${quizTitle}: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)\nTest your knowledge of India's states, monuments, heritage, and cuisine!`;
+  return `Bharat QuizVerse (${dateKey})\n${quizTitle}: ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%)\nCan you beat my points & achievement?\n${OFFICIAL_SITE_ORIGIN}`;
 }
 
 export type ShareSnippetStyle = 'compact' | 'detailed';
@@ -238,8 +240,8 @@ export function buildShareSnippet({
   if (style === 'compact') {
     const scoreLine =
       lang === 'hi'
-        ? `🏆 मैंने भारत क्विज़वर्स के "${quizTitle}" में ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) स्कोर किया!`
-        : `🏆 I scored ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) on "${quizTitle}" in Bharat QuizVerse!`;
+        ? `🏆 मैंने भारत क्विज़वर्स के "${quizTitle}" में ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) स्कोर किया — क्या आप मेरे पॉइंट्स तोड़ सकते हैं?`
+        : `🏆 I scored ${summary.correctCount}/${summary.totalQuestions} (${summary.percentage}%) on "${quizTitle}" in Bharat QuizVerse — beat my points!`;
     const row = buildOutcomeRow(summary, questionOutcomes);
     return shareUrl ? `${scoreLine}\n${row}\n${shareUrl}` : `${scoreLine}\n${row}`;
   }
@@ -259,7 +261,11 @@ export function buildShareSnippet({
       lines.push(`🏅 पदक: ${unlockedBadgeTitle}`);
     }
     lines.push('');
-    lines.push('क्या आप मेरा स्कोर तोड़ सकते हैं?');
+    lines.push(
+      unlockedBadgeTitle
+        ? 'क्या आप मेरे पॉइंट्स और उपलब्धि को पीछे छोड़ सकते हैं?'
+        : 'क्या आप मेरे पॉइंट्स को पीछे छोड़ सकते हैं?',
+    );
   } else {
     lines.push(`🏆 Bharat QuizVerse · ${dateKey}`);
     lines.push(`🎯 Quiz: ${quizTitle}`);
@@ -274,7 +280,11 @@ export function buildShareSnippet({
       lines.push(`🏅 Badge: ${unlockedBadgeTitle}`);
     }
     lines.push('');
-    lines.push('Can you beat my score?');
+    lines.push(
+      unlockedBadgeTitle
+        ? 'Can you beat my points & achievement?'
+        : 'Can you beat my points?',
+    );
   }
 
   if (shareUrl) {

@@ -14,6 +14,7 @@ import {
   RouteProgressBar,
 } from './components/MotionPrimitives';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { WebSearchChatbotLauncher } from './components/WebSearchChatbotLauncher';
 import { KNOWLEDGE_ARTICLE_SUMMARIES } from './data/articleSummaries';
 import { QUIZ_MODES } from './data/quizzes';
@@ -396,6 +397,7 @@ export default function App() {
             />
           </Suspense>
         ) : null}
+        <OfflineIndicator lang={route.lang} />
         <CookieConsentBanner lang={route.lang} onNavigate={navigate} />
       </div>
     </MotionConfig>
