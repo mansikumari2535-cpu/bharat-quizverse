@@ -32,7 +32,7 @@ import { openGlobalLeaderboard } from '../utils/leaderboard';
 import { AnimatedNumber, MotionReveal } from '../components/MotionPrimitives';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
-import { CULTURE_STUDY_MODULES } from '../data/cultureStudy';
+import { CULTURE_STUDY_META } from '../data/cultureStudyMeta';
 import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
 import type {
@@ -133,11 +133,11 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
 
   const cultureSummary = useMemo(() => {
     const studiedSet = new Set(studiedCultureIds);
-    const total = CULTURE_STUDY_MODULES.length;
-    const done = CULTURE_STUDY_MODULES.filter((m) => studiedSet.has(m.id)).length;
+    const total = CULTURE_STUDY_META.length;
+    const done = CULTURE_STUDY_META.filter((m) => studiedSet.has(m.id)).length;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const byLevel = (['beginner', 'intermediate', 'advanced'] as const).map((lvl) => {
-      const levelMods = CULTURE_STUDY_MODULES.filter((m) => m.level === lvl);
+      const levelMods = CULTURE_STUDY_META.filter((m) => m.level === lvl);
       const levelDone = levelMods.filter((m) => studiedSet.has(m.id)).length;
       return { level: lvl, done: levelDone, total: levelMods.length };
     });
@@ -178,8 +178,8 @@ export function ProfilePage({ lang, currentPath, onNavigate }: ProfilePageProps)
 
   const title =
     lang === 'hi'
-      ? 'मेरी प्रगति और उपलब्धि पदक – भारत क्विज़वर्स'
-      : 'My Profile, Badges & Quiz Progress – Bharat QuizVerse';
+      ? 'मेरी प्रगति और उपलब्धि पदक | Bharat QuizVerse'
+      : 'My Profile, Badges & Quiz Progress | Bharat QuizVerse';
   const desc = t(UI_COPY.progress.pageSubtitle, lang);
 
   return (

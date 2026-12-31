@@ -3,6 +3,8 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  HelpCircle,
   ListChecks,
   Search,
   Sparkles,
@@ -13,9 +15,16 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
-import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLES } from '../data/articles';
+import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLE_SUMMARIES } from '../data/articleSummaries';
+import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
-import type { ArticleCategory, DifficultyLevel, Lang, QuizLevelFilter } from '../types/bharat';
+import type {
+  ArticleCategory,
+  DifficultyLevel,
+  KnowledgeArticle,
+  Lang,
+  QuizLevelFilter,
+} from '../types/bharat';
 import { evaluateUserBadges, getBadgeCelebrationEmoji } from '../utils/achievementBadges';
 import { emitBadgeCelebration } from '../utils/dailyCheckIn';
 import { buildPath } from '../utils/routing';
@@ -48,7 +57,7 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
 
   const filteredArticles = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return KNOWLEDGE_ARTICLES.filter((article) => {
+    return KNOWLEDGE_ARTICLE_SUMMARIES.filter((article) => {
       const categoryMatch =
         selectedCategory === 'all' || article.category === selectedCategory;
       if (!categoryMatch) {
@@ -76,8 +85,8 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
 
   const seoTitle =
     lang === 'hi'
-      ? 'ज्ञान केंद्र – भारत GK अध्ययन गाइड | भारत क्विज़वर्स'
-      : 'Knowledge Hub – India Study Guides | Bharat QuizVerse';
+      ? 'ज्ञान केंद्र – भारत GK अध्ययन गाइड | Bharat QuizVerse'
+      : 'Knowledge Hub – India GK Study Guides | Bharat QuizVerse';
   const seoDesc =
     lang === 'hi'
       ? 'भारत के 28 राज्यों, प्रसिद्ध स्मारकों, इतिहास, संस्कृति, भूगोल और व्यंजनों पर निःशुल्क GK अध्ययन गाइड, संदर्भ तालिकाएं और अभ्यास क्विज़।'
@@ -105,7 +114,7 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
       {
         '@type': 'ItemList',
         name: t(UI_COPY.knowledge.hubTitle, lang),
-        itemListElement: KNOWLEDGE_ARTICLES.map((art, idx) => ({
+        itemListElement: KNOWLEDGE_ARTICLE_SUMMARIES.map((art, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
           name: t(art.title, lang),
@@ -151,8 +160,8 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
             <Trophy className="h-4 w-4 text-[#D96B12]" aria-hidden="true" />
             <span className="tabular-nums">
               {lang === 'hi'
-                ? `${readSlugs.length} / ${KNOWLEDGE_ARTICLES.length} लेख पढ़े गए`
-                : `${readSlugs.length} / ${KNOWLEDGE_ARTICLES.length} guides read`}
+                ? `${readSlugs.length} / ${KNOWLEDGE_ARTICLE_SUMMARIES.length} लेख पढ़े गए`
+                : `${readSlugs.length} / ${KNOWLEDGE_ARTICLE_SUMMARIES.length} guides read`}
             </span>
             <span aria-hidden="true">·</span>
             <a
@@ -172,7 +181,7 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {studyTiers.map((lvl) => {
             const accent = LEVEL_ACCENTS[lvl];
-            const count = KNOWLEDGE_ARTICLES.filter((a) => a.level === lvl).length;
+            const count = KNOWLEDGE_ARTICLE_SUMMARIES.filter((a) => a.level === lvl).length;
             const isActive = selectedLevel === lvl;
             return (
               <button
@@ -418,7 +427,7 @@ export function KnowledgeHubPage({ lang, currentPath, onNavigate }: KnowledgeHub
                     </p>
                     <div className="mt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
                       <span className="tabular-nums">
-                        {article.sections.length}{' '}
+                        {article.sectionCount}{' '}
                         {lang === 'hi' ? 'अध्याय खंड' : 'sections'}
                       </span>
                       <a
@@ -451,6 +460,8 @@ interface ArticleDetailPageProps {
   onNavigate: (path: string) => void;
 }
 
+let cachedFullArticles: KnowledgeArticle[] | null = null;
+
 export function ArticleDetailPage({
   lang,
   slug,
@@ -462,6 +473,23 @@ export function ArticleDetailPage({
   const [isArticleRead, setIsArticleRead] = useState<boolean>(() =>
     (loadUserProgress().readArticleSlugs ?? []).includes(slug),
   );
+  const [fullArticles, setFullArticles] = useState<KnowledgeArticle[] | null>(
+    () => cachedFullArticles,
+  );
+
+  useEffect(() => {
+    if (cachedFullArticles) return;
+    let active = true;
+    void import('../data/articles').then((mod) => {
+      cachedFullArticles = mod.KNOWLEDGE_ARTICLES;
+      if (active) {
+        setFullArticles(mod.KNOWLEDGE_ARTICLES);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (quickSlug !== slug) {
     setQuickSlug(slug);
@@ -469,7 +497,8 @@ export function ArticleDetailPage({
     setIsArticleRead((loadUserProgress().readArticleSlugs ?? []).includes(slug));
   }
 
-  const article = KNOWLEDGE_ARTICLES.find((a) => a.slug === slug);
+  const summaryMatch = KNOWLEDGE_ARTICLE_SUMMARIES.find((a) => a.slug === slug);
+  const article = fullArticles?.find((a) => a.slug === slug);
 
   const handleMarkAsRead = () => {
     if (!article) return;
@@ -516,7 +545,7 @@ export function ArticleDetailPage({
     return () => window.clearTimeout(timer);
   }, [article]);
 
-  if (!article) {
+  if (!summaryMatch) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <SeoHead
@@ -557,9 +586,38 @@ export function ArticleDetailPage({
     );
   }
 
+  if (!article) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+        <SeoHead
+          title={t(summaryMatch.seoTitle, lang)}
+          description={t(summaryMatch.seoDescription, lang)}
+          lang={lang}
+          pathname={currentPath}
+        />
+        <div className="min-h-[65vh] rounded-2xl border border-slate-200/80 bg-[#FAFAF8] p-6 sm:p-8">
+          <p className="text-xs font-semibold text-[#D96B12]">
+            {t(summaryMatch.categoryLabel, lang)}
+          </p>
+          <h1
+            className="mt-2 text-3xl font-bold text-[#0F2347] sm:text-4xl"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {t(summaryMatch.title, lang)}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-slate-600">
+            {t(summaryMatch.subtitle, lang)}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const accent = CATEGORY_ACCENTS[article.category];
+  const relatedQuiz = QUIZ_MODES.find((q) => q.id === article.relatedQuizMode);
+  const relatedQuizPath = buildPath(`/quiz/${article.relatedQuizMode}`, lang);
   const relatedArticles = article.relatedArticleSlugs
-    .map((relSlug) => KNOWLEDGE_ARTICLES.find((a) => a.slug === relSlug))
+    .map((relSlug) => KNOWLEDGE_ARTICLE_SUMMARIES.find((a) => a.slug === relSlug))
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
 
   const canonicalArticleUrl = `https://bharat-quizverse.vercel.app${buildPath(`/knowledge/${article.slug}`, lang)}`;
@@ -604,30 +662,46 @@ export function ArticleDetailPage({
   };
 
   const quickCheck = article.quickCheck;
-  const articleSchema: Record<string, unknown> = quickCheck
-    ? {
-        '@context': 'https://schema.org',
-        '@graph': [
-          articleNode,
-          {
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: t(quickCheck.question, lang),
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: `${quickCheck.options[lang][quickCheck.correctIndex] ?? ''} — ${t(quickCheck.explanation, lang)}`,
-                },
-              },
-            ],
+  const faqItems = article.faqs ?? [];
+  const faqSchemaEntities =
+    faqItems.length > 0
+      ? faqItems.map((faq) => ({
+          '@type': 'Question',
+          name: t(faq.question, lang),
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: t(faq.answer, lang),
           },
-        ],
-      }
-    : {
-        '@context': 'https://schema.org',
-        ...articleNode,
-      };
+        }))
+      : quickCheck
+        ? [
+            {
+              '@type': 'Question',
+              name: t(quickCheck.question, lang),
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: `${quickCheck.options[lang][quickCheck.correctIndex] ?? ''} — ${t(quickCheck.explanation, lang)}`,
+              },
+            },
+          ]
+        : [];
+
+  const articleSchema: Record<string, unknown> =
+    faqSchemaEntities.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@graph': [
+            articleNode,
+            {
+              '@type': 'FAQPage',
+              mainEntity: faqSchemaEntities,
+            },
+          ],
+        }
+      : {
+          '@context': 'https://schema.org',
+          ...articleNode,
+        };
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
@@ -848,6 +922,32 @@ export function ArticleDetailPage({
                 </div>
               </div>
             ) : null}
+
+            {idx === 0 && relatedQuiz ? (
+              <div className="my-6 flex flex-col justify-between gap-4 rounded-xl border border-amber-200/90 bg-gradient-to-r from-[#FFF7ED] via-white to-[#EEF2FF] p-4 shadow-xs sm:flex-row sm:items-center sm:p-5">
+                <div className="space-y-1">
+                  <div className="text-xs font-bold tracking-wide text-[#D96B12] uppercase">
+                    {lang === 'hi' ? 'अभ्यास क्विज़ लिंक' : 'Interactive Quiz Practice'}
+                  </div>
+                  <p className="text-sm font-bold text-[#0F2347] sm:text-base">
+                    {lang === 'hi'
+                      ? `पढ़े गए तथ्यों को जांचें: ${t(relatedQuiz.title, lang)} खेलें`
+                      : `Test what you just learned in the ${t(relatedQuiz.title, lang)} arena`}
+                  </p>
+                </div>
+                <a
+                  href={relatedQuizPath}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(relatedQuizPath);
+                  }}
+                  className="btn-3d-saffron inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold text-white sm:text-sm"
+                >
+                  <span>{lang === 'hi' ? 'क्विज़ खेलें' : 'Play Quiz'}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            ) : null}
           </section>
         ))}
 
@@ -910,6 +1010,48 @@ export function ArticleDetailPage({
             ) : null}
           </section>
         ) : null}
+
+        {/* Frequently Asked Questions (4 Q&A) */}
+        {faqItems.length > 0 ? (
+          <section
+            aria-labelledby="article-faq-heading"
+            className="rounded-2xl border border-slate-200 bg-[#FAFAF8] p-5 sm:p-6"
+          >
+            <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-[#D96B12] uppercase">
+              <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              <span>{lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न (FAQ)' : 'Frequently Asked Questions'}</span>
+            </div>
+            <h2
+              id="article-faq-heading"
+              className="mt-1.5 text-xl font-bold text-[#0F2347]"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {lang === 'hi'
+                ? `${t(article.categoryLabel, lang)} से जुड़े प्रमुख प्रश्न और उत्तर`
+                : `Quick Study FAQs: ${t(article.categoryLabel, lang)}`}
+            </h2>
+            <div className="mt-4 space-y-3">
+              {faqItems.map((faq, fIdx) => (
+                <details
+                  key={fIdx}
+                  open={fIdx === 0}
+                  className="group rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-colors open:border-amber-300 open:shadow-xs"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#0F2347] sm:text-base [&::-webkit-details-marker]:hidden">
+                    <h3>{t(faq.question, lang)}</h3>
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180 group-open:text-[#D96B12]"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="mt-2.5 border-t border-slate-100 pt-2.5 text-sm leading-relaxed text-slate-700">
+                    {t(faq.answer, lang)}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
 
       {/* Internal Links: Matching Quiz & Related Articles */}
@@ -917,21 +1059,32 @@ export function ArticleDetailPage({
         <div className="card-3d-elevated flex flex-col justify-between gap-4 rounded-2xl border border-indigo-200 bg-gradient-to-r from-[#0F2347] via-[#1E3A8A] to-[#B45309] p-6 text-white sm:flex-row sm:items-center">
           <div>
             <div className="text-xs font-semibold text-amber-300">
-              {t(article.categoryLabel, lang)}
+              {relatedQuiz ? t(relatedQuiz.title, lang) : t(article.categoryLabel, lang)}
             </div>
             <h2 className="mt-1 text-xl font-bold" style={{ fontFamily: 'var(--font-display)' }}>
               {t(UI_COPY.knowledge.testYourself, lang)}
             </h2>
+            {relatedQuiz ? (
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-white/85 sm:text-sm">
+                {t(relatedQuiz.description, lang)}
+              </p>
+            ) : null}
           </div>
           <a
-            href={buildPath(`/quiz/${article.relatedQuizMode}`, lang)}
+            href={relatedQuizPath}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate(buildPath(`/quiz/${article.relatedQuizMode}`, lang));
+              onNavigate(relatedQuizPath);
             }}
             className="btn-3d-saffron inline-flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
           >
-            <span>{t(UI_COPY.home.playQuiz, lang)}</span>
+            <span>
+              {relatedQuiz
+                ? lang === 'hi'
+                  ? `${t(relatedQuiz.shortTitle, lang)} क्विज़ खेलें`
+                  : `Play ${t(relatedQuiz.shortTitle, lang)} Quiz`
+                : t(UI_COPY.home.playQuiz, lang)}
+            </span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>

@@ -16,7 +16,7 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
     },
     seoTitle: {
       en: 'Geography of India Study Guide | Bharat QuizVerse',
-      hi: 'भारत का भूगोल: पर्वत, नदियां व द्वीप | भारत क्विज़वर्स',
+      hi: 'भारत का भूगोल अध्ययन गाइड | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Study India’s six physiographic divisions, Himalayan and Peninsular rivers, Western & Eastern Ghats, mountain passes, Tropic of Cancer, and islands.',
@@ -183,6 +183,48 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
         hi: 'पूर्व की ओर बहने वाली नदियों के विपरीत नर्मदा और तापी भ्रंश घाटियों से पश्चिम की ओर बहकर अरब सागर में मुहाना बनाती हैं।',
       },
     },
+    faqs: [
+      {
+        question: {
+          en: 'Which 8 Indian states does the Tropic of Cancer (23°30′ N) pass through?',
+          hi: 'कर्क रेखा (23°30′ उत्तरी अक्षांश) भारत के किन 8 राज्यों से होकर गुजरती है?',
+        },
+        answer: {
+          en: 'From west to east, the Tropic of Cancer crosses Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura, and Mizoram.',
+          hi: 'पश्चिम से पूर्व की ओर कर्क रेखा गुजरात, राजस्थान, मध्य प्रदेश, छत्तीसगढ़, झारखंड, पश्चिम बंगाल, त्रिपुरा और मिजोरम राज्यों से गुजरती है।',
+        },
+      },
+      {
+        question: {
+          en: 'Which major Peninsular rivers flow westward into the Arabian Sea instead of forming deltas?',
+          hi: 'कौन-सी प्रमुख प्रायद्वीपीय नदियां डेल्टा बनाने के बजाय पश्चिम में अरब सागर की ओर बहती हैं?',
+        },
+        answer: {
+          en: 'The Narmada and Tapi flow westward through tectonic rift valleys in central India and form estuaries where they meet the Arabian Sea.',
+          hi: 'नर्मदा और तापी मध्य भारत की भ्रंश घाटियों से पश्चिम की ओर बहती हैं और अरब सागर में मिलने पर डेल्टा के स्थान पर ज्वारनदमुख (एस्चुअरी) बनाती हैं।',
+        },
+      },
+      {
+        question: {
+          en: 'Which mountain ranges and peaks stand highest in the Western Ghats and Himalayas in India?',
+          hi: 'भारत में हिमालय और पश्चिमी घाट की प्रमुख ऊंची चोटियां कौन-सी हैं?',
+        },
+        answer: {
+          en: 'Kangchenjunga (8,586 m) in Sikkim is the highest peak in India in the Himalayas, while Anamudi (2,695 m) in Kerala’s Anaimalai Hills is the highest peak of the Western Ghats and Peninsular India.',
+          hi: 'सिक्किम स्थित कंचनजंगा (8,586 मीटर) भारत की सर्वोच्च हिमालयी चोटी है, जबकि केरल की अनइमुडी (2,695 मीटर) पश्चिमी घाट और प्रायद्वीपीय भारत की सबसे ऊंची चोटी है।',
+        },
+      },
+      {
+        question: {
+          en: 'How do Andaman & Nicobar Islands differ geologically from Lakshadweep?',
+          hi: 'अंडमान-निकोबार द्वीप समूह भूवैज्ञानिक दृष्टि से लक्षद्वीप से किस प्रकार भिन्न हैं?',
+        },
+        answer: {
+          en: 'The Andaman and Nicobar Islands in the Bay of Bengal are emerged peaks of submerged tectonic ridges—including active Barren Island volcano—whereas Lakshadweep in the Arabian Sea consists of coral atolls.',
+          hi: 'बंगाल की खाड़ी के अंडमान-निकोबार द्वीप जलमग्न पर्वत श्रेणियों के शिखर हैं (जहां भारत का एकमात्र सक्रिय ज्वालामुखी बैरन द्वीप है), जबकि अरब सागर का लक्षद्वीप प्रवाल द्वीपों का समूह है।',
+        },
+      },
+    ],
     relatedQuizMode: 'guess-state',
     relatedArticleSlugs: ['indian-states-and-capitals', 'regional-cuisines-of-india'],
   },
@@ -200,8 +242,8 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
       hi: 'भारत की ऐतिहासिक यात्रा का प्रतीक — सूर्योदय के समय इंडिया गेट स्मारक',
     },
     seoTitle: {
-      en: 'Milestones of Indian History | Bharat QuizVerse',
-      hi: 'भारतीय इतिहास के प्रमुख पड़ाव | भारत क्विज़वर्स',
+      en: 'Milestones of Indian History Study Guide | Bharat QuizVerse',
+      hi: 'भारतीय इतिहास प्रमुख पड़ाव अध्ययन गाइड | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Chronological guide to Indian history from the Indus Valley, Mauryan & Gupta empires, and medieval eras to Independence, Constitution, and ISRO.',
@@ -358,6 +400,48 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
         hi: 'चंद्रयान-3 के विक्रम लैंडर ने 23 अगस्त 2023 को चंद्रमा के दक्षिणी ध्रुव के पास सॉफ्ट लैंडिंग की थी, जिसे राष्ट्रीय अंतरिक्ष दिवस के रूप में मनाया जाता है।',
       },
     },
+    faqs: [
+      {
+        question: {
+          en: 'What are the hallmark urban features of the Indus Valley (Harappan) Civilization?',
+          hi: 'सिंधु घाटी (हड़प्पा) सभ्यता की प्रमुख शहरी विशेषताएं क्या थीं?',
+        },
+        answer: {
+          en: 'Harappan cities such as Mohenjo-daro, Harappa, Rakhigarhi, Dholavira, and Lothal featured grid-planned streets, standardized baked bricks, covered brick drainage, citadels, and maritime dockyards.',
+          hi: 'मोहनजोदड़ो, हड़प्पा, राखीगढ़ी, धोलावीरा और लोथल जैसे नगरों में ग्रिड सड़कें, मानक ईंटें, ढकी हुई जल निकासी नालियां और समुद्री गोदीवाड़ा जैसी उन्नत व्यवस्था थी।',
+        },
+      },
+      {
+        question: {
+          en: 'Why is the Gupta period called the Classical Age of ancient India?',
+          hi: 'गुप्त काल को प्राचीन भारत का स्वर्ण या शास्त्रीय युग क्यों कहा जाता है?',
+        },
+        answer: {
+          en: 'Between the 4th and 6th centuries CE, the Gupta era saw breakthroughs by Aryabhata in mathematics and astronomy, Sanskrit literature by Kalidasa, metallurgy like the Mehrauli Iron Pillar, and Nalanda’s rise.',
+          hi: 'चौथी से छठी शताब्दी ईस्वी के गुप्त काल में आर्यभट्ट ने गणित-खगोल में योगदान दिया, कालिदास ने साहित्य रचा तथा महरौली लौह स्तंभ व नालंदा जैसी उपलब्धियां सामने आईं।',
+        },
+      },
+      {
+        question: {
+          en: 'When did the Dandi Salt March take place during India’s freedom movement?',
+          hi: 'भारतीय स्वतंत्रता संग्राम के दौरान दांडी नमक सत्याग्रह कब हुआ था?',
+        },
+        answer: {
+          en: 'Mahatma Gandhi led the 24-day Dandi Salt March from Sabarmati Ashram on 12 March 1930 to Dandi on 6 April 1930, launching the nationwide Civil Disobedience Movement.',
+          hi: 'महात्मा गांधी ने 12 मार्च 1930 को साबरमती आश्रम से 24 दिवसीय दांडी यात्रा शुरू कर 6 अप्रैल 1930 को नमक कानून तोड़ा, जिससे सविनय अवज्ञा आंदोलन प्रारंभ हुआ।',
+        },
+      },
+      {
+        question: {
+          en: 'Why does India celebrate 23 August as National Space Day?',
+          hi: 'भारत में 23 अगस्त को राष्ट्रीय अंतरिक्ष दिवस क्यों मनाया जाता है?',
+        },
+        answer: {
+          en: 'On 23 August 2023, ISRO’s Chandrayaan-3 Vikram lander achieved a historic soft landing near the Moon’s south pole, making India the fourth nation to soft-land on the Moon.',
+          hi: '23 अगस्त 2023 को इसरो के चंद्रयान-3 के विक्रम लैंडर ने चंद्रमा के दक्षिणी ध्रुव के पास सफल सॉफ्ट लैंडिंग कर इतिहास रचा था।',
+        },
+      },
+    ],
     relatedQuizMode: 'india-gk',
     relatedArticleSlugs: ['indian-constitution-and-science', 'famous-monuments-of-india'],
   },
@@ -375,8 +459,8 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
       hi: 'सुगंधित साबुत मसालों, व्यंजनों और मिठाइयों से सजी पारंपरिक पीतल की भारतीय थाली',
     },
     seoTitle: {
-      en: 'Regional Cuisines of India | Bharat QuizVerse',
-      hi: 'भारत के क्षेत्रीय व्यंजन गाइड | भारत क्विज़वर्स',
+      en: 'Regional Cuisines of India Study Guide | Bharat QuizVerse',
+      hi: 'भारत के क्षेत्रीय व्यंजन अध्ययन गाइड | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Culinary atlas of India featuring cooking oils, spices, Masala Dosa, Hyderabadi Biryani, Dhokla, Litti Chokha, Rogan Josh, Mishti Doi, and more.',
@@ -533,6 +617,48 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
         hi: 'लिट्टी के भीतर भुने चने का सत्तू, अजवाइन, अचार का मसाला और सरसों तेल भरकर उसे कोयले की आंच पर सेका जाता है।',
       },
     },
+    faqs: [
+      {
+        question: {
+          en: 'Which regional cooking oils define different parts of Indian cuisine?',
+          hi: 'भारत के विभिन्न हिस्सों की पाक शैली में किन क्षेत्रीय तेलों का प्रमुख उपयोग होता है?',
+        },
+        answer: {
+          en: 'Mustard oil anchors eastern and northern kitchens (Bengal, Bihar, Odisha), coconut oil defines Kerala and coastal Konkan dishes, and groundnut or sesame oil is traditional across Gujarat and southern India.',
+          hi: 'पूर्व व उत्तर भारत (बंगाल, बिहार, ओडिशा) में सरसों तेल, केरल व कोंकण तट पर नारियल तेल तथा गुजरात व दक्षिण भारत में मूंगफली व तिल के तेल का पारंपरिक उपयोग होता है।',
+        },
+      },
+      {
+        question: {
+          en: 'Which Indian state is Litti Chokha traditionally associated with?',
+          hi: 'प्रसिद्ध व्यंजन "लिट्टी चोखा" पारंपरिक रूप से किस भारतीय राज्य से जुड़ा है?',
+        },
+        answer: {
+          en: 'Litti Chokha is the signature heritage dish of Bihar and Jharkhand—wheat dough stuffed with spiced roasted chickpea flour (sattu) served alongside roasted aubergine-tomato chokha.',
+          hi: 'लिट्टी चोखा बिहार और झारखंड का प्रसिद्ध पारंपरिक व्यंजन है, जिसमें भुने चने के सत्तू से भरी लिट्टी को भुने बैंगन-टमाटर के चोखे के साथ परोसा जाता है।',
+        },
+      },
+      {
+        question: {
+          en: 'What distinguishes Hyderabadi Kacchi Dum Biryani from other biryani styles?',
+          hi: 'हैदराबादी कच्ची दम बिरयानी अन्य बिरयानी शैलियों से कैसे अलग है?',
+        },
+        answer: {
+          en: 'In Kacchi Dum Biryani, yogurt-and-spice marinated meat is layered raw beneath half-cooked saffron basmati rice in a dough-sealed handi so both steam together slowly.',
+          hi: 'कच्ची दम बिरयानी में मसालों और दही में मैरिनेट किए कच्चे मांस के ऊपर अधपके केसरिया बासमती चावल रखकर आटे से सील बंद हांडी में धीमी आंच पर दम दिया जाता है।',
+        },
+      },
+      {
+        question: {
+          en: 'Which famous Indian sweets and dishes originate from Gujarat, Bengal, and Kashmir?',
+          hi: 'गुजरात, बंगाल और कश्मीर से जुड़े कुछ प्रसिद्ध भारतीय व्यंजन और मिठाइयां कौन-सी हैं?',
+        },
+        answer: {
+          en: 'Khaman Dhokla and Undhiyu represent Gujarat, Mishti Doi and Rasgulla hail from Bengal and Odisha traditions, while Kashmiri Wazwan showcases Rogan Josh and Yakhni.',
+          hi: 'खमण ढोकला व उंधियू गुजरात से, मिष्टी दोई व रसगुल्ला बंगाल-ओडिशा से तथा रोगन जोश व यखनी कश्मीरी वाज़वान की विशिष्ट पहचान हैं।',
+        },
+      },
+    ],
     relatedQuizMode: 'indian-food',
     relatedArticleSlugs: ['major-indian-festivals', 'geography-of-india'],
   },
@@ -550,8 +676,8 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
       hi: 'भारतीय गणराज्य की भव्यता का प्रतीक नई दिल्ली का कर्तव्य पथ समारोह मार्ग',
     },
     seoTitle: {
-      en: 'Constitution, Symbols & ISRO | Bharat QuizVerse',
-      hi: 'संविधान, राष्ट्रीय प्रतीक व इसरो | भारत क्विज़वर्स',
+      en: 'Constitution, Symbols & ISRO Study Guide | Bharat QuizVerse',
+      hi: 'संविधान, राष्ट्रीय प्रतीक व इसरो अध्ययन गाइड | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Master India’s Constitutional framework, Preamble ideals, Fundamental Rights, National Symbols, and ISRO missions from Aryabhata to Chandrayaan-3 and Aditya-L1.',
@@ -700,6 +826,48 @@ export const ARTICLES_PART_2: KnowledgeArticle[] = [
         hi: '"सत्यमेव जयते" मुंडक उपनिषद के मंत्र 3.1.6 से लिया गया है और राजचिह्न के नीचे देवनागरी लिपि में अंकित है।',
       },
     },
+    faqs: [
+      {
+        question: {
+          en: 'Why are 26 November and 26 January both significant in Indian constitutional history?',
+          hi: 'भारतीय संवैधानिक इतिहास में 26 नवंबर और 26 जनवरी दोनों का क्या महत्व है?',
+        },
+        answer: {
+          en: 'The Constituent Assembly adopted the Constitution on 26 November 1949 (Constitution Day), and it came into full force on 26 January 1950 (Republic Day), honoring the 1930 Purna Swaraj pledge.',
+          hi: 'संविधान सभा ने 26 नवंबर 1949 को संविधान को अंगीकृत किया (संविधान दिवस), और 1930 के पूर्ण स्वराज संकल्प के सम्मान में यह 26 जनवरी 1950 (गणतंत्र दिवस) को लागू हुआ।',
+        },
+      },
+      {
+        question: {
+          en: 'Who chaired the Drafting Committee of the Indian Constitution?',
+          hi: 'भारतीय संविधान की प्रारूप समिति (Drafting Committee) के अध्यक्ष कौन थे?',
+        },
+        answer: {
+          en: 'Dr. B. R. Ambedkar chaired the seven-member Drafting Committee formed on 29 August 1947, while Dr. Rajendra Prasad served as President of the Constituent Assembly.',
+          hi: '29 अगस्त 1947 को गठित सात-सदस्यीय प्रारूप समिति के अध्यक्ष डॉ. भीमराव अंबेडकर थे, जबकि संविधान सभा के अध्यक्ष डॉ. राजेंद्र प्रसाद थे।',
+        },
+      },
+      {
+        question: {
+          en: 'Which Fundamental Rights are guaranteed under Part III of the Constitution of India?',
+          hi: 'भारतीय संविधान के भाग III में नागरिकों को कौन-कौन से मौलिक अधिकार प्राप्त हैं?',
+        },
+        answer: {
+          en: 'Part III (Articles 12–35) guarantees six Fundamental Rights: Equality, Freedom, Protection against Exploitation, Freedom of Religion, Cultural & Educational Rights, and Constitutional Remedies (Article 32).',
+          hi: 'भाग III (अनुच्छेद 12–35) में छह मौलिक अधिकार हैं: समानता, स्वतंत्रता, शोषण के विरुद्ध अधिकार, धार्मिक स्वतंत्रता, सांस्कृतिक व शैक्षिक अधिकार तथा संवैधानिक उपचारों का अधिकार (अनुच्छेद 32)।',
+        },
+      },
+      {
+        question: {
+          en: 'What are ISRO’s landmark milestones from Aryabhata to Chandrayaan-3 and Aditya-L1?',
+          hi: 'आर्यभट्ट से लेकर चंद्रयान-3 और आदित्य-L1 तक इसरो की प्रमुख अंतरिक्ष उपलब्धियां क्या हैं?',
+        },
+        answer: {
+          en: 'India launched its first satellite Aryabhata in 1975, Chandrayaan-1 (lunar water discovery) in 2008, Mangalyaan to Mars orbit in 2013–14, Chandrayaan-3 lunar south-pole landing in 2023, and solar observatory Aditya-L1 to L1 in 2024.',
+          hi: 'भारत ने 1975 में पहला उपग्रह आर्यभट्ट, 2008 में चंद्रयान-1, 2013–14 में मंगलयान, 2023 में चंद्रयान-3 की चंद्र दक्षिणी ध्रुव लैंडिंग और 2024 में सौर मिशन आदित्य-L1 की सफलता हासिल की।',
+        },
+      },
+    ],
     relatedQuizMode: 'india-gk',
     relatedArticleSlugs: ['milestones-of-indian-history', 'indian-states-and-capitals'],
   },

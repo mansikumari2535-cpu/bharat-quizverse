@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getRedirectResult,
   onAuthStateChanged,
@@ -33,7 +33,6 @@ import {
 import { getCheckInSummary, loadCheckInState } from '../utils/dailyCheckIn';
 import { auth, googleProvider } from '../utils/firebase';
 import { AvatarDisplay } from './AvatarDisplay';
-import { AvatarStudioModal } from './AvatarStudioModal';
 import {
   computeLocalLeaderboardMetrics,
   sanitizeDisplayName,
@@ -58,7 +57,13 @@ import {
 
 interface GlobalLeaderboardModalProps {
   lang: Lang;
+  initialOpen?: boolean;
+  initialTab?: LeaderboardSortKey;
 }
+
+const LazyAvatarStudioModal = lazy(() =>
+  import('./AvatarStudioModal').then((m) => ({ default: m.AvatarStudioModal })),
+);
 
 const TABS: Array<{ key: LeaderboardSortKey; en: string; hi: string; icon: typeof Trophy }> = [
   { key: 'score', en: 'Top Scores', hi: 'शीर्ष स्कोर', icon: Trophy },
@@ -179,9 +184,13 @@ function extractReadableError(err: unknown, lang: Lang): string {
     : `Could not reach the leaderboard right now${code ? ` (${code})` : ''}. Please try again.`;
 }
 
-export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<LeaderboardSortKey>('score');
+export function GlobalLeaderboardModal({
+  lang,
+  initialOpen = false,
+  initialTab,
+}: GlobalLeaderboardModalProps) {
+  const [isOpen, setIsOpen] = useState(initialOpen);
+  const [activeTab, setActiveTab] = useState<LeaderboardSortKey>(initialTab ?? 'score');
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
@@ -968,15 +977,19 @@ export function GlobalLeaderboardModal({ lang }: GlobalLeaderboardModalProps) {
               )}
             </div>
           </motion.div>
-          <AvatarStudioModal
-            isOpen={avatarStudioOpen}
-            lang={lang}
-            initialTab={avatarStudioTab}
-            initialAvatar={selectedEmoji}
-            playerName={nickname}
-            onSelectAvatar={handleSelectStudioAvatar}
-            onClose={() => setAvatarStudioOpen(false)}
-          />
+          {avatarStudioOpen ? (
+            <Suspense fallback={null}>
+              <LazyAvatarStudioModal
+                isOpen={avatarStudioOpen}
+                lang={lang}
+                initialTab={avatarStudioTab}
+                initialAvatar={selectedEmoji}
+                playerName={nickname}
+                onSelectAvatar={handleSelectStudioAvatar}
+                onClose={() => setAvatarStudioOpen(false)}
+              />
+            </Suspense>
+          ) : null}
         </motion.div>
       ) : null}
     </AnimatePresence>

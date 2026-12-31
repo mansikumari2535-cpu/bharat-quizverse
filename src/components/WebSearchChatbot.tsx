@@ -50,6 +50,7 @@ interface WebSearchChatbotProps {
   pageTitle?: string;
   quizTitle?: string;
   onNavigate?: (path: string) => void;
+  initialOpen?: boolean;
 }
 
 const STARTER_PROMPTS: Record<Lang, string[]> = {
@@ -174,8 +175,14 @@ async function downloadPosterAsPng(imageUrl: string, fileName: string) {
   }
 }
 
-export function WebSearchChatbot({ lang, pageTitle, quizTitle, onNavigate }: WebSearchChatbotProps) {
-  const [open, setOpen] = useState(false);
+export function WebSearchChatbot({
+  lang,
+  pageTitle,
+  quizTitle,
+  onNavigate,
+  initialOpen = false,
+}: WebSearchChatbotProps) {
+  const [open, setOpen] = useState(initialOpen);
   const [input, setInput] = useState('');
   const [imageMode, setImageMode] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);

@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { buildAvatarDataUrl, isCustomAvatarCode } from '../utils/avatarStudio';
+import { useEffect, useState } from 'react';
 
 interface AvatarDisplayProps {
   avatar: string | undefined;
@@ -8,10 +7,12 @@ interface AvatarDisplayProps {
   className?: string;
 }
 
+const AVATAR_URI_CACHE = new Map<string, string>();
+
 /**
  * Renders any avatar cleanly across leaderboards, podium cards, and profiles:
- * - `av1:...` tokens render crisp vector portraits via SVG data URI
- * - Legacy emojis (`🦚`, `🪔`, etc.) render inside a matched warm heritage emblem
+ * - `av1:...` tokens lazy-load vector portrait generation via SVG data URI
+ * - Legacy emojis (`🦚`, `🪔`, etc.) render instantly with zero extra JS weight
  */
 export function AvatarDisplay({
   avatar,
@@ -20,14 +21,36 @@ export function AvatarDisplay({
   className = '',
 }: AvatarDisplayProps) {
   const safeVal = (avatar || '🦚').trim() || '🦚';
-  const isCustom = isCustomAvatarCode(safeVal);
+  const isCustom = safeVal.startsWith('av1:');
+  const cacheKey = isCustom ? `${safeVal}:${Math.max(64, size * 2)}` : '';
+  const [dataUrl, setDataUrl] = useState<string>(() =>
+    cacheKey ? (AVATAR_URI_CACHE.get(cacheKey) ?? '') : '',
+  );
 
-  const dataUrl = useMemo(() => {
-    if (!isCustom) return '';
-    return buildAvatarDataUrl(safeVal, Math.max(64, size * 2));
-  }, [isCustom, safeVal, size]);
+  useEffect(() => {
+    if (!isCustom || !cacheKey) {
+      setDataUrl('');
+      return;
+    }
+    const existing = AVATAR_URI_CACHE.get(cacheKey);
+    if (existing) {
+      setDataUrl(existing);
+      return;
+    }
+    let active = true;
+    void import('../utils/avatarStudio').then((mod) => {
+      const generated = mod.buildAvatarDataUrl(safeVal, Math.max(64, size * 2));
+      AVATAR_URI_CACHE.set(cacheKey, generated);
+      if (active) {
+        setDataUrl(generated);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isCustom, cacheKey, safeVal, size]);
 
-  if (isCustom) {
+  if (isCustom && dataUrl) {
     return (
       <img
         src={dataUrl}
@@ -50,7 +73,7 @@ export function AvatarDisplay({
       className={`inline-flex shrink-0 items-center justify-center rounded-full border border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 select-none ${className}`}
       style={{ width: size, height: size, fontSize }}
     >
-      {safeVal}
+      {isCustom ? '🎨' : safeVal}
     </span>
   );
 }

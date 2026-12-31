@@ -1,7 +1,7 @@
 import {
-  FESTIVALS_AND_EVENTS,
-  type FestivalEventItem,
-} from '../data/festivalsAndEvents';
+  FESTIVAL_SCHEDULE_SUMMARIES,
+  type FestivalScheduleSummary,
+} from '../data/festivalScheduleMeta';
 import type { Lang, LocalizedText } from '../types/bharat';
 import { getScheduledEvents, type ScheduledFestivalEvent } from './eventSchedule';
 import { getLocalDateKey } from './quizEngine';
@@ -35,8 +35,8 @@ export interface FestivalAtmosphereSpec {
 
 export interface ActiveFestivalAtmosphere {
   spec: FestivalAtmosphereSpec;
-  event: FestivalEventItem;
-  schedule: ScheduledFestivalEvent;
+  event: FestivalScheduleSummary;
+  schedule: ScheduledFestivalEvent<FestivalScheduleSummary>;
   isCelebrationDay: boolean;
   isLiveToday: boolean;
 }
@@ -431,13 +431,20 @@ const FESTIVAL_SEEDS: Record<string, FestivalThemeSeed> = {
   },
 };
 
-export function buildFestivalAtmosphereSpec(item: FestivalEventItem): FestivalAtmosphereSpec {
+export function buildFestivalAtmosphereSpec(item: {
+  id: string;
+  name: LocalizedText;
+  summary?: LocalizedText;
+}): FestivalAtmosphereSpec {
   const seed = FESTIVAL_SEEDS[item.id] ?? {
     themeId: 'festive-lanterns' as LightingThemeId,
     iconSymbol: '✨',
     environmentTitle: { en: 'Festive Lights Theme', hi: 'उत्सव प्रकाश वातावरण' },
     wishTitle: { en: `Happy ${item.name.en}!`, hi: `${item.name.hi} की शुभकामनाएं!` },
-    wishSubtitle: { en: item.summary.en, hi: item.summary.hi },
+    wishSubtitle: {
+      en: item.summary?.en ?? `Celebrate ${item.name.en} with cultural learning and festive spirit.`,
+      hi: item.summary?.hi ?? `${item.name.hi} के पावन अवसर पर सांस्कृतिक ज्ञान और उत्सव की शुभकामनाएं।`,
+    },
   };
   const visual = THEME_VISUALS[seed.themeId];
   return {
@@ -455,7 +462,7 @@ export function buildFestivalAtmosphereSpec(item: FestivalEventItem): FestivalAt
 export function resolveFestivalAtmosphere(
   todayKey: string = getLocalDateKey(),
 ): ActiveFestivalAtmosphere {
-  const scheduledList = getScheduledEvents(FESTIVALS_AND_EVENTS, todayKey);
+  const scheduledList = getScheduledEvents(FESTIVAL_SCHEDULE_SUMMARIES, todayKey);
   const liveMatch = scheduledList.find((s) => s.isLive) ?? scheduledList[0];
 
   return {

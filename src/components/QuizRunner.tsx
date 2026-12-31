@@ -14,7 +14,7 @@ import {
   Trophy,
   XCircle,
 } from 'lucide-react';
-import { KNOWLEDGE_ARTICLES } from '../data/articles';
+import { KNOWLEDGE_ARTICLE_SUMMARIES } from '../data/articleSummaries';
 import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
 import type {
@@ -370,7 +370,7 @@ export function QuizRunner({
     const relatedArticles = Array.from(
       new Set(questions.map((q) => q.relatedArticleSlug).filter(Boolean) as string[]),
     )
-      .map((slug) => KNOWLEDGE_ARTICLES.find((a) => a.slug === slug))
+      .map((slug) => KNOWLEDGE_ARTICLE_SUMMARIES.find((a) => a.slug === slug))
       .filter((a): a is NonNullable<typeof a> => Boolean(a))
       .slice(0, 2);
 

@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /hi/
 Allow: /ads.txt
 Allow: /api/og-image
 Disallow: /api/chat

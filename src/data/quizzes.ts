@@ -16,8 +16,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'सामान्य ज्ञान, राज्यों, स्मारकों और क्षेत्रीय भोजन पर प्रतिदिन 6 चुनिंदा प्रश्न।',
     },
     seoTitle: {
-      en: 'Daily India Challenge Quiz – Bharat QuizVerse',
-      hi: 'दैनिक भारत चैलेंज क्विज़ – भारत क्विज़वर्स',
+      en: 'Daily India GK Quiz – 6 MCQs with Answers | Bharat QuizVerse',
+      hi: 'दैनिक भारत GK क्विज़ – 6 MCQ उत्तर सहित | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Play today’s free 6-question Daily India Challenge quiz on Indian states, monuments, food, history, and general knowledge in English and Hindi.',
@@ -45,8 +45,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'भारतीय संविधान, इसरो की उपलब्धियों, नदियों, शास्त्रीय कलाओं और राष्ट्रीय सम्मानों पर अपना ज्ञान जांचें।',
     },
     seoTitle: {
-      en: 'India GK Quiz (English & Hindi) – Bharat QuizVerse',
-      hi: 'भारत सामान्य ज्ञान (GK) क्विज़ – भारत क्विज़वर्स',
+      en: 'India GK Quiz – Bilingual MCQ with Answers | Bharat QuizVerse',
+      hi: 'भारत सामान्य ज्ञान (GK) क्विज़ – MCQ उत्तर सहित | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Practice free India GK multiple-choice questions on the Constitution, ISRO, rivers, history, and awards with instant answers in English and Hindi.',
@@ -74,8 +74,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'सांस्कृतिक संकेतों, राजधानियों, नदियों, त्योहारों और भौगोलिक पहचान से भारतीय राज्यों को पहचानें।',
     },
     seoTitle: {
-      en: 'Guess the Indian State Quiz – Bharat QuizVerse',
-      hi: 'भारतीय राज्य पहचानो क्विज़ – भारत क्विज़वर्स',
+      en: 'Guess the Indian State GK Quiz – MCQs | Bharat QuizVerse',
+      hi: 'भारतीय राज्य पहचानो GK क्विज़ – MCQ उत्तर सहित | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Guess all 28 Indian states and 8 UTs from capitals, rivers, festivals, and cultural clues. Play free bilingual geography quizzes with instant facts.',
@@ -103,8 +103,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'रथ मंदिरों से लेकर शैलकृत गुफाओं तक भारत के स्थापत्य चमत्कारों को पहचानें और उनका इतिहास जानें।',
     },
     seoTitle: {
-      en: 'Guess the Indian Monument Quiz – Bharat QuizVerse',
-      hi: 'भारतीय स्मारक पहचानो क्विज़ – भारत क्विज़वर्स',
+      en: 'Guess the Monument India GK Quiz – MCQs | Bharat QuizVerse',
+      hi: 'भारतीय स्मारक पहचानो GK क्विज़ – MCQ उत्तर सहित | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Identify iconic Indian monuments like the Taj Mahal, Konark Sun Temple, and Ajanta Caves with heritage photos and history facts in English and Hindi.',
@@ -132,8 +132,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'प्रसिद्ध क्षेत्रीय व्यंजनों को उनके मूल राज्य से मिलाएं और भारत की समृद्ध पाक परंपरा को जानें।',
     },
     seoTitle: {
-      en: 'Indian Food & Regional Cuisine Quiz – Bharat QuizVerse',
-      hi: 'भारतीय व्यंजन और क्षेत्रीय भोजन क्विज़ – भारत क्विज़वर्स',
+      en: 'Indian Food & Cuisine GK Quiz – MCQs | Bharat QuizVerse',
+      hi: 'भारतीय व्यंजन व भोजन GK क्विज़ – MCQ उत्तर सहित | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Test your knowledge of famous Indian dishes, spices, sweets, and home states—from Masala Dosa to Litti Chokha—in our free English and Hindi food quiz.',
@@ -161,8 +161,8 @@ export const QUIZ_MODES: QuizModeMeta[] = [
       hi: 'शास्त्रीय नृत्य, हिंदुस्तानी एवं कर्नाटक संगीत, हथकरघा शिल्प, नवरस और यूनेस्को सांस्कृतिक विरासत पर अपना ज्ञान परखें।',
     },
     seoTitle: {
-      en: 'Indian Culture & Classical Arts Quiz – Bharat QuizVerse',
-      hi: 'भारतीय संस्कृति और शास्त्रीय कला क्विज़ – भारत क्विज़वर्स',
+      en: 'Indian Culture & Arts GK Quiz – MCQs | Bharat QuizVerse',
+      hi: 'भारतीय संस्कृति व कला GK क्विज़ – MCQ उत्तर सहित | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Play our leveled Indian Culture quiz on Bharatanatyam, Patan Patola, Carnatic music, Navarasa, and UNESCO heritage in English and Hindi.',

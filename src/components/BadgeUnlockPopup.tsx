@@ -18,6 +18,7 @@ import {
 
 interface BadgeUnlockPopupProps {
   lang: Lang;
+  initialQueue?: BadgeCelebrationItem[];
 }
 
 function playCelebrationAudioForItem(item: BadgeCelebrationItem | undefined): void {
@@ -33,10 +34,22 @@ function playCelebrationAudioForItem(item: BadgeCelebrationItem | undefined): vo
   }
 }
 
-export function BadgeUnlockPopup({ lang }: BadgeUnlockPopupProps) {
+export function BadgeUnlockPopup({ lang, initialQueue = [] }: BadgeUnlockPopupProps) {
   const prefersReduced = useReducedMotion();
-  const [queue, setQueue] = useState<BadgeCelebrationItem[]>([]);
+  const [queue, setQueue] = useState<BadgeCelebrationItem[]>(initialQueue);
   const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (initialQueue.length > 0) {
+      const first = initialQueue[0];
+      playCelebrationAudioForItem(first);
+      if (first?.kind === 'badge') {
+        triggerFestiveCelebration(0.5, 0.38, 85);
+      } else if (first?.kind === 'check-in') {
+        triggerFestiveCelebration(0.5, 0.4, 60);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     return subscribeToBadgeCelebrations((items) => {

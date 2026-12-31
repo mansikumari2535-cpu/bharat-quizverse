@@ -1,14 +1,20 @@
-import type { FestivalEventItem } from '../data/festivalsAndEvents';
 import type { Lang } from '../types/bharat';
 import { getLocalDateKey } from './quizEngine';
 import { parseLocalDateKey } from './userProgress';
 
 export const EVENT_EARLY_START_DAYS = 5;
 
+export interface FestivalScheduleInput {
+  id: string;
+  monthNumber: number;
+  fixedMonthDay?: string;
+  occurrenceDates?: string[];
+}
+
 export type ScheduledEventStatus = 'active-today' | 'active-early' | 'upcoming';
 
-export interface ScheduledFestivalEvent {
-  event: FestivalEventItem;
+export interface ScheduledFestivalEvent<T extends FestivalScheduleInput = FestivalScheduleInput> {
+  event: T;
   eventDateKey: string;
   earlyStartDateKey: string;
   daysUntilEvent: number;
@@ -40,7 +46,7 @@ export function diffLocalDays(fromDateKey: string, toDateKey: string): number {
  * as well as explicit multi-year YYYY-MM-DD Panchanga dates.
  */
 export function resolveNextEventDateKey(
-  event: FestivalEventItem,
+  event: FestivalScheduleInput,
   todayKey: string = getLocalDateKey(),
 ): string {
   const parsedToday = parseLocalDateKey(todayKey) ?? new Date();
@@ -74,10 +80,10 @@ export function resolveNextEventDateKey(
  * Evaluates whether an event is currently live under the 5-day early-start rule:
  * active from `eventDate - 5 days` through `eventDate`.
  */
-export function evaluateEventSchedule(
-  event: FestivalEventItem,
+export function evaluateEventSchedule<T extends FestivalScheduleInput>(
+  event: T,
   todayKey: string = getLocalDateKey(),
-): ScheduledFestivalEvent {
+): ScheduledFestivalEvent<T> {
   const eventDateKey = resolveNextEventDateKey(event, todayKey);
   const earlyStartDateKey = addDaysToLocalDateKey(eventDateKey, -EVENT_EARLY_START_DAYS);
   const daysUntilEvent = Math.max(0, diffLocalDays(todayKey, eventDateKey));
@@ -111,10 +117,10 @@ export function evaluateEventSchedule(
  * Returns all events enriched with 5-day early-start schedule info,
  * ordered by nearest upcoming/live event first.
  */
-export function getScheduledEvents(
-  events: FestivalEventItem[],
+export function getScheduledEvents<T extends FestivalScheduleInput>(
+  events: T[],
   todayKey: string = getLocalDateKey(),
-): ScheduledFestivalEvent[] {
+): Array<ScheduledFestivalEvent<T>> {
   return events
     .map((event) => evaluateEventSchedule(event, todayKey))
     .sort((a, b) => a.daysUntilEvent - b.daysUntilEvent);

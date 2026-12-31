@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -15,7 +15,6 @@ import {
   Utensils,
 } from 'lucide-react';
 import { DailyCheckInWidget } from '../components/DailyCheckInWidget';
-import { Heritage3DShowcase } from '../components/Heritage3DShowcase';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { LocalLeaderboardSection } from '../components/LocalLeaderboardSection';
 import {
@@ -26,8 +25,8 @@ import {
 } from '../components/MotionPrimitives';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
-import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLES } from '../data/articles';
-import { FESTIVALS_AND_EVENTS, getFestivalVisual } from '../data/festivalsAndEvents';
+import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLE_SUMMARIES } from '../data/articleSummaries';
+import { FESTIVAL_SCHEDULE_SUMMARIES } from '../data/festivalScheduleMeta';
 import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
 import type { Lang, QuizMode, UserProgressState, VisualMotif } from '../types/bharat';
@@ -50,6 +49,32 @@ interface HomePageProps {
   lang: Lang;
   currentPath: string;
   onNavigate: (path: string) => void;
+}
+
+const LazyHeritage3DShowcase = lazy(() =>
+  import('../components/Heritage3DShowcase').then((m) => ({
+    default: m.Heritage3DShowcase,
+  })),
+);
+
+function Heritage3DFallback({ lang }: { lang: Lang }) {
+  return (
+    <div className="card-3d-elevated relative overflow-hidden rounded-2xl border border-amber-200/90 bg-gradient-to-br from-[#0F2347] via-[#173363] to-[#2B174D] p-3 text-white shadow-xl">
+      <div className="overflow-hidden rounded-xl border border-white/15">
+        <HeritageVisual
+          image="/src/assets/images/hero_india_heritage_1795925508911.jpg"
+          alt={
+            lang === 'hi'
+              ? 'भारतीय स्थापत्य विरासत और सांस्कृतिक 3D प्रदर्शनी'
+              : 'Bharat QuizVerse 3D Cultural Heritage Showcase'
+          }
+          motif="india-heritage"
+          aspectClass="aspect-[16/11]"
+          priority
+        />
+      </div>
+    </div>
+  );
 }
 
 function QuizModeIcon({ mode }: { mode: QuizMode }) {
@@ -93,16 +118,16 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
   };
 
   const featuredModes = QUIZ_MODES.filter((m) => m.id !== 'daily');
-  const latestArticles = KNOWLEDGE_ARTICLES.slice(0, 6);
+  const latestArticles = KNOWLEDGE_ARTICLE_SUMMARIES.slice(0, 6);
   const liveEvents = useMemo(
-    () => getScheduledEvents(FESTIVALS_AND_EVENTS, dateKey).filter((s) => s.isLive),
+    () => getScheduledEvents(FESTIVAL_SCHEDULE_SUMMARIES, dateKey).filter((s) => s.isLive),
     [dateKey],
   );
 
   const seoTitle =
     lang === 'hi'
-      ? 'भारत क्विज़वर्स – भारत GK, राज्य और स्मारक क्विज़'
-      : 'Bharat QuizVerse – India GK, State & Monument Quizzes';
+      ? 'भारत GK क्विज़, राज्य व स्मारक MCQ प्रश्नोत्तरी | Bharat QuizVerse'
+      : 'India GK Quiz, States & Monuments MCQs | Bharat QuizVerse';
   const seoDesc =
     lang === 'hi'
       ? 'भारतीय राज्यों, ऐतिहासिक स्मारकों, क्षेत्रीय व्यंजनों और सामान्य ज्ञान पर हिंदी व अंग्रेजी में निःशुल्क इंटरैक्टिव क्विज़ और विस्तृत अध्ययन लेख।'
@@ -216,7 +241,9 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
           </MotionReveal>
 
           <MotionReveal direction="right" delay={0.08} className="lg:col-span-6">
-            <Heritage3DShowcase lang={lang} />
+            <Suspense fallback={<Heritage3DFallback lang={lang} />}>
+              <LazyHeritage3DShowcase lang={lang} />
+            </Suspense>
           </MotionReveal>
         </div>
       </section>
@@ -644,7 +671,7 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
               </div>
               <div className="mt-3 grid gap-3 md:grid-cols-2">
                 {liveEvents.slice(0, 2).map((sched) => {
-                  const visual = getFestivalVisual(sched.event);
+                  const visual = sched.event.visual;
                   const countdown =
                     sched.daysUntilEvent === 0
                       ? t(UI_COPY.events.happeningToday, lang)
@@ -1027,7 +1054,7 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             {(['beginner', 'intermediate', 'advanced'] as const).map((lvl) => {
               const lvlAccent = LEVEL_ACCENTS[lvl];
-              const guideCount = KNOWLEDGE_ARTICLES.filter((a) => a.level === lvl).length;
+              const guideCount = KNOWLEDGE_ARTICLE_SUMMARIES.filter((a) => a.level === lvl).length;
               return (
                 <div
                   key={lvl}
@@ -1086,7 +1113,7 @@ export function HomePage({ lang, currentPath, onNavigate }: HomePageProps) {
 
           <MotionStaggerGrid className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {ARTICLE_CATEGORIES.map((cat) => {
-              const matchingArticle = KNOWLEDGE_ARTICLES.find((a) => a.category === cat.id);
+              const matchingArticle = KNOWLEDGE_ARTICLE_SUMMARIES.find((a) => a.category === cat.id);
               const targetPath = matchingArticle
                 ? buildPath(`/knowledge/${matchingArticle.slug}`, lang)
                 : buildPath('/categories', lang);

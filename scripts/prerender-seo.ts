@@ -145,8 +145,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
     const homeUrl = `${CANONICAL_ORIGIN}${homeRoute}`;
     const homeTitle =
       lang === 'hi'
-        ? 'भारत क्विज़वर्स – भारत GK, राज्य और स्मारक क्विज़'
-        : 'Bharat QuizVerse – India GK, State & Monument Quizzes';
+        ? 'भारत GK क्विज़, राज्य व स्मारक MCQ प्रश्नोत्तरी | Bharat QuizVerse'
+        : 'India GK Quiz, States & Monuments MCQs | Bharat QuizVerse';
     const homeDesc =
       lang === 'hi'
         ? 'भारतीय राज्यों, ऐतिहासिक स्मारकों, क्षेत्रीय व्यंजनों और सामान्य ज्ञान पर हिंदी व अंग्रेजी में निःशुल्क इंटरैक्टिव क्विज़ और विस्तृत अध्ययन लेख।'
@@ -213,8 +213,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
     const quizHubRoute = buildPath('/quiz', lang);
     const quizHubTitle =
       lang === 'hi'
-        ? 'सभी भारत क्विज़ मोड – भारत क्विज़वर्स'
-        : 'All India Quizzes – GK, States & Food | Bharat QuizVerse';
+        ? 'सभी भारत GK क्विज़ – राज्य, स्मारक व MCQ उत्तर सहित | Bharat QuizVerse'
+        : 'All India GK Quizzes – MCQs with Answers | Bharat QuizVerse';
     const quizHubDesc =
       lang === 'hi'
         ? 'भारत सामान्य ज्ञान, राज्य पहचानें, स्मारक पहचानें, भारतीय संस्कृति, व्यंजन और दैनिक भारत चैलेंज क्विज़ हिंदी और अंग्रेजी में निःशुल्क खेलें।'
@@ -300,8 +300,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
     const knowledgeRoute = buildPath('/knowledge', lang);
     const knowledgeTitle =
       lang === 'hi'
-        ? 'ज्ञान केंद्र – भारत GK अध्ययन गाइड | भारत क्विज़वर्स'
-        : 'Knowledge Hub – India Study Guides | Bharat QuizVerse';
+        ? 'ज्ञान केंद्र – भारत GK अध्ययन गाइड | Bharat QuizVerse'
+        : 'Knowledge Hub – India GK Study Guides | Bharat QuizVerse';
     const knowledgeDesc =
       lang === 'hi'
         ? 'भारत के 28 राज्यों, प्रसिद्ध स्मारकों, इतिहास, संस्कृति, भूगोल और व्यंजनों पर निःशुल्क GK अध्ययन गाइड, संदर्भ तालिकाएं और अभ्यास क्विज़।'
@@ -352,8 +352,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
     const cultureRoute = buildPath('/culture-study', lang);
     const cultureTitle =
       lang === 'hi'
-        ? 'भारतीय संस्कृति अध्ययन केंद्र | भारत क्विज़वर्स'
-        : 'Indian Culture Study Studio | Bharat QuizVerse';
+        ? 'भारतीय संस्कृति अध्ययन गाइड (Study Guide) | Bharat QuizVerse'
+        : 'Indian Culture Study Guide & Notes | Bharat QuizVerse';
     const cultureDesc =
       lang === 'hi'
         ? t(UI_COPY.cultureStudy.subtitle, lang)
@@ -399,8 +399,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
     const eventsRoute = buildPath('/events', lang);
     const eventsTitle =
       lang === 'hi'
-        ? 'भारतीय पर्व व उत्सव कैलेंडर | भारत क्विज़वर्स'
-        : 'Indian Festivals & Events Calendar | Bharat QuizVerse';
+        ? 'भारतीय पर्व व उत्सव कैलेंडर गाइड | Bharat QuizVerse'
+        : 'Indian Festivals & Events Calendar Guide | Bharat QuizVerse';
     const eventsDesc =
       lang === 'hi'
         ? 'दिवाली, होली, नवरात्रि, छठ पूजा, फसल पर्वों और राष्ट्रीय दिवसों का भारतीय उत्सव कैलेंडर—तिथियां, क्षेत्रीय परंपराएं और विशेष व्यंजन जानें।'
@@ -479,28 +479,45 @@ function collectAllRoutes(): SeoRouteEntry[] {
         },
       };
 
-      const schema: Record<string, unknown> = article.quickCheck
-        ? {
-            '@context': 'https://schema.org',
-            '@graph': [
-              articleNode,
-              {
-                '@type': 'FAQPage',
-                mainEntity: [
-                  {
-                    '@type': 'Question',
-                    name: t(article.quickCheck.question, lang),
-                    acceptedAnswer: {
-                      '@type': 'Answer',
-                      text: `${article.quickCheck.options[lang][article.quickCheck.correctIndex] ?? ''} — ${t(article.quickCheck.explanation, lang)}`,
-                    },
-                  },
-                ],
+      const faqItems = article.faqs ?? [];
+      const faqSchemaEntities =
+        faqItems.length > 0
+          ? faqItems.map((faq) => ({
+              '@type': 'Question',
+              name: t(faq.question, lang),
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: t(faq.answer, lang),
               },
-            ],
-          }
-        : { '@context': 'https://schema.org', ...articleNode };
+            }))
+          : article.quickCheck
+            ? [
+                {
+                  '@type': 'Question',
+                  name: t(article.quickCheck.question, lang),
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: `${article.quickCheck.options[lang][article.quickCheck.correctIndex] ?? ''} — ${t(article.quickCheck.explanation, lang)}`,
+                  },
+                },
+              ]
+            : [];
 
+      const schema: Record<string, unknown> =
+        faqSchemaEntities.length > 0
+          ? {
+              '@context': 'https://schema.org',
+              '@graph': [
+                articleNode,
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: faqSchemaEntities,
+                },
+              ],
+            }
+          : { '@context': 'https://schema.org', ...articleNode };
+
+      const relatedQuizMeta = QUIZ_MODES.find((q) => q.id === article.relatedQuizMode);
       const relatedLinks = article.relatedArticleSlugs
         .map((s) => KNOWLEDGE_ARTICLES.find((a) => a.slug === s))
         .filter((a): a is NonNullable<typeof a> => Boolean(a))
@@ -527,11 +544,25 @@ function collectAllRoutes(): SeoRouteEntry[] {
             heading: t(sec.h2, lang),
             text: sec.paragraphs[lang].slice(0, 2).join(' '),
           })),
+          ...(faqItems.length > 0
+            ? [
+                {
+                  heading: lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न (FAQ)' : 'Frequently Asked Questions',
+                  text: faqItems.map((f) => `${t(f.question, lang)} ${t(f.answer, lang)}`).join(' '),
+                },
+              ]
+            : []),
           {
             heading: lang === 'hi' ? 'संबंधित लेख एवं क्विज़' : 'Related Study Guides & Quiz',
             links: [
               {
-                label: lang === 'hi' ? 'इस विषय पर क्विज़ खेलें' : 'Take the Related Quiz',
+                label: relatedQuizMeta
+                  ? lang === 'hi'
+                    ? `${t(relatedQuizMeta.title, lang)} खेलें`
+                    : `Play ${t(relatedQuizMeta.title, lang)}`
+                  : lang === 'hi'
+                    ? 'इस विषय पर क्विज़ खेलें'
+                    : 'Take the Related Quiz',
                 href: buildPath(`/quiz/${article.relatedQuizMode}`, lang),
               },
               ...relatedLinks,
@@ -545,8 +576,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
     const categoriesRoute = buildPath('/categories', lang);
     const categoriesTitle =
       lang === 'hi'
-        ? 'क्विज़ और ज्ञान श्रेणियां – भारत क्विज़वर्स'
-        : 'Quiz & Knowledge Categories – Bharat QuizVerse';
+        ? 'क्विज़ और ज्ञान श्रेणियां | Bharat QuizVerse'
+        : 'India GK Quiz & Study Categories | Bharat QuizVerse';
     const categoriesDesc =
       lang === 'hi'
         ? 'भारत क्विज़वर्स की सभी क्विज़ और अध्ययन श्रेणियां देखें—भारतीय राज्य, स्मारक, इतिहास, भूगोल, संस्कृति, त्योहार और क्षेत्रीय व्यंजन।'
@@ -607,8 +638,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
     }> = [
       {
         slug: '/about',
-        titleEn: 'About Us – Bharat QuizVerse',
-        titleHi: 'हमारे बारे में – भारत क्विज़वर्स',
+        titleEn: 'About Us | Bharat QuizVerse',
+        titleHi: 'हमारे बारे में | Bharat QuizVerse',
         descEn:
           'Learn about Bharat QuizVerse, our three-level curriculum design, bilingual English & Hindi editorial workflow, and educational mission.',
         descHi:
@@ -621,8 +652,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
       },
       {
         slug: '/contact',
-        titleEn: 'Contact Us – Bharat QuizVerse',
-        titleHi: 'संपर्क करें – भारत क्विज़वर्स',
+        titleEn: 'Contact Us | Bharat QuizVerse',
+        titleHi: 'संपर्क करें | Bharat QuizVerse',
         descEn:
           'Contact Bharat QuizVerse for quiz feedback, factual corrections, Hindi translation notes, copyright queries, or new India GK topic ideas.',
         descHi:
@@ -634,8 +665,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
       },
       {
         slug: '/privacy-policy',
-        titleEn: 'Privacy Policy – Bharat QuizVerse',
-        titleHi: 'गोपनीयता नीति – भारत क्विज़वर्स',
+        titleEn: 'Privacy Policy | Bharat QuizVerse',
+        titleHi: 'गोपनीयता नीति | Bharat QuizVerse',
         descEn:
           'Detailed Privacy Policy for Bharat QuizVerse explaining browser storage, Bharat WebBot web search handling, cookies, and user controls.',
         descHi:
@@ -648,8 +679,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
       },
       {
         slug: '/disclaimer',
-        titleEn: 'Disclaimer – Bharat QuizVerse',
-        titleHi: 'अस्वीकरण – भारत क्विज़वर्स',
+        titleEn: 'Disclaimer | Bharat QuizVerse',
+        titleHi: 'अस्वीकरण | Bharat QuizVerse',
         descEn:
           'Detailed editorial and educational disclaimer covering factual references, competitive exam guidance, and cultural materials on Bharat QuizVerse.',
         descHi:
@@ -662,8 +693,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
       },
       {
         slug: '/terms',
-        titleEn: 'Terms of Use – Bharat QuizVerse',
-        titleHi: 'उपयोग की शर्तें – भारत क्विज़वर्स',
+        titleEn: 'Terms of Use | Bharat QuizVerse',
+        titleHi: 'उपयोग की शर्तें | Bharat QuizVerse',
         descEn:
           'Terms of Use governing access to Bharat QuizVerse quizzes, Indian Culture study modules, Knowledge Hub guides, and fair classroom use.',
         descHi:
@@ -675,8 +706,8 @@ function collectAllRoutes(): SeoRouteEntry[] {
       },
       {
         slug: '/licenses',
-        titleEn: 'Open Source Licenses & Attributions – Bharat QuizVerse',
-        titleHi: 'ओपन सोर्स लाइसेंस और श्रेय – भारत क्विज़वर्स',
+        titleEn: 'Open Source Licenses & Attributions | Bharat QuizVerse',
+        titleHi: 'ओपन सोर्स लाइसेंस और श्रेय | Bharat QuizVerse',
         descEn:
           'View Bharat QuizVerse MIT source license, Google Fonts OFL-1.1 notices, public reference attributions, and all 388 npm package licenses.',
         descHi:
@@ -842,6 +873,107 @@ function applyRouteSeoToHtml(templateHtml: string, entry: SeoRouteEntry): string
   return html;
 }
 
+function getSitemapMeta(routePath: string): { changefreq: string; priority: string } {
+  const clean = normalizePath(routePath);
+  if (clean === '/' || clean === '/hi') {
+    return { changefreq: 'daily', priority: '1.0' };
+  }
+  if (clean === '/quiz/daily' || clean === '/hi/quiz/daily') {
+    return { changefreq: 'daily', priority: '0.9' };
+  }
+  if (
+    clean === '/quiz' ||
+    clean === '/hi/quiz' ||
+    clean === '/quiz/india-gk' ||
+    clean === '/hi/quiz/india-gk' ||
+    clean === '/quiz/guess-state' ||
+    clean === '/hi/quiz/guess-state' ||
+    clean === '/quiz/guess-monument' ||
+    clean === '/hi/quiz/guess-monument' ||
+    clean === '/knowledge' ||
+    clean === '/hi/knowledge' ||
+    clean.includes('indian-states-and-capitals') ||
+    clean.includes('famous-monuments-of-india')
+  ) {
+    return { changefreq: clean.includes('/knowledge/') ? 'monthly' : 'weekly', priority: '0.9' };
+  }
+  if (clean.startsWith('/knowledge/') || clean.startsWith('/hi/knowledge/')) {
+    return { changefreq: 'monthly', priority: '0.8' };
+  }
+  if (
+    clean.startsWith('/quiz/') ||
+    clean.startsWith('/hi/quiz/') ||
+    clean === '/culture-study' ||
+    clean === '/hi/culture-study' ||
+    clean === '/events' ||
+    clean === '/hi/events'
+  ) {
+    return { changefreq: 'weekly', priority: '0.8' };
+  }
+  if (clean === '/categories' || clean === '/hi/categories') {
+    return { changefreq: 'weekly', priority: '0.7' };
+  }
+  if (clean === '/about' || clean === '/hi/about') {
+    return { changefreq: 'monthly', priority: '0.6' };
+  }
+  if (clean === '/contact' || clean === '/hi/contact') {
+    return { changefreq: 'monthly', priority: '0.5' };
+  }
+  return { changefreq: 'yearly', priority: '0.3' };
+}
+
+function buildSitemapXml(entries: SeoRouteEntry[]): string {
+  const ordered = [...entries].sort((a, b) => {
+    const baseA = normalizePath(switchLanguagePath(normalizePath(a.route), 'en'));
+    const baseB = normalizePath(switchLanguagePath(normalizePath(b.route), 'en'));
+    if (baseA !== baseB) {
+      return 0;
+    }
+    return a.lang === 'en' ? -1 : 1;
+  });
+
+  // Group English + Hindi pairs deterministically in route discovery order
+  const seenBase = new Set<string>();
+  const pairedEntries: SeoRouteEntry[] = [];
+  for (const entry of ordered) {
+    const enPath = normalizePath(switchLanguagePath(normalizePath(entry.route), 'en'));
+    if (seenBase.has(enPath)) continue;
+    seenBase.add(enPath);
+    const hiPath = normalizePath(switchLanguagePath(enPath, 'hi'));
+    const enEntry = entries.find((e) => normalizePath(e.route) === enPath);
+    const hiEntry = entries.find((e) => normalizePath(e.route) === hiPath);
+    if (enEntry) pairedEntries.push(enEntry);
+    if (hiEntry) pairedEntries.push(hiEntry);
+  }
+
+  const lines: string[] = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+    '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ];
+
+  for (const entry of pairedEntries) {
+    const cleanPath = normalizePath(entry.route);
+    const loc = `${CANONICAL_ORIGIN}${cleanPath}`;
+    const enHref = `${CANONICAL_ORIGIN}${normalizePath(switchLanguagePath(cleanPath, 'en'))}`;
+    const hiHref = `${CANONICAL_ORIGIN}${normalizePath(switchLanguagePath(cleanPath, 'hi'))}`;
+    const { changefreq, priority } = getSitemapMeta(cleanPath);
+
+    lines.push('  <url>');
+    lines.push(`    <loc>${escapeHtml(loc)}</loc>`);
+    lines.push(`    <lastmod>${LASTMOD}</lastmod>`);
+    lines.push(`    <changefreq>${changefreq}</changefreq>`);
+    lines.push(`    <priority>${priority}</priority>`);
+    lines.push(`    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(enHref)}" />`);
+    lines.push(`    <xhtml:link rel="alternate" hreflang="hi" href="${escapeHtml(hiHref)}" />`);
+    lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(enHref)}" />`);
+    lines.push('  </url>');
+  }
+
+  lines.push('</urlset>', '');
+  return lines.join('\n');
+}
+
 function main() {
   const baseIndexPath = path.join(DIST_DIR, 'index.html');
   if (!fs.existsSync(baseIndexPath)) {
@@ -893,7 +1025,13 @@ function main() {
     'utf-8',
   );
 
-  console.log(`Prerendered SEO HTML for ${entries.length} routes + dist/seo-manifest.json`);
+  const sitemapXml = buildSitemapXml(entries);
+  fs.writeFileSync(path.join(ROOT_DIR, 'public', 'sitemap.xml'), sitemapXml, 'utf-8');
+  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
+
+  console.log(
+    `Prerendered SEO HTML for ${entries.length} routes + dist/seo-manifest.json + synced sitemap.xml (${entries.length} URLs)`,
+  );
 }
 
 main();

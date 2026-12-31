@@ -15,8 +15,8 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
       hi: 'मावठा झील के किनारे स्थित राजस्थान का आमेर किला जो भारत की क्षेत्रीय विरासत दर्शाता है',
     },
     seoTitle: {
-      en: '28 Indian States & 8 UTs Capitals | Bharat QuizVerse',
-      hi: '28 भारतीय राज्य व 8 UT राजधानियां | भारत क्विज़वर्स',
+      en: '28 Indian States & 8 UTs Capitals Study Guide | Bharat QuizVerse',
+      hi: '28 भारतीय राज्य व 8 UT राजधानियां अध्ययन गाइड | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Complete guide to all 28 Indian states and 8 union territories, their capitals, dual seasonal capitals, and regional groupings in English & Hindi.',
@@ -353,6 +353,48 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
         hi: 'पुडुचेरी चार हिस्सों से बना है: पुडुचेरी व कराईकल (तमिलनाडु के भीतर), यनम (आंध्र प्रदेश में) और माहे (केरल तट पर)।',
       },
     },
+    faqs: [
+      {
+        question: {
+          en: 'How many states and union territories are there in India right now?',
+          hi: 'वर्तमान में भारत में कुल कितने राज्य और केंद्र शासित प्रदेश हैं?',
+        },
+        answer: {
+          en: 'India currently has 28 states and 8 union territories following the 2019 reorganization of Jammu & Kashmir and Ladakh and the 2020 merger of Dadra & Nagar Haveli with Daman & Diu.',
+          hi: '2019 में जम्मू-कश्मीर व लद्दाख के पुनर्गठन तथा 2020 में दादरा-नगर हवेली और दमन-दीव के विलय के बाद भारत में 28 राज्य और 8 केंद्र शासित प्रदेश हैं।',
+        },
+      },
+      {
+        question: {
+          en: 'Which city serves as the capital of both Punjab and Haryana?',
+          hi: 'कौन-सा शहर पंजाब और हरियाणा दोनों राज्यों की साझा राजधानी है?',
+        },
+        answer: {
+          en: 'Chandigarh, designed by Le Corbusier, is a Union Territory that simultaneously acts as the shared administrative capital of both Punjab and Haryana.',
+          hi: 'चंडीगढ़ एक केंद्र शासित प्रदेश है जो पंजाब और हरियाणा दोनों राज्यों की साझा प्रशासनिक राजधानी के रूप में कार्य करता है।',
+        },
+      },
+      {
+        question: {
+          en: 'Which Indian states have two seasonal or administrative capitals?',
+          hi: 'भारत के किन राज्यों में दो मौसमी या प्रशासनिक राजधानियां हैं?',
+        },
+        answer: {
+          en: 'Himachal Pradesh (Shimla & Dharamshala), Uttarakhand (Dehradun & Gairsain), Maharashtra (Mumbai & Nagpur), and the Union Territory of Jammu & Kashmir (Srinagar & Jammu) operate dual seasonal capitals.',
+          hi: 'हिमाचल प्रदेश (शिमला व धर्मशाला), उत्तराखंड (देहरादून व गैरसैंण), महाराष्ट्र (मुंबई व नागपुर) और केंद्र शासित प्रदेश जम्मू-कश्मीर (श्रीनगर व जम्मू) में दो राजधानियां हैं।',
+        },
+      },
+      {
+        question: {
+          en: 'Which are the largest and smallest Indian states by land area?',
+          hi: 'क्षेत्रफल के अनुसार भारत का सबसे बड़ा और सबसे छोटा राज्य कौन-सा है?',
+        },
+        answer: {
+          en: 'Rajasthan is India’s largest state by area (342,239 sq km), while Goa on the Konkan coast is the smallest state by area (3,702 sq km).',
+          hi: 'क्षेत्रफल में राजस्थान भारत का सबसे बड़ा राज्य (3,42,239 वर्ग किमी) है, जबकि कोंकण तट पर स्थित गोवा सबसे छोटा राज्य (3,702 वर्ग किमी) है।',
+        },
+      },
+    ],
     relatedQuizMode: 'guess-state',
     relatedArticleSlugs: ['geography-of-india', 'famous-monuments-of-india'],
   },
@@ -370,8 +412,8 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
     },
     motif: 'taj-mahal',
     seoTitle: {
-      en: 'Famous Monuments of India Guide | Bharat QuizVerse',
-      hi: 'भारत के प्रसिद्ध स्मारक व विरासत | भारत क्विज़वर्स',
+      en: 'Famous Monuments of India Study Guide | Bharat QuizVerse',
+      hi: 'भारत के प्रसिद्ध स्मारक व विरासत अध्ययन गाइड | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Explore India’s iconic monuments: Ajanta-Ellora, Konark Sun Temple, Brihadisvara, Hampi, Hawa Mahal, Qutub Minar, Rani ki Vav, and Taj Mahal.',
@@ -554,6 +596,48 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
         hi: 'पाटण (गुजरात) की रानी की वाव जल की पवित्रता को समर्पित सात मंजिला भूगर्भीय स्थापत्य कृति है।',
       },
     },
+    faqs: [
+      {
+        question: {
+          en: 'Which dynasty built the Sun Temple at Konark in Odisha?',
+          hi: 'ओडिशा के कोणार्क स्थित प्रसिद्ध सूर्य मंदिर का निर्माण किस वंश ने कराया था?',
+        },
+        answer: {
+          en: 'The Konark Sun Temple was commissioned in the 13th century by King Narasimhadeva I of the Eastern Ganga dynasty in the shape of a colossal stone chariot.',
+          hi: 'कोणार्क सूर्य मंदिर का निर्माण 13वीं शताब्दी में पूर्वी गंग वंश के राजा नरसिंहदेव प्रथम ने विशाल रथ के आकार में करवाया था।',
+        },
+      },
+      {
+        question: {
+          en: 'What makes Rani ki Vav in Gujarat famous on Indian currency?',
+          hi: 'गुजरात की रानी की वाव भारतीय मुद्रा में किस कारण प्रसिद्ध है?',
+        },
+        answer: {
+          en: 'Built by the Chaulukya (Solanki) dynasty in Patan as an inverted seven-storey stepwell, UNESCO-listed Rani ki Vav appears on India’s ₹100 banknote.',
+          hi: 'पाटण में सोलंकी वंश द्वारा निर्मित सात मंजिला यूनेस्को विरासत रानी की वाव का चित्र भारत के ₹100 के नोट पर अंकित है।',
+        },
+      },
+      {
+        question: {
+          en: 'How does Ellora Kailasa Temple differ from regular stone-built temples?',
+          hi: 'एलोरा का कैलाश मंदिर सामान्य पत्थर निर्मित मंदिरों से किस प्रकार भिन्न है?',
+        },
+        answer: {
+          en: 'Cave 16 (Kailasa Temple) at Ellora is the world’s largest monolithic rock-cut structure, carved top-down from a single basalt cliff under the Rashtrakuta dynasty.',
+          hi: 'एलोरा की गुफा 16 (कैलाश मंदिर) राष्ट्रकूट काल में एक ही विशाल चट्टान को ऊपर से नीचे की ओर तराशकर बनाई गई दुनिया की सबसे बड़ी एकाश्म संरचना है।',
+        },
+      },
+      {
+        question: {
+          en: 'Why does Hawa Mahal in Jaipur have 953 small jharokha windows?',
+          hi: 'जयपुर के हवा महल में 953 छोटे झरोखे क्यों बनाए गए थे?',
+        },
+        answer: {
+          en: 'Built in 1799 by Maharaja Sawai Pratap Singh, its 953 honeycomb latticed windows channel cool breezes via the Venturi effect while allowing royal women to observe street processions unseen.',
+          hi: 'महाराजा सवाई प्रताप सिंह द्वारा 1799 में निर्मित 953 जालीदार झरोखे वेंचुरी प्रभाव से प्राकृतिक ठंडी हवा लाते थे और राजपरिवार को बाहर के उत्सव देखने की सुविधा देते थे।',
+        },
+      },
+    ],
     relatedQuizMode: 'guess-monument',
     relatedArticleSlugs: ['milestones-of-indian-history', 'indian-states-and-capitals'],
   },
@@ -571,8 +655,8 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
       hi: 'गेंदे की पंखुड़ियों के साथ सजे होली के लाल, पीले और हरे रंगों के गुलाल कटोरे',
     },
     seoTitle: {
-      en: 'Major Festivals of India Guide | Bharat QuizVerse',
-      hi: 'भारत के प्रमुख त्योहार व पंचांग | भारत क्विज़वर्स',
+      en: 'Major Festivals of India Study Guide | Bharat QuizVerse',
+      hi: 'भारत के प्रमुख त्योहार व पंचांग अध्ययन गाइड | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Guide to major Indian festivals: Makar Sankranti, Pongal, Lohri, Bihu, Holi, Ugadi, Onam, Durga Puja, Navratri, Diwali, Eid, Gurpurab, and Hornbill.',
@@ -723,6 +807,48 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
         hi: 'पूक्कलम में "पू" का अर्थ फूल और "कलम" का अर्थ कलाकृति होता है, जिसे ओणम के दस दिनों तक सजाया जाता है।',
       },
     },
+    faqs: [
+      {
+        question: {
+          en: 'Why do Makar Sankranti, Pongal, Lohri, and Magh Bihu occur around mid-January?',
+          hi: 'मकर संक्रांति, पोंगल, लोहड़ी और माघ बिहू मध्य जनवरी में ही क्यों मनाए जाते हैं?',
+        },
+        answer: {
+          en: 'They are solar harvest festivals marking the Sun’s northward transition (Uttarayana) into Makara rashi alongside the winter harvest across different regions of India.',
+          hi: 'ये सभी सौर फसल उत्सव हैं जो सूर्य के मकर राशि में उत्तरायण प्रवेश और देश के विभिन्न क्षेत्रों की शीतकालीन फसल कटाई का प्रतीक हैं।',
+        },
+      },
+      {
+        question: {
+          en: 'Which regional New Year festivals coincide across India in spring (Chaitra / Mesha)?',
+          hi: 'वसंत ऋतु (चैत्र/मेष) में भारत में कौन-कौन से क्षेत्रीय नववर्ष त्योहार मनाए जाते हैं?',
+        },
+        answer: {
+          en: 'Gudi Padwa (Maharashtra), Ugadi (Andhra Pradesh, Telangana & Karnataka), Baisakhi (Punjab), Vishu (Kerala), Pohela Boishakh (Bengal), and Bohag Bihu (Assam) celebrate traditional New Year milestones.',
+          hi: 'गुड़ी पड़वा (महाराष्ट्र), उगादि (दक्षिण-मध्य भारत), बैसाखी (पंजाब), विशु (केरल), पोहेला बोइशाख (बंगाल) और बोहाग बिहू (असम) पारंपरिक नववर्ष के प्रमुख पर्व हैं।',
+        },
+      },
+      {
+        question: {
+          en: 'How does the Vikram Samvat lunar-solar calendar keep festivals aligned with seasons?',
+          hi: 'विक्रम संवत पंचांग त्योहारों को ऋतुओं के अनुकूल कैसे रखता है?',
+        },
+        answer: {
+          en: 'The Vikram Samvat calendar follows lunar months for tithis and inserts an intercalary month (Adhik Maas) roughly every 32.5 months so festivals stay in their natural season.',
+          hi: 'विक्रम संवत चंद्र तिथियों पर चलता है और लगभग हर 32.5 महीनों में एक अधिक मास जोड़कर त्योहारों को उनकी प्राकृतिक ऋतु के अनुरूप बनाए रखता है।',
+        },
+      },
+      {
+        question: {
+          en: 'Which Indian festival celebrates the rising and setting Sun along river ghats?',
+          hi: 'भारत का कौन-सा प्रमुख पर्व नदी घाटों पर डूबते और उगते सूर्य को अर्घ्य देकर मनाया जाता है?',
+        },
+        answer: {
+          en: 'Chhath Puja, prominently celebrated in Bihar, Jharkhand, and eastern Uttar Pradesh, honors Surya Dev and Chhathi Maiya with evening (Sandhya) and morning (Usha) arghya offerings.',
+          hi: 'बिहार, झारखंड और पूर्वी उत्तर प्रदेश का प्रमुख महापर्व छठ पूजा संध्या अर्घ्य और उषा अर्घ्य के साथ डूबते व उगते सूर्य की आराधना के लिए जाना जाता है।',
+        },
+      },
+    ],
     relatedQuizMode: 'indian-culture',
     relatedArticleSlugs: ['indian-culture-and-traditions', 'regional-cuisines-of-india'],
   },
@@ -740,8 +866,8 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
       hi: 'मंच पर भारतीय शास्त्रीय नृत्य वेशभूषा और पारंपरिक पीतल का दीप',
     },
     seoTitle: {
-      en: 'Indian Culture, Dances & Crafts | Bharat QuizVerse',
-      hi: 'भारतीय संस्कृति, नृत्य व शिल्प | भारत क्विज़वर्स',
+      en: 'Indian Culture, Dances & Crafts Study Guide | Bharat QuizVerse',
+      hi: 'भारतीय संस्कृति, नृत्य व शिल्प अध्ययन गाइड | Bharat QuizVerse',
     },
     seoDescription: {
       en: 'Complete bilingual guide to India’s 8 classical dances, Hindustani and Carnatic music, GI-tagged handlooms, folk painting schools, and classical languages.',
@@ -904,6 +1030,48 @@ export const ARTICLES_PART_1: KnowledgeArticle[] = [
         hi: 'ओडिशा से जुड़ा ओडिसी नृत्य "त्रिभंग" और "चौक" मुद्राओं के माध्यम से मंदिर मूर्तियों के सौंदर्य को मंच पर साकार करता है।',
       },
     },
+    faqs: [
+      {
+        question: {
+          en: 'Which 8 classical dance forms are officially recognized by the Sangeet Natak Akademi?',
+          hi: 'संगीत नाटक अकादमी द्वारा भारत के किन 8 शास्त्रीय नृत्यों को मान्यता प्राप्त है?',
+        },
+        answer: {
+          en: 'The 8 recognized classical dances are Bharatanatyam, Kathak, Kathakali, Kuchipudi, Odissi, Manipuri, Mohiniyattam, and Sattriya.',
+          hi: 'मान्यता प्राप्त 8 शास्त्रीय नृत्य हैं: भरतनाट्यम, कथक, कथकली, कुचिपुड़ी, ओडिसी, मणिपुरी, मोहिनीअट्टम और सत्रिया।',
+        },
+      },
+      {
+        question: {
+          en: 'What is the main difference between Hindustani and Carnatic classical music?',
+          hi: 'हिंदुस्तानी और कर्नाटक शास्त्रीय संगीत में मुख्य अंतर क्या है?',
+        },
+        answer: {
+          en: 'Hindustani music evolved in northern India with extended improvised alap and gharana traditions, while Carnatic music flourished in southern India around structured kriti compositions and fixed tala-raga frameworks.',
+          hi: 'उत्तर भारत के हिंदुस्तानी संगीत में आलाप विस्तार और घराना परंपरा प्रमुख है, जबकि दक्षिण भारत के कर्नाटक संगीत में कृति रचनाएं और व्यवस्थित राग-ताल ढांचा केंद्र में होता है।',
+        },
+      },
+      {
+        question: {
+          en: 'Which Indian folk painting styles come from Bihar, Maharashtra, and Odisha?',
+          hi: 'बिहार, महाराष्ट्र और ओडिशा से जुड़ी प्रसिद्ध पारंपरिक लोक चित्रकला शैलियां कौन-सी हैं?',
+        },
+        answer: {
+          en: 'Madhubani (Mithila) art comes from Bihar, geometric Warli tribal art comes from Maharashtra, and scroll/cloth-based Pattachitra art originates from Odisha and Bengal.',
+          hi: 'मधुबनी (मिथिला) चित्रकला बिहार की, ज्यामितीय वारली कला महाराष्ट्र की और पट्टचित्र परंपरा ओडिशा व बंगाल की प्रसिद्ध लोक कला है।',
+        },
+      },
+      {
+        question: {
+          en: 'What does Natyashastra define as Navarasa in Indian performing arts?',
+          hi: 'नाट्यशास्त्र में भारतीय प्रदर्शन कलाओं के संदर्भ में "नवरस" क्या है?',
+        },
+        answer: {
+          en: 'Navarasa refers to the nine foundational aesthetic emotions—including Shringara (love), Veera (heroism), Karuna (compassion), and Shanta (peace)—expressed through Abhinaya in Indian dance and drama.',
+          hi: 'नवरस भारतीय नृत्य व नाट्य में अभिनय के नौ प्रमुख भाव हैं—शृंगार, हास्य, करुण, रौद्र, वीर, भयानक, बीभत्स, अद्भुत और शांत रस।',
+        },
+      },
+    ],
     relatedQuizMode: 'indian-culture',
     relatedArticleSlugs: ['major-indian-festivals', 'famous-monuments-of-india'],
   },

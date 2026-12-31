@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import {
   FestivalAmbientBackdrop,
@@ -13,39 +13,88 @@ import {
   MotionPageTransition,
   RouteProgressBar,
 } from './components/MotionPrimitives';
-import { AvatarStudioModal } from './components/AvatarStudioModal';
-import { BadgeUnlockPopup } from './components/BadgeUnlockPopup';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
-import { GlobalLeaderboardModal } from './components/GlobalLeaderboardModal';
-import { WebSearchChatbot } from './components/WebSearchChatbot';
-import { KNOWLEDGE_ARTICLES } from './data/articles';
+import { WebSearchChatbotLauncher } from './components/WebSearchChatbotLauncher';
+import { KNOWLEDGE_ARTICLE_SUMMARIES } from './data/articleSummaries';
 import { QUIZ_MODES } from './data/quizzes';
 import { UI_COPY, t } from './data/translations';
-import { CategoriesPage } from './pages/CategoriesPage';
-import { CultureStudyPage } from './pages/CultureStudyPage';
-import { EventsPage } from './pages/EventsPage';
-import { HomePage } from './pages/HomePage';
-import { ArticleDetailPage, KnowledgeHubPage } from './pages/KnowledgePages';
-import { ProfilePage } from './pages/ProfilePage';
-import { QuizHubPage, QuizPlayPage } from './pages/QuizPages';
-import {
-  AboutPage,
-  ContactPage,
-  DisclaimerPage,
-  LicensesPage,
-  NotFoundPage,
-  PrivacyPolicyPage,
-  TermsPage,
-} from './pages/TrustPages';
 import { resolveFestivalAtmosphere } from './utils/festivalAtmosphere';
 import {
   parseSharedAvatarFromSearch,
   subscribeToAvatarStudioOpen,
 } from './utils/avatarExport';
-import { resolveStoredAvatarValue } from './utils/avatarStudio';
+import {
+  subscribeToBadgeCelebrations,
+  type BadgeCelebrationItem,
+} from './utils/dailyCheckIn';
+import {
+  subscribeToLeaderboardOpen,
+  type LeaderboardSortKey,
+} from './utils/leaderboard';
 import { getLocalDateKey } from './utils/quizEngine';
 import { parseRoute } from './utils/routing';
 import { loadUserProgress, saveUserProfile } from './utils/userProgress';
+
+const HomePage = lazy(() =>
+  import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
+);
+const QuizHubPage = lazy(() =>
+  import('./pages/QuizPages').then((m) => ({ default: m.QuizHubPage })),
+);
+const QuizPlayPage = lazy(() =>
+  import('./pages/QuizPages').then((m) => ({ default: m.QuizPlayPage })),
+);
+const KnowledgeHubPage = lazy(() =>
+  import('./pages/KnowledgePages').then((m) => ({ default: m.KnowledgeHubPage })),
+);
+const ArticleDetailPage = lazy(() =>
+  import('./pages/KnowledgePages').then((m) => ({ default: m.ArticleDetailPage })),
+);
+const CultureStudyPage = lazy(() =>
+  import('./pages/CultureStudyPage').then((m) => ({ default: m.CultureStudyPage })),
+);
+const CategoriesPage = lazy(() =>
+  import('./pages/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
+);
+const EventsPage = lazy(() =>
+  import('./pages/EventsPage').then((m) => ({ default: m.EventsPage })),
+);
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+);
+const AboutPage = lazy(() =>
+  import('./pages/TrustPages').then((m) => ({ default: m.AboutPage })),
+);
+const ContactPage = lazy(() =>
+  import('./pages/TrustPages').then((m) => ({ default: m.ContactPage })),
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/TrustPages').then((m) => ({ default: m.PrivacyPolicyPage })),
+);
+const DisclaimerPage = lazy(() =>
+  import('./pages/TrustPages').then((m) => ({ default: m.DisclaimerPage })),
+);
+const TermsPage = lazy(() =>
+  import('./pages/TrustPages').then((m) => ({ default: m.TermsPage })),
+);
+const LicensesPage = lazy(() =>
+  import('./pages/TrustPages').then((m) => ({ default: m.LicensesPage })),
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/TrustPages').then((m) => ({ default: m.NotFoundPage })),
+);
+
+const LazyAvatarStudioModal = lazy(() =>
+  import('./components/AvatarStudioModal').then((m) => ({ default: m.AvatarStudioModal })),
+);
+const LazyGlobalLeaderboardModal = lazy(() =>
+  import('./components/GlobalLeaderboardModal').then((m) => ({
+    default: m.GlobalLeaderboardModal,
+  })),
+);
+const LazyBadgeUnlockPopup = lazy(() =>
+  import('./components/BadgeUnlockPopup').then((m) => ({ default: m.BadgeUnlockPopup })),
+);
 
 const FESTIVAL_LIGHTS_PREF_KEY = 'bharat_festival_lights_v1';
 
@@ -86,6 +135,19 @@ export default function App() {
   const [avatarStudioInitial, setAvatarStudioInitial] = useState<string>('🦚');
   const avatarSelectCallbackRef = useRef<((avatarValue: string) => void) | null>(null);
 
+  const [leaderboardMounted, setLeaderboardMounted] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.sessionStorage.getItem('bharat_lb_redirect_pending') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [leaderboardInitialTab, setLeaderboardInitialTab] = useState<LeaderboardSortKey | undefined>(
+    undefined,
+  );
+  const [badgePopupItems, setBadgePopupItems] = useState<BadgeCelebrationItem[] | null>(null);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
@@ -115,15 +177,27 @@ export default function App() {
         setAvatarStudioOpen(true);
       }
     }
-    return subscribeToAvatarStudioOpen((payload) => {
+    const unsubAvatar = subscribeToAvatarStudioOpen((payload) => {
       const progress = loadUserProgress();
       setAvatarStudioTab(payload.initialTab ?? 'gallery');
       setAvatarStudioInitial(
-        payload.initialAvatar ?? resolveStoredAvatarValue(progress.profile?.avatarId),
+        payload.initialAvatar ?? ((progress.profile?.avatarId || '').trim() || '🦚'),
       );
       avatarSelectCallbackRef.current = payload.onSelect ?? null;
       setAvatarStudioOpen(true);
     });
+    const unsubLeaderboard = subscribeToLeaderboardOpen((tab) => {
+      if (tab) setLeaderboardInitialTab(tab);
+      setLeaderboardMounted(true);
+    });
+    const unsubBadges = subscribeToBadgeCelebrations((items) => {
+      setBadgePopupItems(items);
+    });
+    return () => {
+      unsubAvatar();
+      unsubLeaderboard();
+      unsubBadges();
+    };
   }, []);
 
   const navigate = useCallback((nextPath: string) => {
@@ -152,7 +226,7 @@ export default function App() {
       };
     }
     if (route.page === 'article') {
-      const articleInfo = KNOWLEDGE_ARTICLES.find((a) => a.slug === route.slug);
+      const articleInfo = KNOWLEDGE_ARTICLE_SUMMARIES.find((a) => a.slug === route.slug);
       return {
         pageTitle: articleInfo
           ? t(articleInfo.title, route.lang)
@@ -255,7 +329,11 @@ export default function App() {
             onDismiss={() => setBannerDismissed(true)}
             onNavigate={navigate}
           />
-          <MotionPageTransition pageKey={pathname}>{renderPage()}</MotionPageTransition>
+          <MotionPageTransition pageKey={pathname}>
+            <Suspense fallback={<div className="min-h-[65vh]" aria-hidden="true" />}>
+              {renderPage()}
+            </Suspense>
+          </MotionPageTransition>
         </main>
         <div className="relative z-10">
           <Footer
@@ -270,38 +348,54 @@ export default function App() {
             }}
           />
         </div>
-        <WebSearchChatbot
+        <WebSearchChatbotLauncher
           lang={route.lang}
           pageTitle={assistantContext.pageTitle}
           quizTitle={assistantContext.quizTitle}
           onNavigate={navigate}
         />
-        <BadgeUnlockPopup lang={route.lang} />
-        <GlobalLeaderboardModal lang={route.lang} />
-        <AvatarStudioModal
-          isOpen={avatarStudioOpen}
-          lang={route.lang}
-          initialTab={avatarStudioTab}
-          initialAvatar={avatarStudioInitial}
-          onSelectAvatar={(avatarValue) => {
-            if (avatarSelectCallbackRef.current) {
-              avatarSelectCallbackRef.current(avatarValue);
-            } else {
-              const progress = loadUserProgress();
-              saveUserProfile({
-                displayName:
-                  progress.profile?.displayName ||
-                  (route.lang === 'hi' ? 'भारत जिज्ञासु' : 'Bharat Explorer'),
-                titleKey: progress.profile?.titleKey || 'explorer',
-                avatarId: avatarValue,
-              });
-            }
-          }}
-          onClose={() => {
-            avatarSelectCallbackRef.current = null;
-            setAvatarStudioOpen(false);
-          }}
-        />
+        {badgePopupItems ? (
+          <Suspense fallback={null}>
+            <LazyBadgeUnlockPopup lang={route.lang} initialQueue={badgePopupItems} />
+          </Suspense>
+        ) : null}
+        {leaderboardMounted ? (
+          <Suspense fallback={null}>
+            <LazyGlobalLeaderboardModal
+              lang={route.lang}
+              initialOpen
+              initialTab={leaderboardInitialTab}
+            />
+          </Suspense>
+        ) : null}
+        {avatarStudioOpen ? (
+          <Suspense fallback={null}>
+            <LazyAvatarStudioModal
+              isOpen={avatarStudioOpen}
+              lang={route.lang}
+              initialTab={avatarStudioTab}
+              initialAvatar={avatarStudioInitial}
+              onSelectAvatar={(avatarValue) => {
+                if (avatarSelectCallbackRef.current) {
+                  avatarSelectCallbackRef.current(avatarValue);
+                } else {
+                  const progress = loadUserProgress();
+                  saveUserProfile({
+                    displayName:
+                      progress.profile?.displayName ||
+                      (route.lang === 'hi' ? 'भारत जिज्ञासु' : 'Bharat Explorer'),
+                    titleKey: progress.profile?.titleKey || 'explorer',
+                    avatarId: avatarValue,
+                  });
+                }
+              }}
+              onClose={() => {
+                avatarSelectCallbackRef.current = null;
+                setAvatarStudioOpen(false);
+              }}
+            />
+          </Suspense>
+        ) : null}
         <CookieConsentBanner lang={route.lang} onNavigate={navigate} />
       </div>
     </MotionConfig>

@@ -108,8 +108,8 @@ export function CultureStudyPage({ lang, currentPath, onNavigate }: CultureStudy
 
   const seoTitle =
     lang === 'hi'
-      ? 'भारतीय संस्कृति अध्ययन केंद्र | भारत क्विज़वर्स'
-      : 'Indian Culture Study Studio | Bharat QuizVerse';
+      ? 'भारतीय संस्कृति अध्ययन गाइड (Study Guide) | Bharat QuizVerse'
+      : 'Indian Culture Study Guide & Notes | Bharat QuizVerse';
   const seoDesc =
     lang === 'hi'
       ? t(UI_COPY.cultureStudy.subtitle, lang)

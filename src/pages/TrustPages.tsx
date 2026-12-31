@@ -31,8 +31,8 @@ interface PageProps {
 export function AboutPage({ lang, currentPath, onNavigate }: PageProps) {
   const title =
     lang === 'hi'
-      ? 'हमारे बारे में – भारत क्विज़वर्स'
-      : 'About Us – Bharat QuizVerse';
+      ? 'हमारे बारे में | Bharat QuizVerse'
+      : 'About Us | Bharat QuizVerse';
   const desc =
     lang === 'hi'
       ? 'भारत क्विज़वर्स के उद्देश्य, तीन-स्तरीय अध्ययन पद्धति, द्विभाषी संपादकीय मानकों और भारतीय ज्ञान मंच के बारे में विस्तार से जानें।'
@@ -218,8 +218,8 @@ export function ContactPage({ lang, currentPath, onNavigate }: PageProps) {
 
   const title =
     lang === 'hi'
-      ? 'संपर्क करें – भारत क्विज़वर्स'
-      : 'Contact Us – Bharat QuizVerse';
+      ? 'संपर्क करें | Bharat QuizVerse'
+      : 'Contact Us | Bharat QuizVerse';
   const desc = t(UI_COPY.contact.subtitle, lang);
   const seoDesc =
     lang === 'hi'
@@ -486,8 +486,8 @@ export function ContactPage({ lang, currentPath, onNavigate }: PageProps) {
 export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) {
   const title =
     lang === 'hi'
-      ? 'गोपनीयता नीति – भारत क्विज़वर्स'
-      : 'Privacy Policy – Bharat QuizVerse';
+      ? 'गोपनीयता नीति | Bharat QuizVerse'
+      : 'Privacy Policy | Bharat QuizVerse';
   const desc =
     lang === 'hi'
       ? 'भारत क्विज़वर्स की विस्तृत गोपनीयता नीति: स्थानीय ब्राउज़र स्टोरेज, Bharat WebBot खोज, विज्ञापन कुकीज़ और उपयोगकर्ता डेटा नियंत्रण।'
@@ -718,8 +718,8 @@ export function PrivacyPolicyPage({ lang, currentPath, onNavigate }: PageProps) 
 export function DisclaimerPage({ lang, currentPath, onNavigate }: PageProps) {
   const title =
     lang === 'hi'
-      ? 'अस्वीकरण – भारत क्विज़वर्स'
-      : 'Disclaimer – Bharat QuizVerse';
+      ? 'अस्वीकरण | Bharat QuizVerse'
+      : 'Disclaimer | Bharat QuizVerse';
   const desc =
     lang === 'hi'
       ? 'भारत क्विज़वर्स पर प्रकाशित शैक्षिक सामग्री, आधिकारिक संदर्भ स्रोतों, सांस्कृतिक विविधता और सामान्य ज्ञान क्विज़ हेतु अस्वीकरण।'
@@ -827,8 +827,8 @@ export function DisclaimerPage({ lang, currentPath, onNavigate }: PageProps) {
 export function TermsPage({ lang, currentPath, onNavigate }: PageProps) {
   const title =
     lang === 'hi'
-      ? 'उपयोग की शर्तें – भारत क्विज़वर्स'
-      : 'Terms of Use – Bharat QuizVerse';
+      ? 'उपयोग की शर्तें | Bharat QuizVerse'
+      : 'Terms of Use | Bharat QuizVerse';
   const desc =
     lang === 'hi'
       ? 'भारत क्विज़वर्स की उपयोग शर्तें जानें—निःशुल्क शैक्षिक व कक्षा उपयोग, बौद्धिक संपदा सुरक्षा, सामग्री अद्यतन और प्लेटफ़ॉर्म नीतियां।'
@@ -929,8 +929,8 @@ export function LicensesPage({ lang, currentPath, onNavigate }: PageProps) {
 
   const title =
     lang === 'hi'
-      ? 'ओपन सोर्स लाइसेंस और श्रेय – भारत क्विज़वर्स'
-      : 'Open Source Licenses & Attributions – Bharat QuizVerse';
+      ? 'ओपन सोर्स लाइसेंस और श्रेय | Bharat QuizVerse'
+      : 'Open Source Licenses & Attributions | Bharat QuizVerse';
   const desc =
     lang === 'hi'
       ? 'भारत क्विज़वर्स का MIT लाइसेंस, Google Fonts OFL-1.1 सूचनाएं, Wikipedia व Wikidata श्रेय और सभी 388 ओपन सोर्स पैकेज लाइसेंस देखें।'
@@ -1257,8 +1257,8 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.`}
 export function NotFoundPage({ lang, currentPath, onNavigate }: PageProps) {
   const title =
     lang === 'hi'
-      ? 'पृष्ठ नहीं मिला – भारत क्विज़वर्स'
-      : 'Page Not Found – Bharat QuizVerse';
+      ? 'पृष्ठ नहीं मिला | Bharat QuizVerse'
+      : 'Page Not Found | Bharat QuizVerse';
   const desc =
     lang === 'hi'
       ? 'आप जिस पृष्ठ की तलाश कर रहे हैं वह उपलब्ध नहीं है।'

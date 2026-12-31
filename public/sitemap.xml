@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <!-- Home -->
   <url>
     <loc>https://bharat-quizverse.vercel.app/</loc>
     <lastmod>2026-12-31</lastmod>
@@ -20,8 +19,6 @@
     <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/" />
   </url>
-
-  <!-- Quiz Pages -->
   <url>
     <loc>https://bharat-quizverse.vercel.app/quiz</loc>
     <lastmod>2026-12-31</lastmod>
@@ -148,8 +145,6 @@
     <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/quiz/indian-culture" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/quiz/indian-culture" />
   </url>
-
-  <!-- Knowledge Hubs -->
   <url>
     <loc>https://bharat-quizverse.vercel.app/knowledge</loc>
     <lastmod>2026-12-31</lastmod>
@@ -204,8 +199,6 @@
     <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/events" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/events" />
   </url>
-
-  <!-- Articles -->
   <url>
     <loc>https://bharat-quizverse.vercel.app/knowledge/indian-states-and-capitals</loc>
     <lastmod>2026-12-31</lastmod>
@@ -350,8 +343,6 @@
     <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/knowledge/indian-constitution-and-science" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bharat-quizverse.vercel.app/knowledge/indian-constitution-and-science" />
   </url>
-
-  <!-- Directory & Info Pages -->
   <url>
     <loc>https://bharat-quizverse.vercel.app/categories</loc>
     <lastmod>2026-12-31</lastmod>
@@ -463,7 +454,7 @@
   <url>
     <loc>https://bharat-quizverse.vercel.app/licenses</loc>
     <lastmod>2026-12-31</lastmod>
-    <changefreq>monthly</changefreq>
+    <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/licenses" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/licenses" />
@@ -472,7 +463,7 @@
   <url>
     <loc>https://bharat-quizverse.vercel.app/hi/licenses</loc>
     <lastmod>2026-12-31</lastmod>
-    <changefreq>monthly</changefreq>
+    <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://bharat-quizverse.vercel.app/licenses" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://bharat-quizverse.vercel.app/hi/licenses" />

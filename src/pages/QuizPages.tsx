@@ -52,8 +52,8 @@ export function QuizHubPage({ lang, currentPath, onNavigate }: QuizHubPageProps)
 
   const title =
     lang === 'hi'
-      ? 'सभी भारत क्विज़ – GK, राज्य और स्मारक | भारत क्विज़वर्स'
-      : 'All India Quizzes – GK, States & Food | Bharat QuizVerse';
+      ? 'सभी भारत GK क्विज़ – राज्य, स्मारक व MCQ उत्तर सहित | Bharat QuizVerse'
+      : 'All India GK Quizzes – MCQs with Answers | Bharat QuizVerse';
   const desc =
     lang === 'hi'
       ? 'भारत के सामान्य ज्ञान, राज्यों, प्रसिद्ध स्मारकों, भारतीय संस्कृति और क्षेत्रीय भोजन पर हिंदी व अंग्रेजी में इंटरैक्टिव क्विज़ खेलें।'
@@ -283,7 +283,7 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <SeoHead
-          title={`${t(UI_COPY.quiz.notFoundTitle, lang)} | ${t(UI_COPY.brandName, lang)}`}
+          title={`${t(UI_COPY.quiz.notFoundTitle, lang)} | Bharat QuizVerse`}
           description={t(UI_COPY.quiz.notFoundDesc, lang)}
           lang={lang}
           pathname={currentPath}
@@ -377,7 +377,7 @@ export function QuizPlayPage({ lang, modeSlug, currentPath, onNavigate }: QuizPl
 
   const seoTitle = challengeInfo
     ? (lang === 'hi'
-        ? `क्विज़ स्कोर: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | भारत क्विज़वर्स`
+        ? `क्विज़ स्कोर: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | Bharat QuizVerse`
         : `Quiz Score: ${challengeInfo.score}/${challengeInfo.total} (${challengeInfo.percent}%) – ${t(meta.title, lang)} | Bharat QuizVerse`)
     : t(meta.seoTitle, lang);
 

@@ -3,8 +3,8 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { HeritageVisual } from '../components/HeritageVisual';
 import { SeoHead } from '../components/SeoHead';
 import { Tilt3DCard } from '../components/Tilt3DCard';
-import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLES } from '../data/articles';
-import { CULTURE_STUDY_MODULES } from '../data/cultureStudy';
+import { ARTICLE_CATEGORIES, KNOWLEDGE_ARTICLE_SUMMARIES } from '../data/articleSummaries';
+import { CULTURE_STUDY_META } from '../data/cultureStudyMeta';
 import { QUIZ_MODES } from '../data/quizzes';
 import { UI_COPY, t } from '../data/translations';
 import type { Lang } from '../types/bharat';
@@ -20,8 +20,8 @@ interface CategoriesPageProps {
 export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPageProps) {
   const title =
     lang === 'hi'
-      ? 'क्विज़ और ज्ञान श्रेणियां – भारत क्विज़वर्स'
-      : 'Quiz & Knowledge Categories – Bharat QuizVerse';
+      ? 'क्विज़ और ज्ञान श्रेणियां | Bharat QuizVerse'
+      : 'India GK Quiz & Study Categories | Bharat QuizVerse';
   const desc = t(UI_COPY.home.popularCategoriesSubtitle, lang);
   const seoDesc =
     lang === 'hi'
@@ -88,11 +88,11 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
           <p className="mt-3 text-base leading-relaxed text-slate-600">{desc}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600 tabular-nums">
             <span>
-              {KNOWLEDGE_ARTICLES.length} {t(UI_COPY.nav.knowledge, lang)}
+              {KNOWLEDGE_ARTICLE_SUMMARIES.length} {t(UI_COPY.nav.knowledge, lang)}
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              {CULTURE_STUDY_MODULES.length} {t(UI_COPY.nav.cultureStudy, lang)}
+              {CULTURE_STUDY_META.length} {t(UI_COPY.nav.cultureStudy, lang)}
             </span>
             <span aria-hidden="true">·</span>
             <span>
@@ -113,7 +113,7 @@ export function CategoriesPage({ lang, currentPath, onNavigate }: CategoriesPage
         </h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {ARTICLE_CATEGORIES.map((cat) => {
-            const matchingArticles = KNOWLEDGE_ARTICLES.filter((a) => a.category === cat.id);
+            const matchingArticles = KNOWLEDGE_ARTICLE_SUMMARIES.filter((a) => a.category === cat.id);
             const primaryArticle = matchingArticles[0];
             const articlePath = primaryArticle
               ? buildPath(`/knowledge/${primaryArticle.slug}`, lang)

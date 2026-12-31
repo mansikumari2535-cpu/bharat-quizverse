@@ -114,6 +114,18 @@ export interface ArticleQuickCheck {
   explanation: LocalizedText;
 }
 
+export interface ArticleFaqItem {
+  question: LocalizedText;
+  answer: LocalizedText;
+}
+
+export type KnowledgeArticleSummary = Omit<
+  KnowledgeArticle,
+  'keyFacts' | 'sections' | 'quickCheck' | 'faqs'
+> & {
+  sectionCount: number;
+};
+
 export interface KnowledgeArticle {
   slug: string;
   category: ArticleCategory;
@@ -132,6 +144,7 @@ export interface KnowledgeArticle {
   keyFacts: LocalizedList;
   sections: ArticleSection[];
   quickCheck?: ArticleQuickCheck;
+  faqs?: ArticleFaqItem[];
   relatedQuizMode: QuizMode;
   relatedArticleSlugs: string[];
 }

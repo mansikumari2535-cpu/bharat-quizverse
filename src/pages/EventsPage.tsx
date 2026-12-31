@@ -155,8 +155,8 @@ export function EventsPage({ lang, currentPath, onNavigate }: EventsPageProps) {
 
   const seoTitle =
     lang === 'hi'
-      ? 'भारतीय पर्व व उत्सव कैलेंडर | भारत क्विज़वर्स'
-      : 'Indian Festivals & Events Calendar | Bharat QuizVerse';
+      ? 'भारतीय पर्व व उत्सव कैलेंडर गाइड | Bharat QuizVerse'
+      : 'Indian Festivals & Events Calendar Guide | Bharat QuizVerse';
   const seoDesc =
     lang === 'hi'
       ? 'दिवाली, होली, नवरात्रि, छठ पूजा, फसल पर्वों और राष्ट्रीय दिवसों का भारतीय उत्सव कैलेंडर—तिथियां, क्षेत्रीय परंपराएं और विशेष व्यंजन जानें।'
